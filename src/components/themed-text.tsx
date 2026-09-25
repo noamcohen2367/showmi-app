@@ -1,4 +1,4 @@
-import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
+import { StyleSheet, Text, type TextProps } from 'react-native';
 
 import { Fonts, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -36,6 +36,19 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
   );
 }
 
+/* ─────────────────────────────────────────────────────────────────────────
+ * A note on weights.
+ *
+ * Assistant is loaded as three separate files — regular, medium, bold — and
+ * each is a distinct `fontFamily` string. That is how custom fonts work in
+ * React Native: `fontWeight` does *not* select between loaded faces, and
+ * setting it on top of a custom family either does nothing (iOS) or makes
+ * the platform synthesise a fake bold (Android). So every style below names
+ * the face it wants and none of them sets `fontWeight`.
+ *
+ * Secular One ships one weight only, which is the whole point of it — it is
+ * a display face, used where something is looked at rather than read.
+ * ───────────────────────────────────────────────────────────────────────── */
 const styles = StyleSheet.create({
   // The whole app is Hebrew/RTL (see `index.js`/`src/app/+html.tsx`) — text
   // should default to right-aligned rather than RN's own default ('left'),
@@ -45,43 +58,40 @@ const styles = StyleSheet.create({
   // state) still overrides it normally.
   base: {
     textAlign: 'right',
+    fontFamily: Fonts.body,
   },
   small: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: 500,
+    fontFamily: Fonts.body,
   },
   smallBold: {
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: 700,
+    fontFamily: Fonts.bodyBold,
   },
   default: {
     fontSize: 16,
     lineHeight: 24,
-    fontWeight: 500,
+    fontFamily: Fonts.body,
   },
   title: {
-    fontSize: 48,
-    fontWeight: 600,
-    lineHeight: 52,
+    fontSize: 34,
+    lineHeight: 44,
+    fontFamily: Fonts.display,
   },
   subtitle: {
-    fontSize: 32,
-    lineHeight: 44,
-    fontWeight: 600,
+    fontSize: 24,
+    lineHeight: 34,
+    fontFamily: Fonts.display,
   },
   link: {
-    lineHeight: 30,
     fontSize: 14,
-  },
-  linkPrimary: {
     lineHeight: 30,
-    fontSize: 14,
+    fontFamily: Fonts.bodyMedium,
   },
   code: {
     fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
     fontSize: 12,
   },
 });

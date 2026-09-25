@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Fonts, MaxContentWidth, Spacing } from '@/constants/theme';
 import { searchProfiles, type PublicProfile } from '@/data/profile';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -213,6 +213,8 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
+    // `TextInput` does not inherit the app's font the way `ThemedText` does.
+    fontFamily: Fonts.body,
     paddingVertical: Spacing.three,
     includeFontPadding: false,
   },

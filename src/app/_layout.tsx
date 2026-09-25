@@ -1,6 +1,12 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import {
+  Assistant_400Regular,
+  Assistant_500Medium,
+  Assistant_700Bold,
+} from '@expo-google-fonts/assistant';
+import { SecularOne_400Regular } from '@expo-google-fonts/secular-one';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AnimatedGradientBackground } from '@/components/animated-gradient-background';
@@ -12,36 +18,53 @@ import { WatchlistProvider } from '@/hooks/use-watchlist';
 SplashScreen.preventAutoHideAsync();
 
 /**
+ * React Navigation's own theme, used by anything it draws itself rather than
+ * this app drawing it — a stack header, a modal's card.
+ *
+ * Built from `DarkTheme` unconditionally: the app has one palette now, so
+ * there is no `useColorScheme` here to pick between two. Its
+ * `colors.background` is overridden to transparent because it is applied to
+ * the *navigator's own* root container — a layer above every screen but
+ * still above the gradient, which would otherwise be painted over. Everything
+ * else about the stock theme is left alone.
+ */
+const navigationTheme = {
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, background: 'transparent' },
+};
+
+/**
  * Root layout for the whole app.
  *
- * This only owns the top-level `Stack` (so screens like a future show-detail
- * page can be pushed on top of the tabs) and app-wide theming/splash. The
- * actual bottom-tab navigation lives one level down, in the `(tabs)` route
- * group, so it can be swapped per platform without touching this file — see
- * `src/app/(tabs)/_layout.tsx`.
+ * This only owns the top-level `Stack` (so screens like the show-detail page
+ * can be pushed on top of the tabs), the fonts, and app-wide theming/splash.
+ * The actual bottom-tab navigation lives one level down, in the `(tabs)`
+ * route group, so it can be swapped per platform without touching this
+ * file — see `src/app/(tabs)/_layout.tsx`.
  *
  * `AnimatedGradientBackground` is mounted here — above/behind the `Stack`,
  * not inside any individual screen or the `(tabs)` group — so it's created
  * exactly once for the app's entire lifetime and never remounts (and its
- * animation never resets/jumps) as the user navigates or switches tabs.
- *
- * Two separate opaque layers otherwise sit on top of it, and both need to go
- * transparent for it to actually show through:
- *  - `contentStyle: { backgroundColor: 'transparent' }` on the `Stack`
- *    stops each individual *screen's* content container from painting over
- *    it (screens themselves also need a transparent root container — see
- *    the component's own doc comment).
- *  - React Navigation's `theme.colors.background` (from React Navigation's
- *    stock `DefaultTheme`/`DarkTheme`, `rgb(242,242,242)`/black) is applied
- *    separately, to the *navigator's own* root container — a layer above
- *    the screens but still above the gradient. `navigationTheme` below
- *    overrides just that one color to transparent; everything else about
- *    the stock theme (used by e.g. any future header) is untouched.
+ * animation never resets/jumps) as the user navigates or switches tabs. For
+ * it to actually show through, each screen needs a transparent root container
+ * of its own, and the `Stack`'s `contentStyle` has to be transparent too.
  */
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const baseTheme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
-  const navigationTheme = { ...baseTheme, colors: { ...baseTheme.colors, background: 'transparent' } };
+  // Loaded here rather than per-screen so a font is fetched once for the
+  // app's lifetime. The four faces are exactly what `Fonts` in `theme.ts`
+  // names; adding a weight there means adding it here.
+  const [fontsLoaded] = useFonts({
+    SecularOne_400Regular,
+    Assistant_400Regular,
+    Assistant_500Medium,
+    Assistant_700Bold,
+  });
+
+  // The splash stays up until they are ready. Rendering without them means
+  // every screen lays out in the system font and then reflows — visible as a
+  // jump, and worse in Hebrew, where the system fallback has quite different
+  // metrics from Assistant.
+  if (!fontsLoaded) return null;
 
   return (
     // `GestureHandlerRootView` has to be the outermost view for any

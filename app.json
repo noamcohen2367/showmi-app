@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/showmi-icon.png",
     "scheme": "showmi",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
       "icon": "./assets/showmi-logo.icon",
       "bundleIdentifier": "com.showmi.app"
@@ -30,7 +30,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#942192",
+          "backgroundColor": "#130F1E",
           "image": "./assets/images/showmi-splash-icon.png",
           "imageWidth": 120
         }

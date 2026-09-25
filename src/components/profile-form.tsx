@@ -14,7 +14,7 @@ import {
 import { ThemedText } from './themed-text';
 
 import { REGIONS } from '@/constants/regions';
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { UNIQUE_VIOLATION, type ProfileEdits } from '@/data/profile';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -336,6 +336,8 @@ const styles = StyleSheet.create({
   },
   input: {
     fontSize: 16,
+    // `TextInput` does not inherit the app's font the way `ThemedText` does.
+    fontFamily: Fonts.body,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: Spacing.three,
     paddingHorizontal: Spacing.three,
@@ -357,6 +359,7 @@ const styles = StyleSheet.create({
   usernameInput: {
     flex: 1,
     fontSize: 16,
+    fontFamily: Fonts.body,
     paddingVertical: Spacing.three,
     includeFontPadding: false,
     // A username is Latin; it stays left-to-right on a right-to-left screen.

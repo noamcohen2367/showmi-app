@@ -7,7 +7,7 @@ import { ShowPoster } from './show-poster';
 import { ThemedText } from './themed-text';
 
 import { withAlpha } from '@/constants/gradient-palette';
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { CustomWatchlistItem } from '@/hooks/use-watchlist';
 import type { Show } from '@/types/show';
@@ -124,7 +124,10 @@ function SeenCardFrame({
      press, which would be invisible, and than a swipe, which in a grid has
      no obvious direction. */
   const badge = (
-    <View style={[styles.badge, { backgroundColor: theme.seen, borderColor: theme.onImage }]}>
+    // `primaryButton` rather than the green this used to be: there is no
+    // green in the palette any more, and white on it measures 5.93:1 — the
+    // same pair every filled button in the app already uses.
+    <View style={[styles.badge, { backgroundColor: theme.primaryButton, borderColor: theme.onImage }]}>
       <Ionicons name="checkmark" size={18} color={theme.onImage} />
     </View>
   );
@@ -309,7 +312,10 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 17,
     lineHeight: 22,
-    fontWeight: '600',
+    // Naming the bold face rather than setting `fontWeight`: Assistant is
+    // loaded as three separate families, and a weight on top of a custom
+    // family is either ignored or faked. See `themed-text.tsx`.
+    fontFamily: Fonts.bodyBold,
     textAlign: 'right',
     // Keeps a title that mixes Hebrew with a Latin word or a digit from
     // reordering itself; `textAlign` alone only moves the block.
@@ -321,7 +327,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 13,
     lineHeight: 18,
-    fontWeight: '500',
+    fontFamily: Fonts.bodyMedium,
     textAlign: 'right',
     writingDirection: 'rtl',
     textShadowOffset: { width: 0, height: 1 },

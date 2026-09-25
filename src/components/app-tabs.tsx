@@ -1,5 +1,5 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
-import { Platform, useColorScheme } from 'react-native';
+import { Platform } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 import { TAB_ROUTES } from '@/constants/tabs';
@@ -18,13 +18,10 @@ import { TAB_ROUTES } from '@/constants/tabs';
  * guaranteed to point at the same routes in the same order.
  */
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
   return (
     <NativeTabs
       // Brand accent tint for the selected icon + label, on both platforms.
-      tintColor={colors.primary}
+      tintColor={Colors.primary}
       // iOS: leave `backgroundColor` unset so the system tab bar keeps its
       // native translucent material — on iOS 26+ that's the automatic
       // "Liquid Glass" style; on older iOS it's a regular blur. There is no
@@ -32,12 +29,12 @@ export default function AppTabs() {
       // drawn entirely by the OS, so the glass effect is already "free".
       // Android's Material bottom nav has no translucency concept, so it
       // needs an explicit solid background matching the current theme.
-      backgroundColor={Platform.OS === 'android' ? colors.background : undefined}
+      backgroundColor={Platform.OS === 'android' ? Colors.background : undefined}
       // iOS-only: which system blur material to use for the (non-Liquid-Glass)
       // translucent tab bar background.
       blurEffect="systemChromeMaterial"
       // Android-only: soft accent "pill" behind the selected tab's icon.
-      indicatorColor={colors.primarySoft}>
+      indicatorColor={Colors.primarySoft}>
       {TAB_ROUTES.map((tab) => (
         <NativeTabs.Trigger key={tab.name} name={tab.name}>
           <NativeTabs.Trigger.Label>{tab.label}</NativeTabs.Trigger.Label>

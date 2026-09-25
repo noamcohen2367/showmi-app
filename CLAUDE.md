@@ -129,11 +129,25 @@ Hebrew. Explain to Noam in Hebrew.
 GitHub.
 
 **Design constraints** (Noam does not want the product to read as AI-generated):
-no purple, no fake data or testimonials, no emoji icons, no AI-sounding copy,
-no heavy scroll or cursor animation. The accent lives in one place — the
-`Accent` block in `src/constants/theme.ts` — and the ambient gradient's alpha
-ranges in `src/constants/gradient-palette.ts` are tuned to that accent's
-luminance, so re-derive the documented contrast ratios if the hue changes.
+no fake data or testimonials, no emoji icons, no AI-sounding copy, no heavy
+scroll or cursor animation.
+
+Purple used to be banned here. It is the brand now — Noam asked for the logo's
+colours and then supplied a design spec built on them, which overrules the
+earlier rule. Do not put the ban back.
+
+**One palette, dark.** `src/constants/theme.ts` exports a single flat `Colors`
+object; there is no light theme, no `useColorScheme`, and `app.json` sets
+`userInterfaceStyle: "dark"` so the OS draws its own chrome to match. The
+ambient gradient's alpha ranges in `src/constants/gradient-palette.ts` are
+tuned to `primary`'s *luminance*, so re-derive the documented contrast ratios
+if the hue changes.
+
+**Fonts.** Secular One (display) and Assistant (body, three weights), loaded
+in `src/app/_layout.tsx`. Custom fonts do not respond to `fontWeight` — each
+weight is its own `fontFamily`, so name the face (`Fonts.bodyBold`) and never
+set a weight. `TextInput` does not inherit from `ThemedText`; every input
+spells out `fontFamily: Fonts.body`.
 
 **Do not deploy** until there is a real domain, a custom favicon, every mention
 of AI authorship removed, and a privacy policy, terms page and accessibility

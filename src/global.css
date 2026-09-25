@@ -1,9 +1,18 @@
-:root {
-  --font-display:
-    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol, Noto Color Emoji;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+/*
+ * The web document's own ground.
+ *
+ * Imported for its side effect by `constants/theme.ts`, which is why every
+ * screen ends up with it. It used to declare four `--font-*` variables that
+ * nothing read; what it needs to do instead is keep the browser from showing
+ * white anywhere the app's own views do not reach — behind the page before
+ * React mounts, and in the rubber-band area when a touch scroll overshoots.
+ *
+ * The colour is `Colors.background`. It cannot be read from `theme.ts` here,
+ * so it is written out; change it in both places or the overscroll will be a
+ * different dark from the app.
+ */
+html,
+body {
+  background-color: #130f1e;
+  color-scheme: dark;
 }

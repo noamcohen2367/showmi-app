@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AddSeenSheet } from '@/components/add-seen-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Fonts, MaxContentWidth, Spacing } from '@/constants/theme';
 import type { SeenOn } from '@/data/watchlist-backend';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { useTheme } from '@/hooks/use-theme';
@@ -317,6 +317,8 @@ const styles = StyleSheet.create({
   },
   input: {
     fontSize: 16,
+    // `TextInput` does not inherit the app's font the way `ThemedText` does.
+    fontFamily: Fonts.body,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: Spacing.three,
     paddingHorizontal: Spacing.three,

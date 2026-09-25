@@ -11,7 +11,7 @@ import {
   PRICE_VERDICTS,
   type PriceVerdict,
 } from '@/constants/review-tags';
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { deleteReview, saveReview, type Review, type ReviewDraft } from '@/data/reviews';
 import { useAuth } from '@/hooks/use-auth';
 import { useProfile } from '@/hooks/use-profile';
@@ -337,6 +337,8 @@ const styles = StyleSheet.create({
   },
   body: {
     fontSize: 16,
+    // `TextInput` does not inherit the app's font the way `ThemedText` does.
+    fontFamily: Fonts.body,
     minHeight: 96,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: Spacing.three,

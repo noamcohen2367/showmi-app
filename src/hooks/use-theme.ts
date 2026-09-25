@@ -1,14 +1,14 @@
-/**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
- */
-
 import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 
+/**
+ * The app's colours.
+ *
+ * There is one palette — dark — so this no longer reads the system colour
+ * scheme and no longer picks between two objects. It stays a function, and
+ * stays called from render, because every screen calls it and because a
+ * future theme *choice* (a user setting, not an OS one) would land here
+ * without touching any of them.
+ */
 export function useTheme() {
-  const scheme = useColorScheme();
-  const theme = scheme === 'unspecified' ? 'light' : scheme;
-
-  return Colors[theme];
+  return Colors;
 }

@@ -9,7 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { authRedirectUrl } from '@/data/auth-redirect';
 import { supabase } from '@/data/supabase';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Fonts, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -273,6 +273,9 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
+    // `TextInput` is not `ThemedText`, so it does not inherit the app's font
+    // and would otherwise be the one control still in the system face.
+    fontFamily: Fonts.body,
     // Android gives inputs extra vertical padding that no other text has,
     // which makes the row taller than the icon beside it.
     includeFontPadding: false,

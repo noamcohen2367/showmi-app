@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from './themed-text';
 
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import {
@@ -91,6 +91,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   labelSelected: {
-    fontWeight: '600',
+    // The bold face by name, not a weight — see `themed-text.tsx`.
+    fontFamily: Fonts.bodyBold,
   },
 });
