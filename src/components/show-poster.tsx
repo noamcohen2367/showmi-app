@@ -1,11 +1,12 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Image, type ImageStyle } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View, type StyleProp } from 'react-native';
 
+import { FigureIcon } from './figure-icon';
 import { ThemedText } from './themed-text';
 
-import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { Colors, posterTint, Spacing } from '@/constants/theme';
 import type { Show } from '@/types/show';
 
 type ShowPosterProps = {
@@ -28,7 +29,7 @@ type ShowPosterProps = {
  * served over plain `http://`, which iOS blocks outright. expo-image draws
  * nothing in that case, so what the user actually saw was whatever sat
  * behind or over the image: the featured card's scrim, or the detail
- * screen's `theme.background` — black, in dark mode.
+ * screen's background — black.
  *
  * Centralising it here means the fallback exists once rather than five times,
  * and a show with no images at all is no longer a special case.
@@ -40,7 +41,6 @@ export function ShowPoster({
   blurRadius,
   showFallbackLabel = true,
 }: ShowPosterProps) {
-  const theme = useTheme();
   const uri = show.images[index];
   const [failed, setFailed] = useState(false);
 
@@ -53,12 +53,33 @@ export function ShowPoster({
   }
 
   if (!uri || failed) {
+    /* The fallback used to be one flat grey rectangle with the name in it.
+       In a three-column grid that is what a broken app looks like — a row of
+       identical empty cards reads as a failure to load rather than as a set
+       of real shows whose theatres published no artwork.
+
+       So it is a poster instead: a tint of its own, deterministic from the
+       show's id (see `posterTint`), with the logo's figure on it. It does
+       not pretend to be the real artwork, but it does look like something
+       that was meant to be there. */
+    const [from, to] = posterTint(show.id);
+
     return (
-      <View style={[styles.fallback, { backgroundColor: theme.backgroundElement }, style]}>
+      <View style={[styles.fallback, style]}>
+        <LinearGradient
+          colors={[from, to]}
+          style={StyleSheet.absoluteFill}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+        />
+        {/* Dimmed: it is a watermark behind the title, not a subject. At full
+            strength it competes with the one thing the card has to say. */}
+        <View style={styles.mark}>
+          <FigureIcon size={48} color={Colors.onImage} />
+        </View>
         {showFallbackLabel ? (
           <ThemedText
-            type="small"
-            themeColor="textSecondary"
+            themeColor="onImage"
             numberOfLines={3}
             style={styles.fallbackLabel}>
             {show.name}
@@ -92,7 +113,14 @@ const styles = StyleSheet.create({
   fallback: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: Spacing.two,
+    gap: Spacing.two,
+    padding: Spacing.three,
+    // The gradient is an absolutely-filled child, so it has to be clipped to
+    // whatever radius the caller's `style` sets.
+    overflow: 'hidden',
+  },
+  mark: {
+    opacity: 0.35,
   },
   fallbackLabel: {
     textAlign: 'center',

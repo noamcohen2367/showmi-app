@@ -147,6 +147,42 @@ export function categoryTint(name: string): readonly [string, string] {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
+ * POSTER TINTS — what a show with no artwork gets instead.
+ *
+ * Unlike `CategoryTints` above, these stay inside the brand's own family.
+ * They are not identity colours and are not meant to be told apart; their
+ * only job is that a wall of postless shows does not read as a wall of
+ * identical grey rectangles. Six near-neighbours do that; six unrelated hues
+ * would make the missing artwork the loudest thing in the grid.
+ *
+ * Every pair is dark enough for the white title laid over it — the weakest
+ * is the steel blue's light stop at 7.96:1.
+ * ───────────────────────────────────────────────────────────────────────── */
+export const PosterTints: readonly (readonly [string, string])[] = [
+  ['#3B2560', '#5B3A8C'], // deep violet
+  ['#2A2450', '#453C7A'], // indigo
+  ['#4A2350', '#6E3573'], // plum
+  ['#232B52', '#3A4A85'], // navy
+  ['#3E2145', '#5E3468'], // aubergine
+  ['#1F3350', '#31527E'], // steel blue
+] as const;
+
+/**
+ * Picks a poster tint for a show, stably.
+ *
+ * Hashed from the show's id rather than its position in any list, so the
+ * same show is the same colour on the home feed, in the watchlist and on
+ * somebody's profile — and stays that colour when the catalogue reorders.
+ */
+export function posterTint(id: string): readonly [string, string] {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  }
+  return PosterTints[hash % PosterTints.length];
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
  * TYPOGRAPHY
  *
  * Two families, loaded in the root layout. `display` carries headings, big

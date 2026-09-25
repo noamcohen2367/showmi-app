@@ -104,9 +104,6 @@ npm run scrape:local                     # real run, writes to Supabase
 Scheduled runs: `.github/workflows/scrape.yml`, twice daily (03:00 and 13:00
 UTC ≈ 06:00 and 16:00 Israel). Secrets are configured in GitHub.
 
-Known pre-existing lint error in `src/hooks/use-color-scheme.web.ts` — not
-introduced by any recent change.
-
 ## Rules
 
 **Secrets.** The Supabase service-role key lives only in `scraper/.env` and in
