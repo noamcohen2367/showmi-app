@@ -1,4 +1,3 @@
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -24,7 +23,7 @@ type BottomSheetProps = ViewProps & {
 };
 
 /**
- * A panel that slides up from the bottom edge, dimming the screen behind it.
+ * A panel that slides up from the bottom edge over the live screen.
  *
  * Hand-rolled on React Native's own `Modal` rather than pulling in
  * `@gorhom/bottom-sheet`: the two sheets this app needs (date filter,
@@ -46,29 +45,17 @@ export function BottomSheet({ visible, onClose, title, footer, children, style, 
       {/* Tapping outside closes — the standard escape hatch, and the reason
           this is a Pressable rather than a plain View.
 
-          What is behind the sheet is blurred rather than painted over with
-          50% black. A flat scrim hides the screen you came from; a blur
-          keeps it legible as *place* while making it plainly inactive,
-          which is what the rest of iOS does when it puts a sheet over
-          something.
+          It paints nothing. This was a 50% black scrim, then a blur, and
+          both were rejected for the same underlying reason: the screen
+          behind stopped being visible as the place the sheet came from. The
+          sheet's own panel is opaque and has a hard top edge, which is
+          already the whole signal that it sits over something.
 
-          The `Pressable` stays the outer element so the whole area is still
-          one tap target — `GlassView` is a native view and swallows touches
-          if it is given them to handle. */}
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="סגירה">
-        <GlassView
-          style={StyleSheet.absoluteFill}
-          // `clear` rather than `regular`: the thicker material blurred the
-          // screen behind almost to nothing, which is the flat scrim this
-          // replaced wearing a different coat. The thin one keeps the shapes
-          // behind readable and still reads as a layer over them.
-          glassEffectStyle="clear"
-          // The app is dark-only, so the material is told which appearance
-          // to resolve against rather than guessing from the system.
-          colorScheme="dark"
-          pointerEvents="none"
-        />
-      </Pressable>
+          The cost, stated because it is invisible in the code: the tap
+          target is now invisible too. That is acceptable only because the
+          sheet always carries a real cancel control of its own — tapping
+          outside is a shortcut for people who know it, not the way out. */}
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="סגירה" />
 
       {/* The sheet used to be `position: absolute; bottom: 0`, which is why
           the keyboard covered it: an absolutely positioned element is outside
@@ -151,10 +138,6 @@ export function SheetButton({ label, onPress, variant, disabled }: SheetButtonPr
 const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFill,
-    // Only where there is no glass to do the work: Android and web get the
-    // scrim this used to be everywhere, since a transparent backdrop with
-    // nothing behind it is just a sheet floating on the live screen.
-    backgroundColor: isLiquidGlassAvailable() ? 'transparent' : 'rgba(0, 0, 0, 0.5)',
   },
   fill: {
     flex: 1,
