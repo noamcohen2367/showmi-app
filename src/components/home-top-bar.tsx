@@ -1,5 +1,4 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { I18nManager, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -131,8 +130,6 @@ export function HomeTopBar({
           </Item>
         </ScrollView>
 
-        <EdgeFade edge="start" />
-        <EdgeFade edge="end" />
       </View>
 
       {/* Deliberately carries no unread badge: this app has no notifications
@@ -152,53 +149,7 @@ export function HomeTopBar({
 }
 
 /**
- * The soft edge at one end of the filter strip.
- *
- * Chips that run off the side of the screen get cut mid-pill, which reads
- * as a rendering fault rather than as "there is more". Fading them out says
- * the row continues, which is the one thing a horizontal scroller has to
- * communicate and cannot otherwise.
- *
- * Two RTL details, neither of which cancels the other out:
- *
- * `insetInlineStart` and `insetInlineEnd` are logical, so they land on the
- * correct physical sides without being mirrored a second time — unlike
- * `left`/`right`, which `I18nManager` does flip.
- *
- * The gradient's own direction is not logical. `start`/`end` are normalised
- * coordinates in the view's own space and know nothing about writing
- * direction, so which end is opaque has to be decided here. The fade lives
- * outside the mirrored `ScrollView`, so these are plain screen directions.
- */
-function EdgeFade({ edge }: { edge: 'start' | 'end' }) {
-  // Under RTL the leading edge is the right-hand one, so it is the right
-  // that must be opaque.
-  const opaqueOnRight = edge === (I18nManager.isRTL ? 'start' : 'end');
-
-  return (
-    <LinearGradient
-      pointerEvents="none"
-      colors={
-        opaqueOnRight
-          ? ['transparent', Colors.background]
-          : [Colors.background, 'transparent']
-      }
-      start={{ x: 0, y: 0.5 }}
-      end={{ x: 1, y: 0.5 }}
-      style={[
-        styles.fade,
-        edge === 'start' ? { insetInlineStart: 0 } : { insetInlineEnd: 0 },
-      ]}
-    />
-  );
-}
-
-/**
  * One filter on the strip, as a native button.
- *
- * Selection is carried by tint rather than by a filled background: a glass
- * pill has no solid fill to swap, and colouring the label is what the system
- * itself does for a selected control of this shape.
  *
  * A note on the mirroring. The strip is flipped with `scaleX: -1` so a
  * horizontal `ScrollView` scrolls the right way under RTL, and `Item` flips
@@ -249,9 +200,6 @@ const BAR_HEIGHT = 44;
  *  metrics `size="large"` asks for. 36 is where it looked right on device. */
 const CHIP_HEIGHT = 36;
 
-/** How far the strip fades out at each end. */
-const FADE_WIDTH = 30;
-
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
@@ -266,19 +214,13 @@ const styles = StyleSheet.create({
     height: BAR_HEIGHT,
     borderRadius: BAR_HEIGHT / 2,
   },
-  fade: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    // Wide enough to soften a chip's edge, narrow enough not to eat the
-    // first one's label.
-    width: FADE_WIDTH,
-  },
-  // No filled track behind the chips any more. Glass reads by refracting
-  // what is behind it, and a solid elevated surface underneath gives it
-  // nothing to work with — the pills came out muddy rather than glassy.
+  // A purple wash under the scrolling part, in place of the fades that used
+  // to mark its ends. It is `primarySoft` — the token that already exists
+  // for exactly this, a translucent wash of the brand purple — so the glass
+  // pills still have something to refract rather than sitting on a flat
+  // opaque slab.
   stripPlain: {
-    backgroundColor: 'transparent',
+    backgroundColor: Colors.primarySoft,
   },
   stripContent: {
     alignItems: 'center',
