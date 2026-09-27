@@ -6,6 +6,7 @@ import { useMemo, useRef, useState, type RefObject } from 'react';
 import { ActivityIndicator, I18nManager, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Animated, {
   FadeIn,
+  FadeInDown,
   FadeInLeft,
   FadeInRight,
   ReduceMotion,
@@ -34,7 +35,7 @@ import {
   Spacing,
 } from '@/constants/theme';
 import { withAlpha } from '@/constants/gradient-palette';
-import { pickCategoryImage } from '@/data/category-images';
+import { ANY_CATEGORY, pickCategoryImages } from '@/data/category-images';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { usePeopleSearch, MIN_PEOPLE_QUERY, type PeopleSearch } from '@/hooks/use-people-search';
 import { useRecentSearches } from '@/hooks/use-recent-searches';
@@ -87,6 +88,24 @@ const SCOPES: SegmentedOption<SearchScope>[] = [
 
 /** Entry duration for search mode's controls. Short, and no overshoot. */
 const ENTRY_MS = 180;
+
+/**
+ * How the category grid arrives when search mode is left.
+ *
+ * Entering search already animates — the scope toggle and quick filters fade
+ * in as the keyboard rises. Leaving it had nothing: the grid simply existed
+ * again, which made the screen feel like it had jumped rather than moved.
+ * The tiles now rise into place, so the two directions are a pair.
+ *
+ * `FadeInDown` is the one that floats *up*: it starts 25pt below its resting
+ * place and travels to it. The name describes the axis, not the direction of
+ * travel, and `FadeInUp` — which drops in from above — is the opposite of
+ * what this wants.
+ */
+const GRID_ENTRY_MS = 320;
+
+/** Between one tile and the next, so the grid assembles rather than blinks. */
+const GRID_STAGGER_MS = 45;
 
 /** The large title's height, and how far you scroll before it's fully gone. */
 const TITLE_HEIGHT = 40;
@@ -210,18 +229,23 @@ export default function SearchScreen() {
    */
   const categoryImages = useMemo(() => {
     const preferredIds = new Set([...watchlist.wantIds, ...watchlist.seenIds]);
-    const map = new Map<string, string>();
 
-    for (const name of [...categories.slice(0, TOP_CATEGORIES), ALL_SHOWS]) {
-      const image = pickCategoryImage({
-        shows: allShows,
-        category: name === ALL_SHOWS ? null : name,
-        preferredIds,
-      });
-      if (image) map.set(name, image);
-    }
+    // Picked for the whole grid in one call: "every tile has a photo" and
+    // "no photo twice" are facts about the set, and a per-tile call cannot
+    // see the set. Names are mapped to `null` for the all-shows tile and
+    // back again, since that is how the picker spells "any category".
+    const tiles = [...categories.slice(0, TOP_CATEGORIES), ALL_SHOWS];
+    const picked = pickCategoryImages({
+      shows: allShows,
+      categories: tiles.map((name) => (name === ALL_SHOWS ? ANY_CATEGORY : name)),
+      preferredIds,
+    });
 
-    return map;
+    return new Map(
+      tiles
+        .map((name) => [name, picked.get(name === ALL_SHOWS ? ANY_CATEGORY : name)] as const)
+        .filter((entry): entry is readonly [string, string] => !!entry[1]),
+    );
   }, [allShows, categories, watchlist.wantIds, watchlist.seenIds]);
 
   const results = useMemo(() => {
@@ -703,13 +727,18 @@ function Browse({
       {categories.length > 0 ? (
         <View style={styles.section}>
           <PosterGrid columns={2} gap={Spacing.three}>
-            {[...categories.slice(0, TOP_CATEGORIES), ALL_SHOWS].map((name) => (
-              <CategoryCard
+            {[...categories.slice(0, TOP_CATEGORIES), ALL_SHOWS].map((name, index) => (
+              <Animated.View
                 key={name}
-                name={name}
-                image={categoryImages.get(name)}
-                onPress={() => onPickCategory(name)}
-              />
+                entering={FadeInDown.delay(index * GRID_STAGGER_MS)
+                  .duration(GRID_ENTRY_MS)
+                  .reduceMotion(ReduceMotion.System)}>
+                <CategoryCard
+                  name={name}
+                  image={categoryImages.get(name)}
+                  onPress={() => onPickCategory(name)}
+                />
+              </Animated.View>
             ))}
           </PosterGrid>
         </View>
