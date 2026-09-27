@@ -37,6 +37,7 @@ export function NativeButton({
   labelSymbol,
   variant = 'icon',
   tintColor,
+  size = 'regular',
   width,
   height,
   onPress,
@@ -55,6 +56,9 @@ export function NativeButton({
       style={({ pressed }) => [
         styles.base,
         variant === 'icon' ? styles.icon : styles.labelled,
+        // The fallback has no `controlSize`, so the extra room is spelled
+        // out. Kept close to what iOS's `large` works out to.
+        size === 'large' && styles.roomy,
         {
           width,
           height,
@@ -95,6 +99,9 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.two,
+  },
+  roomy: {
+    paddingHorizontal: Spacing.four + Spacing.two,
   },
   row: {
     flexDirection: 'row',

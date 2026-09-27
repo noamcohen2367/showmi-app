@@ -1,5 +1,5 @@
 import { Button, Host, Image } from '@expo/ui/swift-ui';
-import { buttonStyle, tint } from '@expo/ui/swift-ui/modifiers';
+import { buttonStyle, controlSize, tint } from '@expo/ui/swift-ui/modifiers';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { StyleSheet, View } from 'react-native';
 import type { SFSymbol } from 'sf-symbols-typescript';
@@ -65,6 +65,7 @@ export function NativeButton({
   labelSymbol,
   variant = 'icon',
   tintColor,
+  size = 'regular',
   width,
   height,
   onPress,
@@ -91,6 +92,7 @@ export function NativeButton({
     // the others — which is why the icon below also sets its own colour
     // rather than relying on it.
     tint(variant === 'prominent' ? Colors.primaryButton : color),
+    controlSize(size),
   ];
 
   return (

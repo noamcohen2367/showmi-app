@@ -21,6 +21,16 @@ export type NativeButtonProps = {
   /** Symbol and label colour. Defaults to the theme's text colour. */
   tintColor?: string;
   /**
+   * How much room the button gives its own label.
+   *
+   * `large` is the platform's own roomier metrics rather than a padding
+   * number, for a reason worth knowing: `.padding()` on a SwiftUI button
+   * pads *outside* the background its style draws, so it would push the
+   * pills apart without making any of them wider. `controlSize` is what
+   * changes the space inside the glass.
+   */
+  size?: 'regular' | 'large';
+  /**
    * A symbol drawn beside the label, for a button that opens something.
    *
    * SwiftUI's `Label` places it before the text, which under a right-to-left

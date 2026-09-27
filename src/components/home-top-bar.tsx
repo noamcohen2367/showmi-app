@@ -222,6 +222,7 @@ function FilterChip({
       variant="chip"
       {...(opensSheet ? { labelSymbol: 'chevron.down' as const } : {})}
       tintColor={selected ? Colors.primary : Colors.text}
+      size="large"
       height={CHIP_HEIGHT}
       accessibilityState={{ selected }}
       onPress={onPress}
@@ -241,8 +242,9 @@ function Item({ children }: { children: React.ReactNode }) {
 const BAR_HEIGHT = 44;
 
 /** Chip height. Short of the bar's own, so the pills sit inside it rather
- *  than filling it edge to edge. */
-const CHIP_HEIGHT = 34;
+ *  than filling it edge to edge — but tall enough for the roomier metrics
+ *  `size="large"` asks for, or SwiftUI's natural height would be clipped. */
+const CHIP_HEIGHT = 38;
 
 /** How far the strip fades out at each end. */
 const FADE_WIDTH = 30;
