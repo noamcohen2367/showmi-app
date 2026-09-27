@@ -1,5 +1,5 @@
 import { Button, Host, Image } from '@expo/ui/swift-ui';
-import { buttonStyle, frame, tint } from '@expo/ui/swift-ui/modifiers';
+import { buttonStyle, tint } from '@expo/ui/swift-ui/modifiers';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { StyleSheet, View } from 'react-native';
 import type { SFSymbol } from 'sf-symbols-typescript';
@@ -26,12 +26,33 @@ const GLASS = isLiquidGlassAvailable();
  * Native rather than a `Pressable` (which Metro still resolves for Android
  * and web, from `native-button.tsx`) so it brings the platform's own press
  * behaviour, symbol animation, haptics, Dynamic Type and — on iOS 26 — the
- * glass material the rest of the system chrome uses. Hand-drawn buttons in a
- * glass OS are the thing that makes an app look like a web page.
+ * glass material the rest of the system chrome uses.
  *
  * Three shapes, because the app needs three and not because SwiftUI has
  * them: `icon` is a bare circular symbol, `chip` a labelled pill that opens
  * something, and `prominent` the one filled call to action on a screen.
+ *
+ * ## Sizing, which is where this first went wrong
+ *
+ * A `Host` is a native view with no intrinsic size of its own unless it is
+ * told to take one. The first version pinned it with `absoluteFill` inside a
+ * wrapper — which works when the caller gives both a width and a height, and
+ * collapses the wrapper to zero width when it does not. A row of chips given
+ * only a height therefore rendered stacked on top of each other.
+ *
+ * So: a button with both dimensions fills a wrapper of that size, and one
+ * given only a height asks SwiftUI to report its natural width back up
+ * through `matchContents`. A label is as wide as its text, which is not a
+ * number this side of the bridge knows.
+ *
+ * `colorScheme` is stated rather than inherited. The app is dark-only and
+ * says so in `app.json`, but a hosted SwiftUI tree resolving its material
+ * against the wrong appearance is exactly how glass comes out looking like
+ * a flat grey patch.
+ *
+ * Layout direction needs no such help — `Host` defaults it from
+ * `I18nManager`, so a label and its symbol order themselves right-to-left
+ * on their own.
  *
  * The accessibility label sits on the React Native wrapper rather than
  * inside the SwiftUI tree. VoiceOver reaches the hosted view as one element,
@@ -52,6 +73,10 @@ export function NativeButton({
 }: NativeButtonProps) {
   const color = tintColor ?? Colors.text;
 
+  // Both dimensions known: the wrapper is the size, and the host fills it.
+  // Otherwise SwiftUI measures itself and reports back.
+  const fixed = width !== undefined && height !== undefined;
+
   const modifiers = [
     buttonStyle(
       variant === 'prominent'
@@ -62,28 +87,31 @@ export function NativeButton({
           ? 'glass'
           : 'bordered',
     ),
-    // `tint` colours the filled material on a prominent button and the
-    // label on the others, which is why the two cases below also set the
-    // symbol's own colour explicitly rather than relying on it.
+    // Colours the filled material on a prominent button, and the label on
+    // the others — which is why the icon below also sets its own colour
+    // rather than relying on it.
     tint(variant === 'prominent' ? Colors.primaryButton : color),
   ];
 
   return (
     <View
-      style={[styles.wrapper, { width, height }]}
+      style={fixed ? [styles.wrapper, { width, height }] : undefined}
       accessible
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={accessibilityState}>
-      <Host style={StyleSheet.absoluteFill} matchContents={false}>
+      <Host
+        style={fixed ? StyleSheet.absoluteFill : { height }}
+        matchContents={fixed ? false : { horizontal: true, vertical: height === undefined }}
+        colorScheme="dark">
         <Button
           onPress={onPress}
-          // `label` is only passed when there is one: a Button given an
-          // empty string still reserves room for it, which turns an icon
-          // button into a lopsided pill.
+          // Only passed when there is one: a Button given an empty string
+          // still reserves room for it, which turns an icon button into a
+          // lopsided pill.
           {...(label ? { label } : {})}
           {...(label && labelSymbol ? { systemImage: labelSymbol } : {})}
-          modifiers={[...modifiers, frame({ maxWidth: width, maxHeight: height })]}>
+          modifiers={modifiers}>
           {label ? undefined : (
             <Image systemName={systemImage as SFSymbol} size={20} color={color} />
           )}
