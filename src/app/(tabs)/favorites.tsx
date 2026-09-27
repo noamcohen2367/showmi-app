@@ -11,6 +11,7 @@ import Animated, {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SeenCustomCard, SeenShowCard } from '@/components/seen-show-card';
+import { useOwnReviews } from '@/hooks/use-own-reviews';
 import { SegmentedPill } from '@/components/segmented-pill';
 import { ShowListItem } from '@/components/show-list-item';
 import { SwipeToSeen } from '@/components/swipe-to-seen';
@@ -259,6 +260,11 @@ function SeenList({
   onUnsee: (showId: string) => void;
   onRemoveCustom: (id: string) => void;
 }) {
+  // One map for the whole grid rather than a lookup per card: the cards are
+  // many and the request is one, cached and shared with the Home screen's
+  // suggestions, which read the same reviews as taste.
+  const marks = useOwnReviews();
+
   if (shows.length === 0 && custom.length === 0) {
     return (
       <EmptyState
@@ -309,7 +315,7 @@ function SeenList({
             entering={FadeIn.duration(ENTER_MS).reduceMotion(ReduceMotion.System)}
             exiting={ZoomOut.duration(EXIT_MS).reduceMotion(ReduceMotion.System)}
             layout={REFLOW}>
-            <SeenShowCard show={show} onUnsee={() => onUnsee(show.id)} />
+            <SeenShowCard show={show} onUnsee={() => onUnsee(show.id)} mark={marks.get(show.id)} />
           </Animated.View>
         ))}
 

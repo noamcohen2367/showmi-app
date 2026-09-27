@@ -67,6 +67,16 @@ const THEATER_WEIGHT = 0.5;
 /** Below this many positively-scoring candidates, there is not enough to personalise. */
 const MIN_PERSONAL_RESULTS = 3;
 
+/**
+ * The children's category, as the scraper spells it.
+ *
+ * A literal because that is all the app ever sees — the mapping lives in
+ * `scraper/src/lib/categories.ts` and arrives here as plain text. If that
+ * label is ever renamed, this silently stops matching, which is why the
+ * consequence is stated where somebody renaming it might look.
+ */
+export const KIDS_CATEGORY = 'ילדים';
+
 /** How much "you could actually go soon" is allowed to matter. Small: it is
  *  a tiebreak between things you'd like, never a reason to suggest one. */
 const AVAILABILITY_WEIGHT = 0.1;
@@ -160,6 +170,7 @@ export function rankSuggestions({
   untilKey,
   limit,
   fallback,
+  excludedCategories,
 }: {
   shows: Show[];
   taste: Taste;
@@ -168,7 +179,20 @@ export function rankSuggestions({
   limit: number;
   /** What to show when there is not enough history. Already ranked. */
   fallback: Show[];
+  /**
+   * Genres this person should never be offered, whatever their history says.
+   *
+   * A hard exclusion rather than a negative weight, because it answers a
+   * different question. Weights say "you seem to like this less"; this says
+   * "do not put this in front of them at all" — and a weight can always be
+   * outvoted by enough of another signal, which is not a thing that should
+   * be able to happen here.
+   */
+  excludedCategories?: ReadonlySet<string>;
 }): Suggestions {
+  const allowed = (show: Show) =>
+    !excludedCategories || !show.categories.some((category) => excludedCategories.has(category));
+
   // Normalised against the largest weight, so somebody with fifty signals
   // and somebody with three are scored on the same scale and the thresholds
   // below mean the same thing for both.
@@ -177,10 +201,11 @@ export function rankSuggestions({
     0,
   );
 
-  if (peak === 0) return { shows: fallback.slice(0, limit), reason: null };
+  if (peak === 0) return { shows: fallback.filter(allowed).slice(0, limit), reason: null };
 
   const candidates = shows.filter(
     (show) =>
+      allowed(show) &&
       // Nothing they have already seen, saved or looked at. Suggesting back
       // what somebody just told you about is the other obvious way this
       // feels broken — and the "seen again" row exists for the one case
@@ -228,7 +253,10 @@ export function rankSuggestions({
     .sort((a, b) => b.score - a.score || a.show.name.localeCompare(b.show.name, 'he'));
 
   if (scored.length < MIN_PERSONAL_RESULTS) {
-    return { shows: fallback.slice(0, limit), reason: null };
+    // The fallback is filtered too. It is a different row from the one above
+    // but it lands under the same heading, and an exclusion that only holds
+    // while personalisation happens to be working is not an exclusion.
+    return { shows: fallback.filter(allowed).slice(0, limit), reason: null };
   }
 
   return {

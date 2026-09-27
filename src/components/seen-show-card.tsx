@@ -3,12 +3,15 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
+import { GlassView } from 'expo-glass-effect';
+
 import { PressableScale } from './pressable-scale';
 import { ShowPoster } from './show-poster';
+import { StarRating } from './star-rating';
 import { ThemedText } from './themed-text';
 
 import { withAlpha } from '@/constants/gradient-palette';
-import { Fonts, Spacing } from '@/constants/theme';
+import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { CustomWatchlistItem } from '@/hooks/use-watchlist';
 import type { Show } from '@/types/show';
@@ -95,6 +98,8 @@ function SeenCardFrame({
   onUnsee,
   accessibilityLabel,
   badgeLabel,
+  rating,
+  note,
   style,
 }: {
   children: React.ReactNode;
@@ -105,6 +110,10 @@ function SeenCardFrame({
   onUnsee?: () => void;
   accessibilityLabel: string;
   badgeLabel?: string;
+  /** The user's own rating, if they left one. */
+  rating?: number;
+  /** The user's own review text, if they wrote any. */
+  note?: string;
   style?: ViewStyle;
 }) {
   const theme = useTheme();
@@ -114,10 +123,17 @@ function SeenCardFrame({
     textShadowColor: withAlpha(theme.scrim, TEXT_SHADOW_ALPHA),
   };
 
-  /* A filled chip rather than a bare glyph: the tick lands on whatever the
-     poster happens to be, and only its own background can promise it stays
-     legible. The white ring does the same job for the chip's own edge, which
-     would otherwise dissolve into a dark poster.
+  /* Glass rather than a filled chip with a white ring around it.
+     
+     The ring existed to keep the chip's own edge from dissolving into a dark
+     poster, and a solid fill kept the tick legible on a bright one. Glass
+     does both jobs at once — it darkens over a light poster and lightens
+     over a dark one, because it samples what is behind it — so the outline
+     it was compensating for is no longer needed.
+
+     The tick is white with a shadow rather than tinted: glass has no fixed
+     colour of its own, so the glyph cannot rely on a contrast pair the way
+     it could against `primaryButton`.
 
      It is also the control for undoing "seen", which is why it is a chip and
      not decoration. The tick already means "seen", so pressing it to stop
@@ -125,12 +141,14 @@ function SeenCardFrame({
      press, which would be invisible, and than a swipe, which in a grid has
      no obvious direction. */
   const badge = (
-    // `primaryButton` rather than the green this used to be: there is no
-    // green in the palette any more, and white on it measures 5.93:1 — the
-    // same pair every filled button in the app already uses.
-    <View style={[styles.badge, { backgroundColor: theme.primaryButton, borderColor: theme.onImage }]}>
-      <Ionicons name="checkmark" size={18} color={theme.onImage} />
-    </View>
+    <GlassView style={styles.badge} glassEffectStyle="regular" isInteractive={!!onUnsee}>
+      <Ionicons
+        name="checkmark"
+        size={18}
+        color={theme.onImage}
+        style={styles.badgeGlyph}
+      />
+    </GlassView>
   );
 
   return (
@@ -157,6 +175,28 @@ function SeenCardFrame({
       {/* Pinned to the bottom rather than laid out in flow, so a one-line and
           a two-line title share the same baseline across a row of cards. */}
       <View style={styles.text} pointerEvents="none">
+        {/* What you said about it, in your own words, sitting above the name
+            like something the card is telling you. Two lines at most: this is
+            a reminder of a review, not the review — the show's own page is
+            where it is read. */}
+        {note ? (
+          <View style={styles.bubble}>
+            <ThemedText type="small" numberOfLines={2} style={styles.bubbleText}>
+              {note}
+            </ThemedText>
+            {/* The tail. A rotated square with two of its corners rounded
+                away, so it reads as part of the bubble rather than as a
+                triangle stuck underneath it. */}
+            <View style={styles.bubbleTail} />
+          </View>
+        ) : null}
+
+        {rating !== undefined ? (
+          <View style={styles.stars}>
+            <StarRating value={rating} size={13} />
+          </View>
+        ) : null}
+
         <ThemedText style={[styles.title, onArtwork]} numberOfLines={2}>
           {title}
         </ThemedText>
@@ -188,10 +228,19 @@ function SeenCardFrame({
 export function SeenShowCard({
   show,
   onUnsee,
+  mark,
 }: {
   show: Show;
   /** Absent on somebody else's profile, where the tick is a label, not a control. */
   onUnsee?: () => void;
+  /**
+   * The signed-in user's own review of this show, if they wrote one.
+   *
+   * Passed in rather than fetched here: this card appears in a grid, and a
+   * request per card is a request per scroll. The screen above it holds one
+   * map for all of them — see `useOwnReviews`.
+   */
+  mark?: { rating: number; body: string | null };
 }) {
   const router = useRouter();
 
@@ -201,7 +250,13 @@ export function SeenShowCard({
       onPress={() => router.push({ pathname: '/show/[id]', params: { id: show.id } })}
       onUnsee={onUnsee}
       badgeLabel={onUnsee ? `החזרת ${show.name} לרוצה לראות` : undefined}
-      accessibilityLabel={`${show.name}, נצפתה`}>
+      rating={mark?.rating}
+      note={mark?.body ?? undefined}
+      accessibilityLabel={
+        mark
+          ? `${show.name}, נצפתה, דירגת ${mark.rating} מתוך 5`
+          : `${show.name}, נצפתה`
+      }>
       {/* No fallback label: the name is overlaid below, and the scrim would
           otherwise sit on a second copy of it. */}
       <ShowPoster show={show} style={styles.poster} showFallbackLabel={false} />
@@ -289,14 +344,18 @@ const styles = StyleSheet.create({
     width: BADGE_SIZE,
     height: BADGE_SIZE,
     borderRadius: BADGE_SIZE / 2,
-    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 3,
+    // Clipped, or the glass fills its bounding box and the circle is square.
+    overflow: 'hidden',
+  },
+  badgeGlyph: {
+    // Glass takes the colour of whatever is behind it, so a white tick has
+    // no guaranteed contrast pair. The shadow is what carries it over a
+    // pale poster.
+    textShadowColor: 'rgba(0, 0, 0, 0.55)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
   remove: {
     position: 'absolute',
@@ -309,6 +368,38 @@ const styles = StyleSheet.create({
     insetInlineStart: Spacing.three,
     insetInlineEnd: Spacing.three,
     gap: 2,
+  },
+  bubble: {
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    backgroundColor: Colors.onImage,
+    borderRadius: Radius.control,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+    marginBottom: Spacing.two,
+  },
+  bubbleText: {
+    // Near-black on the bubble's white, not the theme's light text — the
+    // bubble is the one surface in this card that is not dark.
+    color: Colors.background,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
+  bubbleTail: {
+    position: 'absolute',
+    bottom: -4,
+    // Under the leading edge, which is the right under RTL, so the tail
+    // points down at the title it belongs to rather than off the card.
+    insetInlineStart: Spacing.three,
+    width: 10,
+    height: 10,
+    backgroundColor: Colors.onImage,
+    transform: [{ rotate: '45deg' }],
+    borderBottomRightRadius: 2,
+  },
+  stars: {
+    alignSelf: 'flex-start',
+    marginBottom: 2,
   },
   title: {
     fontSize: 17,

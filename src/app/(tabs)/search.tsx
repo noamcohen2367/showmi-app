@@ -1,6 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { GlassView } from 'expo-glass-effect';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { SymbolView } from 'expo-symbols';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useRef, useState, type RefObject } from 'react';
 import { ActivityIndicator, I18nManager, Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -31,6 +33,7 @@ import {
   CategoryPhotoAlphas,
   CategoryPhotoLocations,
   Colors,
+  Fonts,
   Radius,
   Spacing,
 } from '@/constants/theme';
@@ -431,8 +434,24 @@ function SearchField({
 
   return (
     <View style={styles.searchRow}>
-      <View style={[styles.searchField, { borderColor: theme.backgroundSelected }]}>
-        <Ionicons name="search-outline" size={20} color={theme.textSecondary} />
+      {/* iOS's own search idiom: a filled capsule, not a hairline-outlined
+          box. The `TextInput` inside it was always a native UIKit field —
+          React Native does not draw its own — so what read as un-native here
+          was the chrome around it, which is what changed.
+
+          Not `@expo/ui`'s SwiftUI `TextField`, which was the other option:
+          it exposes no submit callback, so the keyboard's Search key would
+          stop working, and its hosted first-responder handling carries a
+          known UIKit bug that its own source documents a workaround for.
+          That would be differently native, not more so. */}
+      <GlassView style={styles.searchField} glassEffectStyle="regular" isInteractive>
+        <SymbolView
+          name="magnifyingglass"
+          size={17}
+          tintColor={theme.textSecondary}
+          // Android and web have no SF Symbols; the vector icon stands in.
+          fallback={<Ionicons name="search-outline" size={18} color={theme.textSecondary} />}
+        />
         <TextInput
           ref={inputRef}
           value={value}
@@ -448,10 +467,10 @@ function SearchField({
         />
         {onClear ? (
           <Pressable onPress={onClear} accessibilityRole="button" accessibilityLabel="ניקוי החיפוש" hitSlop={Spacing.two}>
-            <Ionicons name="close-circle" size={18} color={theme.textSecondary} />
+            <Ionicons name="close-circle" size={17} color={theme.textSecondary} />
           </Pressable>
         ) : null}
-      </View>
+      </GlassView>
 
       {/* Enters from the trailing edge, alongside the chips below it — the
           same gesture, so the whole search mode arrives as one move. */}
@@ -840,9 +859,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
+    // The capsule iOS uses for search, rather than the outlined box this
+    // was. No border: glass reads as a surface through its own refraction,
+    // and a hairline on top of it is the thing that made it look drawn.
     borderRadius: Spacing.five,
-    borderWidth: 1,
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: Spacing.three,
+    overflow: 'hidden',
   },
   quickChipWrapper: {
     // Each chip animates on its own wrapper, so the row's own layout is
@@ -857,7 +879,10 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    paddingVertical: Spacing.three,
+    fontSize: 17,
+    // `TextInput` does not inherit the app's font the way `ThemedText` does.
+    fontFamily: Fonts.body,
+    paddingVertical: Spacing.two + Spacing.one,
     // RN defaults to 'left'; the rest of the app right-aligns through
     // `ThemedText`, which a raw `TextInput` doesn't go through.
     textAlign: 'right',

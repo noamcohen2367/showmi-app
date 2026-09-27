@@ -11,6 +11,10 @@ import { supabase } from './supabase';
 
 import type { PriceVerdict } from '@/constants/review-tags';
 
+/** How long the signed-in user's own reviews are reused for. Matches the
+ *  catalogue's cache in `shows.ts`, for the same reason. */
+const CACHE_TTL_MS = 10 * 60 * 1000;
+
 export type Review = {
   id: string;
   userId: string;
@@ -54,28 +58,61 @@ const toReview = (row: ReviewRow): Review => ({
   createdAt: row.created_at,
 });
 
+/** What the user wrote about one show, as the cards need it. */
+export type OwnMark = { showId: string; rating: number; body: string | null };
+
 /**
- * What one person rated, and how highly.
+ * Everything the signed-in user has reviewed, reduced to what the UI reads.
  *
- * Two columns rather than whole reviews, because the only caller is the
- * recommender and all it needs is the number — pulling every body and tag
- * array as well would be a much larger response for nothing.
+ * Three columns rather than whole reviews: the recommender wants the rating,
+ * the watched-card wants the rating and the text, and nobody wants the tags
+ * or the denormalised author name. The unique constraint on
+ * `(user_id, show_id)` indexes `user_id` as its own prefix, so this is an
+ * index lookup rather than a scan.
  *
- * The unique constraint on `(user_id, show_id)` indexes `user_id` as its own
- * prefix, so this is an index lookup rather than a scan.
+ * Shared behind a short cache, because two unrelated surfaces ask for it —
+ * the Home screen's suggestions and the watchlist grid — and without one
+ * they each fetch the same rows on every mount. Same reasoning, and same
+ * short TTL, as the catalogue cache above.
  */
-export async function fetchOwnRatings(userId: string): Promise<{ showId: string; rating: number }[]> {
-  const { data, error } = await supabase
-    .from('reviews')
-    .select('show_id, rating')
-    .eq('user_id', userId);
+let ownMarks: { userId: string; at: number; rows: Promise<OwnMark[]> } | null = null;
 
-  if (error) throw error;
+export async function fetchOwnMarks(userId: string): Promise<OwnMark[]> {
+  if (ownMarks && ownMarks.userId === userId && Date.now() - ownMarks.at < CACHE_TTL_MS) {
+    return ownMarks.rows;
+  }
 
-  return ((data ?? []) as { show_id: string; rating: number }[]).map((row) => ({
-    showId: row.show_id,
-    rating: row.rating,
-  }));
+  const rows = (async () => {
+    const { data, error } = await supabase
+      .from('reviews')
+      .select('show_id, rating, body')
+      .eq('user_id', userId);
+
+    if (error) throw error;
+
+    return ((data ?? []) as { show_id: string; rating: number; body: string | null }[]).map(
+      (row) => ({ showId: row.show_id, rating: row.rating, body: row.body }),
+    );
+  })();
+
+  // A failed request is not cached, so the next screen retries rather than
+  // inheriting the failure for ten minutes.
+  rows.catch(() => {
+    if (ownMarks?.rows === rows) ownMarks = null;
+  });
+
+  ownMarks = { userId, at: Date.now(), rows };
+  return rows;
+}
+
+/**
+ * Drops the cache.
+ *
+ * Called after writing a review, so the stars appear on the card straight
+ * away rather than up to ten minutes later.
+ */
+export function forgetOwnMarks() {
+  ownMarks = null;
 }
 
 /** Every review of one show, newest first — the order the index is built for. */
@@ -132,6 +169,12 @@ export async function saveReview(
   );
 
   if (error) throw error;
+
+  // Invalidated here rather than at the call site, so no screen that writes
+  // a review can forget to — the stars on the watchlist card would then
+  // appear up to ten minutes late, which reads as the save not having
+  // worked.
+  forgetOwnMarks();
 }
 
 export async function deleteReview(userId: string, showId: string): Promise<void> {
@@ -146,6 +189,8 @@ export async function deleteReview(userId: string, showId: string): Promise<void
     .eq('show_id', showId);
 
   if (error) throw error;
+
+  forgetOwnMarks();
 }
 
 export async function reportReview(

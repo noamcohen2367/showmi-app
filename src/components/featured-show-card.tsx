@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { SaveButton } from './save-button';
+import { NativeSaveButton } from './native-save-button';
 import { SHOW_CARD_WIDTH } from './show-card';
 import { ShowPoster } from './show-poster';
 import { ThemedText } from './themed-text';
@@ -139,7 +139,7 @@ export function FeaturedShowCard({ show }: FeaturedShowCardProps) {
           because the theme's own text color would disappear against a light
           poster here. */}
       <View style={styles.save}>
-        <SaveButton showId={show.id} showName={show.name} onImage size={20} />
+        <NativeSaveButton showId={show.id} showName={show.name} />
       </View>
 
       <View style={styles.text} pointerEvents="none">

@@ -244,15 +244,11 @@ function FeedHeader({ feed }: { feed: HomeFeed }) {
     <View style={styles.header}>
       <PromoBanner promos={feed.promos} />
 
-      <HorizontalShowSection
-        title="מוצעים עבורך"
-        // Absent until there is enough history to personalise, at which
-        // point the row stops being the generic rule and starts being able
-        // to say what it is based on.
-        subtitle={personal.reason ?? undefined}
-        shows={personal.suggested}
-        variant="featured"
-      />
+      {/* No subtitle. The row used to explain itself ("על סמך קומדיה");
+          Noam took it out, so the heading stands alone. `reason` is still
+          computed — it is what tells the row whether it managed to
+          personalise at all — it just no longer shows. */}
+      <HorizontalShowSection title="מוצעים עבורך" shows={personal.suggested} variant="featured" />
 
       {/* Renders nothing when empty, which is most accounts most of the
           time — a heading over no shows would be an invitation to a row

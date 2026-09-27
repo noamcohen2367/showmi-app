@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import {
   buildTaste,
+  KIDS_CATEGORY,
   rankSuggestions,
   stillPlaying,
   type TasteSignal,
 } from '@/data/recommendations';
-import { fetchOwnRatings } from '@/data/reviews';
-import { useAuth } from '@/hooks/use-auth';
 import { useHomeFeed } from '@/hooks/use-home-feed';
+import { useOwnReviews } from '@/hooks/use-own-reviews';
+import { useProfile } from '@/hooks/use-profile';
 import { useRecentSearches } from '@/hooks/use-recent-searches';
 import { useWatchlist } from '@/hooks/use-watchlist';
+import { ageOn, hidesKidsShows } from '@/utils/age';
 import { addDays, todayKey } from '@/utils/date-filter';
 import type { Show } from '@/types/show';
 
@@ -43,46 +45,31 @@ export type PersonalFeed = {
  */
 export function usePersonalFeed(): PersonalFeed {
   const feed = useHomeFeed();
-  const { user } = useAuth();
   const watchlist = useWatchlist();
+  const { profile } = useProfile();
   const { recent } = useRecentSearches();
 
-  const [ratings, setRatings] = useState<{ showId: string; rating: number }[]>([]);
-
-  const userId = user?.id ?? null;
-
-  useEffect(() => {
-    if (!userId) return;
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const own = await fetchOwnRatings(userId);
-        if (!cancelled) setRatings(own);
-      } catch {
-        // Ratings are one signal among several, and the row is useful
-        // without them. A failure here quietly costs some accuracy rather
-        // than emptying the Home screen.
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [userId]);
+  // Shared with the watchlist grid, which draws the same reviews as stars —
+  // one cached request rather than one per surface. Empty while loading or
+  // on failure, which costs the suggestions some accuracy and nothing else.
+  const reviews = useOwnReviews();
 
   const signals = useMemo<TasteSignal[]>(
     () => [
       ...watchlist.seenIds.map((showId) => ({ kind: 'seen' as const, showId })),
       ...watchlist.wantIds.map((showId) => ({ kind: 'want' as const, showId })),
-      ...ratings.map(({ showId, rating }) => ({ kind: 'reviewed' as const, showId, rating })),
+      ...[...reviews.values()].map(({ showId, rating }) => ({
+        kind: 'reviewed' as const,
+        showId,
+        rating,
+      })),
       ...recent.map((entry) =>
         entry.kind === 'show'
           ? { kind: 'opened' as const, showId: entry.id }
           : { kind: 'query' as const, text: entry.text },
       ),
     ],
-    [watchlist.seenIds, watchlist.wantIds, ratings, recent],
+    [watchlist.seenIds, watchlist.wantIds, reviews, recent],
   );
 
   return useMemo(() => {
@@ -98,6 +85,13 @@ export function usePersonalFeed(): PersonalFeed {
     const nowKey = todayKey();
     const untilKey = addDays(nowKey, SOON_DAYS);
 
+    // Recomputed here rather than memoised separately: it depends on today's
+    // date, and a value that changes at midnight has no business being
+    // cached against anything else.
+    const excludedCategories = hidesKidsShows(ageOn(profile?.birthDate, new Date()))
+      ? new Set([KIDS_CATEGORY])
+      : undefined;
+
     const { shows: suggested, reason } = rankSuggestions({
       shows,
       taste: buildTaste(shows, signals),
@@ -105,6 +99,7 @@ export function usePersonalFeed(): PersonalFeed {
       untilKey,
       limit: ROW_SIZE,
       fallback,
+      excludedCategories,
     });
 
     return {
@@ -112,5 +107,5 @@ export function usePersonalFeed(): PersonalFeed {
       reason,
       again: stillPlaying({ shows, seenIds: watchlist.seenIds, nowKey, limit: ROW_SIZE }),
     };
-  }, [feed, signals, watchlist.seenIds]);
+  }, [feed, signals, watchlist.seenIds, profile?.birthDate]);
 }
