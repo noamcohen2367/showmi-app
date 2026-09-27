@@ -41,6 +41,7 @@ const GLASS = isLiquidGlassAvailable();
 export function NativeButton({
   label,
   systemImage,
+  labelSymbol,
   variant = 'icon',
   tintColor,
   width,
@@ -81,6 +82,7 @@ export function NativeButton({
           // empty string still reserves room for it, which turns an icon
           // button into a lopsided pill.
           {...(label ? { label } : {})}
+          {...(label && labelSymbol ? { systemImage: labelSymbol } : {})}
           modifiers={[...modifiers, frame({ maxWidth: width, maxHeight: height })]}>
           {label ? undefined : (
             <Image systemName={systemImage as SFSymbol} size={20} color={color} />

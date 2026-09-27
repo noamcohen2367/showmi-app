@@ -20,6 +20,14 @@ export type NativeButtonProps = {
   variant?: 'icon' | 'chip' | 'prominent';
   /** Symbol and label colour. Defaults to the theme's text colour. */
   tintColor?: string;
+  /**
+   * A symbol drawn beside the label, for a button that opens something.
+   *
+   * SwiftUI's `Label` places it before the text, which under a right-to-left
+   * layout is the right-hand side — the same side the app's own chips put
+   * their chevron on.
+   */
+  labelSymbol?: SFSymbol;
   width?: number;
   height?: number;
   onPress: () => void;

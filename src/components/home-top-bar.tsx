@@ -2,11 +2,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { I18nManager, ScrollView, StyleSheet, View } from 'react-native';
 
-import { CategoryChip } from './category-chip';
 import { NativeButton } from './native-button';
 import { ThemedText } from './themed-text';
 
-import { Spacing } from '@/constants/theme';
+import { Colors, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { describeDateFilter, type DateFilter } from '@/utils/date-filter';
 
@@ -69,7 +68,7 @@ export function HomeTopBar({
         // Same mirror-the-list-then-mirror-each-item technique as
         // `HorizontalShowSection` — see its comment for why native
         // horizontal scrollers need this and web doesn't.
-        style={[styles.strip, { backgroundColor: theme.backgroundElement }, I18nManager.isRTL && styles.rtlMirror]}
+        style={[styles.strip, styles.stripPlain, I18nManager.isRTL && styles.rtlMirror]}
         contentContainerStyle={styles.stripContent}>
         <Item>
           <View style={[styles.locationPill, { backgroundColor: theme.backgroundSelected }]}>
@@ -81,20 +80,20 @@ export function HomeTopBar({
         {/* "הכל" reads as selected exactly when nothing else is — that's what
             makes it a reset rather than a fifth filter competing with them. */}
         <Item>
-          <CategoryChip label="הכל" selected={!anyFilterActive} onPress={onClearAll} />
+          <FilterChip label="הכל" selected={!anyFilterActive} onPress={onClearAll} />
         </Item>
 
         <Item>
-          <CategoryChip
+          <FilterChip
             label={dateLabel}
             selected={dateFilter.kind !== 'none'}
             onPress={onOpenDateFilter}
-            trailingIcon="chevron-down"
+            opensSheet
           />
         </Item>
 
         <Item>
-          <CategoryChip
+          <FilterChip
             label="רשימת צפייה"
             selected={false}
             onPress={() => router.push('/favorites')}
@@ -102,11 +101,11 @@ export function HomeTopBar({
         </Item>
 
         <Item>
-          <CategoryChip
+          <FilterChip
             label={categoryLabel}
             selected={categoryFilter.length > 0}
             onPress={onOpenCategoryFilter}
-            trailingIcon="chevron-down"
+            opensSheet
           />
         </Item>
       </ScrollView>
@@ -126,12 +125,55 @@ export function HomeTopBar({
   );
 }
 
+/**
+ * One filter on the strip, as a native button.
+ *
+ * Selection is carried by tint rather than by a filled background: a glass
+ * pill has no solid fill to swap, and colouring the label is what the system
+ * itself does for a selected control of this shape.
+ *
+ * A note on the mirroring. The strip is flipped with `scaleX: -1` so a
+ * horizontal `ScrollView` scrolls the right way under RTL, and `Item` flips
+ * each child back — so a hosted SwiftUI view here sits under two nested
+ * transforms whose product is the identity. That is why it renders and hits
+ * correctly rather than backwards; it is worth knowing before anyone
+ * "simplifies" either flip away.
+ */
+function FilterChip({
+  label,
+  selected,
+  onPress,
+  opensSheet = false,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  /** Adds the chevron that marks a control opening something. */
+  opensSheet?: boolean;
+}) {
+  return (
+    <NativeButton
+      label={label}
+      variant="chip"
+      {...(opensSheet ? { labelSymbol: 'chevron.down' as const } : {})}
+      tintColor={selected ? Colors.primary : Colors.text}
+      height={CHIP_HEIGHT}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+    />
+  );
+}
+
 /** Un-mirrors one strip item, so its own content isn't drawn backwards. */
 function Item({ children }: { children: React.ReactNode }) {
   return <View style={I18nManager.isRTL ? styles.rtlMirror : undefined}>{children}</View>;
 }
 
 const BAR_HEIGHT = 44;
+
+/** Chip height. Short of the bar's own, so the pills sit inside it rather
+ *  than filling it edge to edge. */
+const CHIP_HEIGHT = 34;
 
 const styles = StyleSheet.create({
   container: {
@@ -144,6 +186,12 @@ const styles = StyleSheet.create({
     flex: 1,
     height: BAR_HEIGHT,
     borderRadius: BAR_HEIGHT / 2,
+  },
+  // No filled track behind the chips any more. Glass reads by refracting
+  // what is behind it, and a solid elevated surface underneath gives it
+  // nothing to work with — the pills came out muddy rather than glassy.
+  stripPlain: {
+    backgroundColor: 'transparent',
   },
   stripContent: {
     alignItems: 'center',

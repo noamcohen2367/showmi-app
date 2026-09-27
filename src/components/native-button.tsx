@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from './themed-text';
 
@@ -34,6 +34,7 @@ const IONICON: Record<string, React.ComponentProps<typeof Ionicons>['name']> = {
 export function NativeButton({
   label,
   systemImage,
+  labelSymbol,
   variant = 'icon',
   tintColor,
   width,
@@ -62,9 +63,14 @@ export function NativeButton({
         pressed && styles.pressed,
       ]}>
       {label ? (
-        <ThemedText type="smallBold" style={{ color }}>
-          {label}
-        </ThemedText>
+        <View style={styles.row}>
+          {labelSymbol ? (
+            <Ionicons name={IONICON[labelSymbol] ?? 'ellipse-outline'} size={13} color={color} />
+          ) : null}
+          <ThemedText type="smallBold" style={{ color }}>
+            {label}
+          </ThemedText>
+        </View>
       ) : (
         <Ionicons
           name={(systemImage && IONICON[systemImage]) ?? 'ellipse-outline'}
@@ -89,6 +95,11 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.two,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
   },
   pressed: {
     opacity: 0.7,
