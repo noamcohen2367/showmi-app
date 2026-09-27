@@ -12,6 +12,15 @@
 -- puts it behind its own switch, defaulting closed: publishing what you have
 -- watched no longer implies publishing what you are about to do, and
 -- anyone who wants both can say so.
+--
+-- The whole file is one transaction. Postgres applies DDL transactionally,
+-- and two statements here drop something before recreating it — the public
+-- view, to give it a column, and 0006's watchlist policy, to replace it.
+-- Neither drops data, but an error in between would leave the view simply
+-- gone, and every username lookup in the app with it. Inside a transaction
+-- there is no in-between: it all applies, or none of it does.
+
+begin;
 
 -- ---------------------------------------------------------------------------
 -- 1. Bio
@@ -183,3 +192,5 @@ grant insert, delete on public.follows to authenticated;
 -- constraint on `(user_id, show_id)` indexes `user_id` as its own prefix,
 -- which covers "this person's reviews". Adding either would have been a
 -- second copy of an index that exists, paid for on every write.
+
+commit;
