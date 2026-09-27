@@ -12,9 +12,12 @@ import { SpotlightHeader } from './spotlight-header';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
+import { FollowButton } from './follow-button';
+
 import { BottomTabInset, Colors, MaxContentWidth, posterTint, Radius, Spacing } from '@/constants/theme';
-import { fetchPublicProfile, fetchPublicSeen, type PublicSeen } from '@/data/profile';
+import { fetchPublicProfile, fetchPublicWatchlist, type PublicWatchlist } from '@/data/profile';
 import { useAuth } from '@/hooks/use-auth';
+import { useFollowCounts } from '@/hooks/use-follow-counts';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { useProfile } from '@/hooks/use-profile';
 import { useWatchlist } from '@/hooks/use-watchlist';
@@ -25,15 +28,30 @@ const POSTER_ASPECT = 2 / 3;
 
 const AVATAR_SIZE = 88;
 
-/** What a profile is, once everything it needs has arrived. */
-type Person = {
-  fullName: string | null;
-  username: string | null;
-  /** Catalogue shows they have seen. */
+/** One section of a profile's wall: catalogue shows plus hand-typed ones. */
+type Entries = {
   shows: Show[];
-  /** Hand-typed shows they have seen. */
   custom: { id: string; name: string; location?: string }[];
 };
+
+/** What a profile is, once everything it needs has arrived. */
+type Person = {
+  id: string | null;
+  fullName: string | null;
+  username: string | null;
+  bio: string | null;
+  seen: Entries;
+  /**
+   * What they plan to see.
+   *
+   * Empty unless they publish it — and empty is the only signal there is,
+   * by design: nothing the app can read distinguishes "no plans saved" from
+   * "plans kept private". See `fetchPublicWatchlist`.
+   */
+  want: Entries;
+};
+
+const countOf = (entries: Entries) => entries.shows.length + entries.custom.length;
 
 type State =
   | { phase: 'loading' }
@@ -53,7 +71,14 @@ type State =
  */
 type Remote =
   | { phase: 'loading' }
-  | { phase: 'ready'; fullName: string | null; username: string; seen: PublicSeen }
+  | {
+      phase: 'ready';
+      id: string;
+      fullName: string | null;
+      username: string;
+      bio: string | null;
+      watchlist: PublicWatchlist;
+    }
   | { phase: 'missing' }
   | { phase: 'failed' };
 
@@ -74,10 +99,10 @@ export type ProfileScreenProps =
  * a settings button or a back button, and whether an empty grid is an
  * invitation or just a fact about somebody else.
  *
- * What it deliberately does not have: followers, following, shows in common,
- * and a bio. There is no `follows` table and no `bio` column, and inventing
- * a schema to fill a card would be the expensive kind of wrong. Those cells
- * render an em dash until the migration that gives them meaning has run.
+ * One figure still has nothing behind it and says so with an em dash rather
+ * than a zero: "shows in common" would need the viewer's own list compared
+ * against someone else's, and comparing two watchlists is a feature, not a
+ * number. Followers, following and the bio are real since migration 0009.
  */
 export function ProfileScreen(props: ProfileScreenProps) {
   const router = useRouter();
@@ -107,11 +132,18 @@ export function ProfileScreen(props: ProfileScreenProps) {
           setRemote({ phase: 'missing' });
           return;
         }
-        const seen = await fetchPublicSeen(found.id);
+        const watched = await fetchPublicWatchlist(found.id);
         if (cancelled) return;
         // Kept as the raw payload and resolved against the feed below, so a
         // feed that is still loading cannot make this refetch.
-        setRemote({ phase: 'ready', fullName: found.fullName, username: found.username, seen });
+        setRemote({
+          phase: 'ready',
+          id: found.id,
+          fullName: found.fullName,
+          username: found.username,
+          bio: found.bio,
+          watchlist: watched,
+        });
       } catch {
         if (!cancelled) setRemote({ phase: 'failed' });
       }
@@ -121,6 +153,16 @@ export function ProfileScreen(props: ProfileScreenProps) {
       cancelled = true;
     };
   }, [username]);
+
+  // Whose counts to fetch. Null until known, which the hook reports as
+  // `undefined` counts and the stats card renders as an em dash.
+  const subjectId = props.isOwnProfile
+    ? (user?.id ?? null)
+    : remote.phase === 'ready'
+      ? remote.id
+      : null;
+
+  const { followers, following, refresh: refreshCounts } = useFollowCounts(subjectId);
 
   // Shows come from the same feed every other screen uses, so there is no
   // second source of show data to keep in sync. An id with no matching show
@@ -162,36 +204,47 @@ export function ProfileScreen(props: ProfileScreenProps) {
       if (!user) return { phase: 'signedOut' };
       if (!profileReady || !watchlist.ready) return { phase: 'loading' };
 
-      const resolved = resolve(watchlist.seenIds);
-      if (!resolved.ok) return resolved.state;
+      const seen = resolve(watchlist.seenIds);
+      if (!seen.ok) return seen.state;
+      const want = resolve(watchlist.wantIds);
+      if (!want.ok) return want.state;
+
+      const asCustom = (items: readonly { id: string; name: string; location?: string }[]) =>
+        items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          ...(item.location ? { location: item.location } : {}),
+        }));
 
       return {
         phase: 'ready',
         person: {
+          id: user.id,
           fullName: profile?.fullName ?? null,
           username: profile?.username ?? null,
-          shows: resolved.shows,
-          custom: watchlist.customSeen.map((item) => ({
-            id: item.id,
-            name: item.name,
-            ...(item.location ? { location: item.location } : {}),
-          })),
+          bio: profile?.bio ?? null,
+          seen: { shows: seen.shows, custom: asCustom(watchlist.customSeen) },
+          want: { shows: want.shows, custom: asCustom(watchlist.customWant) },
         },
       };
     }
 
     if (remote.phase !== 'ready') return remote;
 
-    const resolved = resolve(remote.seen.showIds);
-    if (!resolved.ok) return resolved.state;
+    const seen = resolve(remote.watchlist.seen.showIds);
+    if (!seen.ok) return seen.state;
+    const want = resolve(remote.watchlist.want.showIds);
+    if (!want.ok) return want.state;
 
     return {
       phase: 'ready',
       person: {
+        id: remote.id,
         fullName: remote.fullName,
         username: remote.username,
-        shows: resolved.shows,
-        custom: remote.seen.custom,
+        bio: remote.bio,
+        seen: { shows: seen.shows, custom: remote.watchlist.seen.custom },
+        want: { shows: want.shows, custom: remote.watchlist.want.custom },
       },
     };
   }
@@ -239,13 +292,29 @@ export function ProfileScreen(props: ProfileScreenProps) {
                       @{state.person.username}
                     </ThemedText>
                   ) : null}
+                  {state.person.bio ? (
+                    <ThemedText type="small" themeColor="textSecondary" style={styles.bio}>
+                      {state.person.bio}
+                    </ThemedText>
+                  ) : null}
+
+                  {/* Renders nothing for your own profile, for a signed-out
+                      viewer, or while it does not know whether you already
+                      follow — see `FollowButton`. */}
+                  {!props.isOwnProfile && state.person.id ? (
+                    <View style={styles.followWrap}>
+                      <FollowButton userId={state.person.id} onChange={refreshCounts} />
+                    </View>
+                  ) : null}
                 </>
               ) : null}
             </View>
 
             {state.phase === 'ready' ? (
               <View style={styles.statsWrap}>
-                <ProfileStats stats={statsFor(props.isOwnProfile, state.person)} />
+                <ProfileStats
+                  stats={statsFor(props.isOwnProfile, state.person, followers, following)}
+                />
               </View>
             ) : null}
           </SafeAreaView>
@@ -264,7 +333,7 @@ export function ProfileScreen(props: ProfileScreenProps) {
             <Message title="הפרופיל לא נמצא" text="ייתכן ששם המשתמש שגוי, או שהפרופיל הזה סגור." />
           ) : state.phase === 'failed' ? (
             <Message title="לא הצלחנו לטעון" text="בדקו את החיבור ונסו שוב." />
-          ) : state.person.shows.length + state.person.custom.length === 0 ? (
+          ) : countOf(state.person.seen) === 0 && countOf(state.person.want) === 0 ? (
             <Message
               title={props.isOwnProfile ? 'עוד לא סימנת הצגות' : 'עוד לא סומנו הצגות'}
               text={
@@ -277,25 +346,14 @@ export function ProfileScreen(props: ProfileScreenProps) {
                 : {})}
             />
           ) : (
-            <PosterGrid columns={3}>
-              {state.person.shows.map((show) => (
-                <PosterCell
-                  key={show.id}
-                  name={show.name}
-                  onPress={() => router.push(`/show/${show.id}`)}>
-                  <ShowPoster show={show} style={styles.poster} showFallbackLabel={false} />
-                </PosterCell>
-              ))}
-
-              {/* A hand-typed show has no artwork and no page to open — it is
-                  a record, not a catalogue entry. It still gets a poster of
-                  its own colour so the grid stays a grid. */}
-              {state.person.custom.map((item) => (
-                <PosterCell key={item.id} name={item.name}>
-                  <CustomPoster id={item.id} />
-                </PosterCell>
-              ))}
-            </PosterGrid>
+            <>
+              <Wall title="ראיתי" entries={state.person.seen} />
+              {/* On somebody else's profile this section is present only if
+                  they publish their plans; there is no way to tell from here
+                  whether an absent section means "private" or "empty", which
+                  is the point. On your own it is simply your want list. */}
+              <Wall title="רוצה לראות" entries={state.person.want} />
+            </>
           )}
         </View>
       </ScrollView>
@@ -304,18 +362,70 @@ export function ProfileScreen(props: ProfileScreenProps) {
 }
 
 /**
+ * One titled wall of posters.
+ *
+ * Renders nothing when it has nothing, rather than a heading over an empty
+ * space — which matters most for "want to see" on somebody else's profile,
+ * where an empty section would announce that they have a private list.
+ */
+function Wall({ title, entries }: { title: string; entries: Entries }) {
+  const router = useRouter();
+
+  if (countOf(entries) === 0) return null;
+
+  return (
+    <View style={styles.wall}>
+      <ThemedText type="smallBold">{title}</ThemedText>
+
+      <PosterGrid columns={3}>
+        {entries.shows.map((show) => (
+          <PosterCell
+            key={show.id}
+            name={show.name}
+            onPress={() => router.push(`/show/${show.id}`)}>
+            <ShowPoster show={show} style={styles.poster} showFallbackLabel={false} />
+          </PosterCell>
+        ))}
+
+        {/* A hand-typed show has no artwork and no page to open — it is a
+            record, not a catalogue entry. It still gets a poster of its own
+            colour so the grid stays a grid. */}
+        {entries.custom.map((item) => (
+          <PosterCell key={item.id} name={item.name}>
+            <CustomPoster id={item.id} />
+          </PosterCell>
+        ))}
+      </PosterGrid>
+    </View>
+  );
+}
+
+/**
  * The figures under the name.
  *
- * Three of the four have nothing behind them yet, and say so with a dash
- * rather than a zero — "0 followers" is a claim, and it would be a false one.
+ * `undefined` anywhere here prints as an em dash rather than a zero — a
+ * count that has not loaded is not a count of none, and "0 followers" is a
+ * claim this screen has no business making on someone's behalf.
+ *
+ * Counts what they have *seen*, not what is on the wall: the plans section
+ * comes and goes with a privacy switch, and a headline number that changed
+ * when somebody opened their plans would be measuring the wrong thing.
  */
-function statsFor(isOwnProfile: boolean, person: Person): Stat[] {
-  const seen = person.shows.length + person.custom.length;
-
+function statsFor(
+  isOwnProfile: boolean,
+  person: Person,
+  followers: number | undefined,
+  following: number | undefined,
+): Stat[] {
   return [
-    { label: 'הצגות', value: seen },
-    { label: 'עוקבים' },
-    isOwnProfile ? { label: 'נעקבים' } : { label: 'במשותף' },
+    { label: 'הצגות', value: countOf(person.seen) },
+    { label: 'עוקבים', value: followers },
+    isOwnProfile
+      ? { label: 'נעקבים', value: following }
+      : // Still nothing behind it: "in common" would mean comparing the
+        // viewer's own list against this one, which is a feature rather than
+        // a number, and no query here does it.
+        { label: 'במשותף' },
   ];
 }
 
@@ -427,6 +537,16 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     writingDirection: 'ltr',
   },
+  bio: {
+    textAlign: 'center',
+    paddingTop: Spacing.two,
+    // Narrower than the screen: a centred line of 160 characters running the
+    // full width is hard to track back to the start of the next line.
+    maxWidth: 320,
+  },
+  followWrap: {
+    paddingTop: Spacing.three,
+  },
   statsWrap: {
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.four,
@@ -443,6 +563,10 @@ const styles = StyleSheet.create({
   },
   spinner: {
     marginTop: Spacing.five,
+  },
+  wall: {
+    gap: Spacing.two,
+    paddingBottom: Spacing.four,
   },
   cell: {
     gap: Spacing.one,

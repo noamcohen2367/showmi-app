@@ -15,7 +15,7 @@ import { ThemedText } from './themed-text';
 
 import { REGIONS } from '@/constants/regions';
 import { Fonts, Spacing } from '@/constants/theme';
-import { UNIQUE_VIOLATION, type ProfileEdits } from '@/data/profile';
+import { BIO_MAX, UNIQUE_VIOLATION, type ProfileEdits } from '@/data/profile';
 import { useTheme } from '@/hooks/use-theme';
 
 /** Mirrors the database's own format check, so the user hears it first. */
@@ -51,8 +51,10 @@ export function ProfileForm({
   const [username, setUsername] = useState(initial?.username ?? '');
   const [phone, setPhone] = useState(initial?.phone ?? '');
   const [region, setRegion] = useState<string | null>(initial?.region ?? null);
+  const [bio, setBio] = useState(initial?.bio ?? '');
   const [birthDate, setBirthDate] = useState(initial?.birthDate ? formatBirthDate(initial.birthDate) : '');
   const [isPublic, setIsPublic] = useState(initial?.isPublic ?? false);
+  const [wantsArePublic, setWantsArePublic] = useState(initial?.wantsArePublic ?? false);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,7 +76,14 @@ export function ProfileForm({
         ...(phone.trim() ? { phone: phone.trim() } : {}),
         ...(region ? { region } : {}),
         ...(birthDate.trim() ? { birthDate: parseBirthDate(birthDate) ?? undefined } : {}),
+        bio,
         isPublic,
+        // Forced off whenever the profile itself is closed, rather than
+        // merely hidden while it is. Leaving a stale `true` in the column
+        // would mean that reopening the profile silently republishes plans
+        // the user turned off — a switch that remembers a decision the user
+        // has since reversed is worse than one that forgets.
+        wantsArePublic: isPublic && wantsArePublic,
       });
     } catch (caught) {
       // The unique index is what really decides whether a name is free: a
@@ -144,6 +153,27 @@ export function ProfileForm({
           ) : null}
         </Field>
 
+        <Field label="קצת עליך" optional hint={`עד ${BIO_MAX} תווים · ${bio.length}`}>
+          <TextInput
+            value={bio}
+            onChangeText={setBio}
+            placeholder="מה אתם אוהבים לראות?"
+            placeholderTextColor={theme.textSecondary}
+            style={[
+              styles.input,
+              styles.bio,
+              { color: theme.text, borderColor: theme.backgroundSelected },
+            ]}
+            accessibilityLabel="קצת עליך"
+            multiline
+            textAlignVertical="top"
+            // Capped in the field as well as in the database. Letting someone
+            // type 400 characters and then refusing the save is a worse way
+            // to tell them the limit than not letting them past it.
+            maxLength={BIO_MAX}
+          />
+        </Field>
+
         <Field label="טלפון" optional>
           <TextInput
             value={phone}
@@ -209,23 +239,47 @@ export function ProfileForm({
         </Field>
 
         {showPrivacy ? (
-          <View style={[styles.privacy, { backgroundColor: theme.backgroundElement }]}>
-            <View style={styles.privacyText}>
-              <ThemedText type="smallBold">פרופיל ציבורי</ThemedText>
-              {/* Says exactly what opening it publishes, and exactly what it
-                  does not. Someone toggling this is consenting to something
-                  and deserves to know its shape. */}
-              <ThemedText type="small" themeColor="textSecondary">
-                אחרים יוכלו לראות את השם, שם המשתמש וההצגות שראיתם — כולל אלה שהוספתם
-                ידנית. מה שרשום ב״רוצה לראות״ נשאר פרטי תמיד.
-              </ThemedText>
+          <View style={styles.privacyGroup}>
+            <View style={[styles.privacy, { backgroundColor: theme.backgroundElement }]}>
+              <View style={styles.privacyText}>
+                <ThemedText type="smallBold">פרופיל ציבורי</ThemedText>
+                {/* Says exactly what opening it publishes, and exactly what it
+                    does not. Someone toggling this is consenting to something
+                    and deserves to know its shape. */}
+                <ThemedText type="small" themeColor="textSecondary">
+                  אחרים יוכלו לראות את השם, שם המשתמש, הביו וההצגות שראיתם — כולל אלה
+                  שהוספתם ידנית.
+                </ThemedText>
+              </View>
+              <Switch
+                value={isPublic}
+                onValueChange={setIsPublic}
+                accessibilityLabel="פרופיל ציבורי"
+                trackColor={{ true: theme.primary, false: theme.backgroundSelected }}
+              />
             </View>
-            <Switch
-              value={isPublic}
-              onValueChange={setIsPublic}
-              accessibilityLabel="פרופיל ציבורי"
-              trackColor={{ true: theme.primary, false: theme.backgroundSelected }}
-            />
+
+            {/* Only while the profile is open at all. Offering to publish
+                plans on a closed profile would be offering a setting that
+                does nothing — and the database agrees: `profile_shows_wants`
+                returns false unless both are on. */}
+            {isPublic ? (
+              <View style={[styles.privacy, { backgroundColor: theme.backgroundElement }]}>
+                <View style={styles.privacyText}>
+                  <ThemedText type="smallBold">גם ״רוצה לראות״</ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    פרסום ההצגות שאתם מתכננים לראות. זה אומר לאחרים איפה אתם עשויים
+                    להיות בערב מסוים, ולכן הוא כבוי כברירת מחדל ונפרד מהמתג שמעליו.
+                  </ThemedText>
+                </View>
+                <Switch
+                  value={wantsArePublic}
+                  onValueChange={setWantsArePublic}
+                  accessibilityLabel="פרסום רשימת רוצה לראות"
+                  trackColor={{ true: theme.primary, false: theme.backgroundSelected }}
+                />
+              </View>
+            ) : null}
           </View>
         ) : null}
 
@@ -345,6 +399,11 @@ const styles = StyleSheet.create({
     // Android gives inputs extra vertical padding no other text has.
     includeFontPadding: false,
   },
+  bio: {
+    // Room for the three lines 160 characters comes to in Hebrew, so the
+    // field does not grow as it is typed into.
+    minHeight: 84,
+  },
   usernameRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -375,6 +434,9 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.five,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
+  },
+  privacyGroup: {
+    gap: Spacing.two,
   },
   privacy: {
     flexDirection: 'row',

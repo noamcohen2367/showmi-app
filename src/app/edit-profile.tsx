@@ -60,7 +60,9 @@ export default function EditProfileScreen() {
               phone: profile?.phone ?? undefined,
               region: profile?.region ?? undefined,
               birthDate: profile?.birthDate ?? undefined,
+              bio: profile?.bio ?? undefined,
               isPublic: profile?.isPublic ?? false,
+              wantsArePublic: profile?.wantsArePublic ?? false,
             }}
             onSubmit={async (values) => {
               if (!user) return;
