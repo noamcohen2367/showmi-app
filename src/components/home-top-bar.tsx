@@ -141,6 +141,7 @@ export function HomeTopBar({
           slot; wire it up when notifications exist. */}
       <NativeButton
         systemImage="bell"
+        tintColor={Colors.notice}
         accessibilityLabel="התראות"
         width={BAR_HEIGHT}
         height={BAR_HEIGHT}

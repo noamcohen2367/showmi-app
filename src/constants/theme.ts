@@ -71,6 +71,20 @@ export const Colors = {
   /** Sign out, delete, report. */
   destructive: '#FF8A96',
 
+  /**
+   * The notification bell, and nothing else yet.
+   *
+   * A warm gold rather than another brand hue, because the bell is the one
+   * control on the top bar that will eventually carry *news* — and news has
+   * to be distinguishable at a glance from the purple that means "selected"
+   * everywhere else in the app.
+   *
+   * 13.06:1 against the background and 7.69:1 against a lit glass button,
+   * so it clears the 3:1 an icon needs with room to spare at either end of
+   * what the material can resolve to.
+   */
+  notice: '#FFD166',
+
   /* ───────────────────────────────────────────────────────────────────────
    * GLASS — a translucent panel over the page.
    *
