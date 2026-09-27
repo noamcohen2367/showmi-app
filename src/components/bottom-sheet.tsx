@@ -58,7 +58,11 @@ export function BottomSheet({ visible, onClose, title, footer, children, style, 
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="סגירה">
         <GlassView
           style={StyleSheet.absoluteFill}
-          glassEffectStyle="regular"
+          // `clear` rather than `regular`: the thicker material blurred the
+          // screen behind almost to nothing, which is the flat scrim this
+          // replaced wearing a different coat. The thin one keeps the shapes
+          // behind readable and still reads as a layer over them.
+          glassEffectStyle="clear"
           // The app is dark-only, so the material is told which appearance
           // to resolve against rather than guessing from the system.
           colorScheme="dark"
