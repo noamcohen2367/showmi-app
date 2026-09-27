@@ -130,6 +130,45 @@ export const CategoryTints: readonly (readonly [string, string])[] = [
   ['#3F6212', '#4D7C0F'], // olive
 ] as const;
 
+/* ─────────────────────────────────────────────────────────────────────────
+ * The tint laid over a category card's photograph.
+ *
+ * The card shows a real production photo with its category's colour over
+ * it, and the label sits at the bottom. Legibility therefore depends on a
+ * photo nobody controls, so the tint has to carry it alone — measured
+ * against the least favourable image that can load, a pure white one.
+ *
+ * A ramp rather than a flat wash: the top stays light enough to read as a
+ * photograph, and the strength is spent at the bottom where the text is.
+ * Measured for white text over each tint composited on white, at the three
+ * places a label actually lands on a 1.7-ratio card:
+ *
+ *                 2-line top (α .82)   bottom line (α .87)
+ *   terracotta          4.98                 5.52
+ *   teal                4.90                 5.51
+ *   deep blue           6.31                 7.17
+ *   crimson             5.76                 6.30
+ *   amber               4.53                 5.03
+ *   olive               4.61                 5.11
+ *   #55279D (all)       6.17                 6.90
+ *
+ * Weakening the bottom stop below about 0.80 puts amber under AA. Re-measure
+ * the whole table if a tint changes — and note the brand magenta was tried
+ * here and rejected: it never reaches 4.5:1 at any alpha, topping out at
+ * 3.30 even fully opaque.
+ * ───────────────────────────────────────────────────────────────────────── */
+export const CategoryPhotoLocations = [0, 0.55, 1] as const;
+export const CategoryPhotoAlphas = [0.55, 0.72, 0.92] as const;
+
+/**
+ * The tint for the "all shows" card.
+ *
+ * Purple, so it still reads as the app's own tile rather than a seventh
+ * genre — but a full step darker than `primaryButton`, which measured 4.20
+ * against a two-line label and was the one candidate that failed.
+ */
+export const AllShowsTint = '#55279D';
+
 /**
  * Picks a tint for a category name, stably.
  *

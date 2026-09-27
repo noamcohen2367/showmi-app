@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useRef, useState, type RefObject } from 'react';
@@ -22,11 +23,23 @@ import { SegmentedPill, type SegmentedOption } from '@/components/segmented-pill
 import { ShowListItem } from '@/components/show-list-item';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, categoryTint, Colors, Radius, Spacing } from '@/constants/theme';
+import {
+  AllShowsTint,
+  BottomTabInset,
+  categoryTint,
+  CategoryPhotoAlphas,
+  CategoryPhotoLocations,
+  Colors,
+  Radius,
+  Spacing,
+} from '@/constants/theme';
+import { withAlpha } from '@/constants/gradient-palette';
+import { pickCategoryImage } from '@/data/category-images';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { usePeopleSearch, MIN_PEOPLE_QUERY, type PeopleSearch } from '@/hooks/use-people-search';
 import { useRecentSearches } from '@/hooks/use-recent-searches';
 import { useTheme } from '@/hooks/use-theme';
+import { useWatchlist } from '@/hooks/use-watchlist';
 import { VISIBLE_RECENT, type RecentEntry } from '@/data/recent-searches';
 import type { Show } from '@/types/show';
 import { selected } from '@/utils/haptics';
@@ -117,6 +130,7 @@ export default function SearchScreen() {
   const router = useRouter();
   const result = useHomeFeed();
   const { recent, recordQuery, recordShow, clear } = useRecentSearches();
+  const watchlist = useWatchlist();
 
   const [query, setQuery] = useState(params.q ?? '');
 
@@ -169,7 +183,13 @@ export default function SearchScreen() {
     () => (result.status === 'ready' ? result.feed.all : []),
     [result],
   );
-  const categories = result.status === 'ready' ? result.feed.categories : [];
+  // Memoised for the same reason `allShows` above is: the `[]` for a feed
+  // that has not loaded is a fresh array each render, which would make the
+  // seeded image picking below rerun — and repick — on every pass.
+  const categories = useMemo(
+    () => (result.status === 'ready' ? result.feed.categories : []),
+    [result],
+  );
 
   const dateFilter = quick ? QUICK_FILTERS.find((f) => f.value === quick)!.toFilter() : null;
   const trimmed = query.trim();
@@ -180,6 +200,29 @@ export default function SearchScreen() {
   // shows stops the debounce timer rather than leaving one request in flight
   // for a list nobody is looking at.
   const people = usePeopleSearch(scope === 'people' ? query : '');
+
+  /**
+   * One photo per tile, chosen once per session.
+   *
+   * Memoised on the catalogue and the watchlist rather than recomputed per
+   * render — not for speed, but because the picking is seeded and rerunning
+   * it is only free as long as nothing it depends on has moved.
+   */
+  const categoryImages = useMemo(() => {
+    const preferredIds = new Set([...watchlist.wantIds, ...watchlist.seenIds]);
+    const map = new Map<string, string>();
+
+    for (const name of [...categories.slice(0, TOP_CATEGORIES), ALL_SHOWS]) {
+      const image = pickCategoryImage({
+        shows: allShows,
+        category: name === ALL_SHOWS ? null : name,
+        preferredIds,
+      });
+      if (image) map.set(name, image);
+    }
+
+    return map;
+  }, [allShows, categories, watchlist.wantIds, watchlist.seenIds]);
 
   const results = useMemo(() => {
     if (!isSearching) return [];
@@ -317,6 +360,7 @@ export default function SearchScreen() {
             // the room. Recent searches stay: they are the fastest way to
             // fill a field you have just focused.
             categories={focused ? [] : categories}
+            categoryImages={categoryImages}
             recent={recent}
             onPickRecent={(entry) => {
               // A query goes back into the field; a show opens. Two kinds of
@@ -588,6 +632,7 @@ function DismissFiller({ onPress }: { onPress: () => void }) {
 
 function Browse({
   categories,
+  categoryImages,
   recent,
   onPickRecent,
   onClearRecent,
@@ -597,6 +642,8 @@ function Browse({
   onDismiss,
 }: {
   categories: string[];
+  /** Category name to production photo. Missing means no usable image. */
+  categoryImages: Map<string, string>;
   recent: readonly RecentEntry[];
   onPickRecent: (entry: RecentEntry) => void;
   onClearRecent: () => void;
@@ -657,7 +704,12 @@ function Browse({
         <View style={styles.section}>
           <PosterGrid columns={2} gap={Spacing.three}>
             {[...categories.slice(0, TOP_CATEGORIES), ALL_SHOWS].map((name) => (
-              <CategoryCard key={name} name={name} onPress={() => onPickCategory(name)} />
+              <CategoryCard
+                key={name}
+                name={name}
+                image={categoryImages.get(name)}
+                onPress={() => onPickCategory(name)}
+              />
             ))}
           </PosterGrid>
         </View>
@@ -668,14 +720,23 @@ function Browse({
   );
 }
 
-function CategoryCard({ name, onPress }: { name: string; onPress: () => void }) {
+function CategoryCard({
+  name,
+  image,
+  onPress,
+}: {
+  name: string;
+  /** A production photo from the category, or undefined if it has none. */
+  image?: string;
+  onPress: () => void;
+}) {
   const isAll = name === ALL_SHOWS;
   const label = isAll ? 'כל ההצגות' : name;
 
   // The "all" tile is the app's own purple rather than one of the content
   // tints. It is not a genre sitting alongside the others — it is the way
   // out of them — and giving it a seventh colour would hide that.
-  const [from, to] = isAll ? ([Colors.primaryButton, Colors.magenta] as const) : categoryTint(name);
+  const [from, to] = isAll ? ([AllShowsTint, AllShowsTint] as const) : categoryTint(name);
 
   return (
     <PressableScale
@@ -683,7 +744,33 @@ function CategoryCard({ name, onPress }: { name: string; onPress: () => void }) 
       accessibilityRole="button"
       accessibilityLabel={isAll ? 'כל ההצגות' : `הצגות בקטגוריה ${name}`}
       style={styles.categoryCard}>
-      <LinearGradient colors={[from, to]} style={StyleSheet.absoluteFill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
+      {image ? (
+        <Image
+          source={{ uri: image }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          transition={200}
+          cachePolicy="memory-disk"
+          // Decoration: the label beside it already names the category, and
+          // announcing a production photo here would just be noise.
+          accessible={false}
+        />
+      ) : null}
+
+      {/* Over the photo, ramped so the bottom — where the label is — carries
+          the contrast. With no photo the same gradient is simply the card's
+          colour, which is what these tiles looked like before. See
+          `CategoryPhotoAlphas` for the measurements. */}
+      <LinearGradient
+        style={StyleSheet.absoluteFill}
+        colors={[
+          withAlpha(from, CategoryPhotoAlphas[0]),
+          withAlpha(from, CategoryPhotoAlphas[1]),
+          withAlpha(to, CategoryPhotoAlphas[2]),
+        ]}
+        locations={[...CategoryPhotoLocations]}
+      />
+
       <ThemedText type="smallBold" style={[styles.categoryLabel, { color: Colors.onImage }]} numberOfLines={2}>
         {label}
       </ThemedText>
