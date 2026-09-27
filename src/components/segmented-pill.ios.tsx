@@ -22,6 +22,16 @@ export type { SegmentedOption } from './segmented-pill.shared';
  * `Host` is required: it is the bridge that mounts a SwiftUI tree inside the
  * React Native view hierarchy. `matchContents` lets the control report its
  * own natural height back up rather than needing one hardcoded here.
+ *
+ * KNOWN AND ACCEPTED: the selected segment is a neutral grey, not the brand
+ * purple, so this is the one control in the app carrying no brand colour.
+ * That is iOS's own dark-mode appearance for a segmented control, and
+ * `@expo/ui` exposes no tint modifier to change it — the alternative is
+ * dropping to the hand-drawn `segmented-pill.tsx`, which matches the palette
+ * but loses the platform's selection animation and Dynamic Type. Noam looked
+ * at it on device on 2026-09-27 and chose to keep the native control:
+ * people recognise it, and it behaves like every other iOS app. Do not
+ * "fix" the grey.
  */
 export function SegmentedPill<T extends string>({ options, value, onChange }: SegmentedPillProps<T>) {
   return (
