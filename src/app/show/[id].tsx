@@ -20,6 +20,7 @@ import { ReviewSection } from '@/components/review-section';
 import { SaveButton } from '@/components/save-button';
 import { ShowPoster } from '@/components/show-poster';
 import { ShowtimePickerSheet } from '@/components/showtime-picker-sheet';
+import { NativeButton } from '@/components/native-button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { withAlpha } from '@/constants/gradient-palette';
@@ -31,6 +32,9 @@ import { formatShowtime, nextUpcomingShowtime } from '@/utils/date';
 
 /** How hard the background poster is blurred, in points. Tune by eye. */
 const POSTER_BLUR_RADIUS = 60;
+
+/** The booking button's height, so the bar it sits in keeps one height. */
+const CTA_HEIGHT = 46;
 
 /**
  * Roughly where the hero's bottom edge falls, as a fraction of screen
@@ -241,25 +245,26 @@ function ShowDetail({ show }: { show: Show }) {
             )}
           </View>
 
-          <Pressable
-            disabled={show.showtimes.length === 0}
-            accessibilityRole="button"
-            accessibilityLabel="בחירת מועד ורכישת כרטיסים"
-            // Opens the picker rather than jumping straight to a link. The
-            // bar beside it names the *soonest* date, but that is a preview,
-            // not the choice — `purchaseUrl` is per showtime, and a show with
-            // dozens of dates shouldn't have one picked for it silently.
-            onPress={() => setPickerOpen(true)}
-            style={({ pressed }) => [
-              styles.cta,
-              { backgroundColor: theme.primary },
-              pressed && styles.pressed,
-              show.showtimes.length === 0 && styles.ctaDisabled,
-            ]}>
-            <ThemedText type="smallBold" style={{ color: theme.background }}>
-              הזמנת כרטיסים
-            </ThemedText>
-          </Pressable>
+          {/* Opens the picker rather than jumping straight to a link. The
+              bar beside it names the *soonest* date, but that is a preview,
+              not the choice — `purchaseUrl` is per showtime, and a show with
+              dozens of dates shouldn't have one picked for it silently.
+
+              A show with no dates left renders nothing here rather than a
+              dimmed button: the old disabled state was a control that looked
+              pressable and did nothing, and there is genuinely nothing to
+              book. The bar beside it already says the run has ended. */}
+          {show.showtimes.length > 0 ? (
+            <View style={styles.cta}>
+              <NativeButton
+                label="הזמנת כרטיסים"
+                variant="prominent"
+                accessibilityLabel="בחירת מועד ורכישת כרטיסים"
+                height={CTA_HEIGHT}
+                onPress={() => setPickerOpen(true)}
+              />
+            </View>
+          ) : null}
         </SafeAreaView>
       </GlassView>
 
@@ -587,12 +592,10 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   cta: {
-    paddingHorizontal: Spacing.five,
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.three,
-  },
-  ctaDisabled: {
-    opacity: 0.4,
+    // Width comes from the content; the height is fixed so the bar it sits
+    // in does not change height between shows.
+    minWidth: 150,
+    height: CTA_HEIGHT,
   },
   pressed: {
     opacity: 0.7,

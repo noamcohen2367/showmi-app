@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { I18nManager, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { I18nManager, ScrollView, StyleSheet, View } from 'react-native';
 
 import { CategoryChip } from './category-chip';
+import { NativeButton } from './native-button';
 import { ThemedText } from './themed-text';
 
 import { Spacing } from '@/constants/theme';
@@ -114,16 +115,13 @@ export function HomeTopBar({
           feature, and a red dot would be fabricated state rather than a
           rendering of something real. Present as the reference's layout
           slot; wire it up when notifications exist. */}
-      <Pressable
-        accessibilityRole="button"
+      <NativeButton
+        systemImage="bell"
         accessibilityLabel="התראות"
-        style={({ pressed }) => [
-          styles.notificationButton,
-          { backgroundColor: theme.backgroundElement },
-          pressed && styles.pressed,
-        ]}>
-        <Ionicons name="notifications-outline" size={20} color={theme.text} />
-      </Pressable>
+        width={BAR_HEIGHT}
+        height={BAR_HEIGHT}
+        onPress={() => {}}
+      />
     </View>
   );
 }
@@ -159,13 +157,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: BAR_HEIGHT / 2,
-  },
-  notificationButton: {
-    width: BAR_HEIGHT,
-    height: BAR_HEIGHT,
-    borderRadius: BAR_HEIGHT / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   pressed: {
     opacity: 0.7,

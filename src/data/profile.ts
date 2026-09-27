@@ -219,6 +219,25 @@ export async function searchProfiles(query: string, limit = 20): Promise<PublicP
 }
 
 /**
+ * Public profiles for a set of user ids.
+ *
+ * Silently returns fewer than asked for when some of those people keep their
+ * profile closed — they are simply not in the view. Every caller has to
+ * treat a short result as normal rather than as a failure.
+ */
+export async function fetchProfilesByIds(userIds: string[]): Promise<PublicProfile[]> {
+  if (userIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from('public_profiles')
+    .select(PUBLIC_COLUMNS)
+    .in('id', userIds);
+
+  if (error) throw error;
+  return ((data ?? []) as PublicRow[]).map(toPublicProfile);
+}
+
+/**
  * Usernames for a set of user ids, for linking review authors to profiles.
  *
  * A review stores its author's *display name*, which is not addressable —

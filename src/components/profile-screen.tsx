@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FigureIcon } from './figure-icon';
 import { PosterGrid } from './poster-grid';
+import { NativeButton } from './native-button';
 import { PressableScale } from './pressable-scale';
 import { ProfileStats, type Stat } from './profile-stats';
 import { ShowPoster } from './show-poster';
@@ -259,13 +260,13 @@ export function ProfileScreen(props: ProfileScreenProps) {
           <SafeAreaView edges={['top']}>
             <View style={styles.bar}>
               {props.isOwnProfile ? (
-                <Pressable
-                  onPress={() => router.push('/settings')}
-                  accessibilityRole="button"
+                <NativeButton
+                  systemImage="gearshape"
                   accessibilityLabel="הגדרות"
-                  hitSlop={Spacing.three}>
-                  <Ionicons name="settings-outline" size={24} color={Colors.text} />
-                </Pressable>
+                  width={40}
+                  height={40}
+                  onPress={() => router.push('/settings')}
+                />
               ) : (
                 <Pressable
                   onPress={() => router.back()}
@@ -314,7 +315,16 @@ export function ProfileScreen(props: ProfileScreenProps) {
             {state.phase === 'ready' ? (
               <View style={styles.statsWrap}>
                 <ProfileStats
-                  stats={statsFor(props.isOwnProfile, state.person, followers, following)}
+                  stats={statsFor(props.isOwnProfile, state.person, followers, following, (direction) =>
+                    router.push({
+                      pathname: '/follows',
+                      params: {
+                        userId: state.person.id as string,
+                        direction,
+                        ...(state.person.fullName ? { name: state.person.fullName } : {}),
+                      },
+                    }),
+                  )}
                 />
               </View>
             ) : null}
@@ -417,12 +427,26 @@ function statsFor(
   person: Person,
   followers: number | undefined,
   following: number | undefined,
+  open: (direction: 'followers' | 'following') => void,
 ): Stat[] {
+  // Only where there is somebody to look up. `ProfileStats` separately
+  // refuses to make a cell pressable when its number is unknown, so a
+  // dash never pretends to lead anywhere.
+  const canOpen = !!person.id;
+
   return [
     { label: 'הצגות', value: countOf(person.seen) },
-    { label: 'עוקבים', value: followers },
+    {
+      label: 'עוקבים',
+      value: followers,
+      ...(canOpen ? { onPress: () => open('followers') } : {}),
+    },
     isOwnProfile
-      ? { label: 'נעקבים', value: following }
+      ? {
+          label: 'נעקבים',
+          value: following,
+          ...(canOpen ? { onPress: () => open('following') } : {}),
+        }
       : // Still nothing behind it: "in common" would mean comparing the
         // viewer's own list against this one, which is a feature rather than
         // a number, and no query here does it.

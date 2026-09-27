@@ -6,6 +6,7 @@
  * RLS enforces rather than this file. See migration 0009.
  */
 
+import { fetchProfilesByIds, type PublicProfile } from './profile';
 import { supabase } from './supabase';
 
 export type FollowCounts = {
@@ -66,6 +67,51 @@ export async function follow(followerId: string, followeeId: string): Promise<vo
     .upsert({ follower_id: followerId, followee_id: followeeId }, { onConflict: 'follower_id,followee_id' });
 
   if (error) throw error;
+}
+
+/**
+ * Who follows this person, or who they follow.
+ *
+ * Two steps rather than a join, and the reason matters: `follows` holds user
+ * ids, and the only table a stranger may read names from is the
+ * `public_profiles` view. PostgREST cannot join a table to a view without a
+ * declared relationship, so the ids come back first and the names second.
+ *
+ * **Not everyone who follows you can be named.** A follower whose own
+ * profile is closed is not in that view, so they are counted but cannot be
+ * listed — which is correct, since a closed profile is exactly a request not
+ * to be listed. The result says how many were hidden that way, so the screen
+ * can account for the gap rather than appear to have lost people.
+ */
+export async function fetchFollowList(
+  userId: string,
+  direction: 'followers' | 'following',
+): Promise<{ people: PublicProfile[]; hidden: number }> {
+  const [selectColumn, matchColumn] =
+    direction === 'followers'
+      ? (['follower_id', 'followee_id'] as const)
+      : (['followee_id', 'follower_id'] as const);
+
+  const { data, error } = await supabase
+    .from('follows')
+    .select(selectColumn)
+    .eq(matchColumn, userId)
+    // Newest first: the interesting end of a follower list is the recent end.
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+
+  const ids = ((data ?? []) as Record<string, string>[]).map((row) => row[selectColumn]);
+  if (ids.length === 0) return { people: [], hidden: 0 };
+
+  const people = await fetchProfilesByIds(ids);
+
+  // Restored to the order the ids came back in. `in` does not preserve it,
+  // and a list that claims to be newest-first has to actually be.
+  const byId = new Map(people.map((person) => [person.id, person]));
+  const ordered = ids.map((id) => byId.get(id)).filter((p): p is PublicProfile => !!p);
+
+  return { people: ordered, hidden: ids.length - ordered.length };
 }
 
 export async function unfollow(followerId: string, followeeId: string): Promise<void> {
