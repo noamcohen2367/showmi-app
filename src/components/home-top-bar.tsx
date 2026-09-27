@@ -6,7 +6,7 @@ import { I18nManager, ScrollView, StyleSheet, View } from 'react-native';
 import { NativeButton } from './native-button';
 import { ThemedText } from './themed-text';
 
-import { Colors, Spacing } from '@/constants/theme';
+import { Colors, Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { describeDateFilter, type DateFilter } from '@/utils/date-filter';
 
@@ -59,7 +59,8 @@ export function HomeTopBar({
         ? categoryFilter[0]
         : `קטגוריות (${categoryFilter.length})`;
 
-  const anyFilterActive = dateFilter.kind !== 'none' || categoryFilter.length > 0;
+  const anyFilterActive =
+    dateFilter.kind !== 'none' || categoryFilter.length > 0;
 
   return (
     <View style={styles.container}>
@@ -72,19 +73,33 @@ export function HomeTopBar({
           // Same mirror-the-list-then-mirror-each-item technique as
           // `HorizontalShowSection` — see its comment for why native
           // horizontal scrollers need this and web doesn't.
-          style={[styles.strip, styles.stripPlain, I18nManager.isRTL && styles.rtlMirror]}
-          contentContainerStyle={styles.stripContent}>
+          style={[
+            styles.strip,
+            styles.stripPlain,
+            I18nManager.isRTL && styles.rtlMirror,
+          ]}
+          contentContainerStyle={styles.stripContent}
+        >
           <Item>
-            <View style={[styles.locationPill, { backgroundColor: theme.backgroundSelected }]}>
-              <Ionicons name="location-sharp" size={14} color={theme.text} />
-              <ThemedText type="smallBold">{locationLabel}</ThemedText>
+            <View
+              style={[
+                styles.locationPill,
+                { backgroundColor: theme.backgroundSelected },
+              ]}
+            >
+              <Ionicons name="location-sharp" size={16} color={theme.text} />
+              <ThemedText style={styles.locationLabel}>{locationLabel}</ThemedText>
             </View>
           </Item>
 
           {/* "הכל" reads as selected exactly when nothing else is — that's what
               makes it a reset rather than a fifth filter competing with them. */}
           <Item>
-            <FilterChip label="הכל" selected={!anyFilterActive} onPress={onClearAll} />
+            <FilterChip
+              label="הכל"
+              selected={!anyFilterActive}
+              onPress={onClearAll}
+            />
           </Item>
 
           <Item>
@@ -216,7 +231,11 @@ function FilterChip({
 
 /** Un-mirrors one strip item, so its own content isn't drawn backwards. */
 function Item({ children }: { children: React.ReactNode }) {
-  return <View style={I18nManager.isRTL ? styles.rtlMirror : undefined}>{children}</View>;
+  return (
+    <View style={I18nManager.isRTL ? styles.rtlMirror : undefined}>
+      {children}
+    </View>
+  );
 }
 
 const BAR_HEIGHT = 44;
@@ -226,7 +245,7 @@ const BAR_HEIGHT = 44;
 const CHIP_HEIGHT = 34;
 
 /** How far the strip fades out at each end. */
-const FADE_WIDTH = 20;
+const FADE_WIDTH = 30;
 
 const styles = StyleSheet.create({
   container: {
@@ -261,7 +280,7 @@ const styles = StyleSheet.create({
     // Tighter than the 16 this was. The chips are pills now rather than
     // bare text, and a pill carries its own edge — so the gap that kept
     // words apart is more space than shapes need.
-    gap: Spacing.two,
+    gap: Spacing.one,
     paddingHorizontal: Spacing.one,
   },
   locationPill: {
@@ -271,6 +290,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: BAR_HEIGHT / 2,
+  },
+  locationLabel: {
+    // Bigger and lighter than the chips beside it. The location is not a
+    // filter — it is what the whole strip is filtering *within* — and
+    // weight was the wrong way to say that, since bold is also how a
+    // selected chip announces itself.
+    //
+    // `Fonts.body` is the regular face by name, not a `fontWeight`: Assistant
+    // is loaded as three separate families, and a weight on top of a custom
+    // family is either ignored or faked. See `themed-text.tsx`.
+    fontSize: 17,
+    lineHeight: 22,
+    fontFamily: Fonts.body,
   },
   pressed: {
     opacity: 0.7,
