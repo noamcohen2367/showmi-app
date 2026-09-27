@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { I18nManager, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -62,53 +63,60 @@ export function HomeTopBar({
 
   return (
     <View style={styles.container}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        // Same mirror-the-list-then-mirror-each-item technique as
-        // `HorizontalShowSection` — see its comment for why native
-        // horizontal scrollers need this and web doesn't.
-        style={[styles.strip, styles.stripPlain, I18nManager.isRTL && styles.rtlMirror]}
-        contentContainerStyle={styles.stripContent}>
-        <Item>
-          <View style={[styles.locationPill, { backgroundColor: theme.backgroundSelected }]}>
-            <Ionicons name="location-sharp" size={14} color={theme.text} />
-            <ThemedText type="smallBold">{locationLabel}</ThemedText>
-          </View>
-        </Item>
+      {/* The strip and its two edge fades share one box, so the fades sit
+          over the scroller and not over the bell beside it. */}
+      <View style={styles.stripWrap}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          // Same mirror-the-list-then-mirror-each-item technique as
+          // `HorizontalShowSection` — see its comment for why native
+          // horizontal scrollers need this and web doesn't.
+          style={[styles.strip, styles.stripPlain, I18nManager.isRTL && styles.rtlMirror]}
+          contentContainerStyle={styles.stripContent}>
+          <Item>
+            <View style={[styles.locationPill, { backgroundColor: theme.backgroundSelected }]}>
+              <Ionicons name="location-sharp" size={14} color={theme.text} />
+              <ThemedText type="smallBold">{locationLabel}</ThemedText>
+            </View>
+          </Item>
 
-        {/* "הכל" reads as selected exactly when nothing else is — that's what
-            makes it a reset rather than a fifth filter competing with them. */}
-        <Item>
-          <FilterChip label="הכל" selected={!anyFilterActive} onPress={onClearAll} />
-        </Item>
+          {/* "הכל" reads as selected exactly when nothing else is — that's what
+              makes it a reset rather than a fifth filter competing with them. */}
+          <Item>
+            <FilterChip label="הכל" selected={!anyFilterActive} onPress={onClearAll} />
+          </Item>
 
-        <Item>
-          <FilterChip
-            label={dateLabel}
-            selected={dateFilter.kind !== 'none'}
-            onPress={onOpenDateFilter}
-            opensSheet
-          />
-        </Item>
+          <Item>
+            <FilterChip
+              label={dateLabel}
+              selected={dateFilter.kind !== 'none'}
+              onPress={onOpenDateFilter}
+              opensSheet
+            />
+          </Item>
 
-        <Item>
-          <FilterChip
-            label="רשימת צפייה"
-            selected={false}
-            onPress={() => router.push('/favorites')}
-          />
-        </Item>
+          <Item>
+            <FilterChip
+              label="רשימת צפייה"
+              selected={false}
+              onPress={() => router.push('/favorites')}
+            />
+          </Item>
 
-        <Item>
-          <FilterChip
-            label={categoryLabel}
-            selected={categoryFilter.length > 0}
-            onPress={onOpenCategoryFilter}
-            opensSheet
-          />
-        </Item>
-      </ScrollView>
+          <Item>
+            <FilterChip
+              label={categoryLabel}
+              selected={categoryFilter.length > 0}
+              onPress={onOpenCategoryFilter}
+              opensSheet
+            />
+          </Item>
+        </ScrollView>
+
+        <EdgeFade edge="start" />
+        <EdgeFade edge="end" />
+      </View>
 
       {/* Deliberately carries no unread badge: this app has no notifications
           feature, and a red dot would be fabricated state rather than a
@@ -122,6 +130,48 @@ export function HomeTopBar({
         onPress={() => {}}
       />
     </View>
+  );
+}
+
+/**
+ * The soft edge at one end of the filter strip.
+ *
+ * Chips that run off the side of the screen get cut mid-pill, which reads
+ * as a rendering fault rather than as "there is more". Fading them out says
+ * the row continues, which is the one thing a horizontal scroller has to
+ * communicate and cannot otherwise.
+ *
+ * Two RTL details, neither of which cancels the other out:
+ *
+ * `insetInlineStart` and `insetInlineEnd` are logical, so they land on the
+ * correct physical sides without being mirrored a second time — unlike
+ * `left`/`right`, which `I18nManager` does flip.
+ *
+ * The gradient's own direction is not logical. `start`/`end` are normalised
+ * coordinates in the view's own space and know nothing about writing
+ * direction, so which end is opaque has to be decided here. The fade lives
+ * outside the mirrored `ScrollView`, so these are plain screen directions.
+ */
+function EdgeFade({ edge }: { edge: 'start' | 'end' }) {
+  // Under RTL the leading edge is the right-hand one, so it is the right
+  // that must be opaque.
+  const opaqueOnRight = edge === (I18nManager.isRTL ? 'start' : 'end');
+
+  return (
+    <LinearGradient
+      pointerEvents="none"
+      colors={
+        opaqueOnRight
+          ? ['transparent', Colors.background]
+          : [Colors.background, 'transparent']
+      }
+      start={{ x: 0, y: 0.5 }}
+      end={{ x: 1, y: 0.5 }}
+      style={[
+        styles.fade,
+        edge === 'start' ? { insetInlineStart: 0 } : { insetInlineEnd: 0 },
+      ]}
+    />
   );
 }
 
@@ -175,6 +225,9 @@ const BAR_HEIGHT = 44;
  *  than filling it edge to edge. */
 const CHIP_HEIGHT = 34;
 
+/** How far the strip fades out at each end. */
+const FADE_WIDTH = 20;
+
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
@@ -182,10 +235,20 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     paddingHorizontal: Spacing.three,
   },
-  strip: {
+  stripWrap: {
     flex: 1,
+  },
+  strip: {
     height: BAR_HEIGHT,
     borderRadius: BAR_HEIGHT / 2,
+  },
+  fade: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    // Wide enough to soften a chip's edge, narrow enough not to eat the
+    // first one's label.
+    width: FADE_WIDTH,
   },
   // No filled track behind the chips any more. Glass reads by refracting
   // what is behind it, and a solid elevated surface underneath gives it
