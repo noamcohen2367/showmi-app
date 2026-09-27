@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState, type RefObject } from 'react';
-import { I18nManager, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, I18nManager, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeInLeft,
@@ -14,14 +14,18 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PersonRow } from '@/components/person-row';
+import { SegmentedPill, type SegmentedOption } from '@/components/segmented-pill';
 import { ShowListItem } from '@/components/show-list-item';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, categoryTint, Spacing } from '@/constants/theme';
 import { useHomeFeed } from '@/hooks/use-home-feed';
+import { usePeopleSearch, MIN_PEOPLE_QUERY, type PeopleSearch } from '@/hooks/use-people-search';
 import { useRecentSearches } from '@/hooks/use-recent-searches';
 import { useTheme } from '@/hooks/use-theme';
 import type { Show } from '@/types/show';
+import { selected } from '@/utils/haptics';
 import {
   addDays,
   showMatchesDateFilter,
@@ -31,6 +35,13 @@ import {
 } from '@/utils/date-filter';
 
 type QuickFilter = 'today' | 'tomorrow' | 'weekend';
+
+type SearchScope = 'shows' | 'people';
+
+const SCOPES: SegmentedOption<SearchScope>[] = [
+  { value: 'shows', label: 'הצגות' },
+  { value: 'people', label: 'אנשים' },
+];
 
 /** Entry duration for search mode's controls. Short, and no overshoot. */
 const ENTRY_MS = 180;
@@ -79,6 +90,10 @@ export default function SearchScreen() {
 
   const [query, setQuery] = useState('');
   const [quick, setQuick] = useState<QuickFilter | null>(null);
+  // What the field is searching. People search used to be its own screen,
+  // reached from settings — which is a strange place to look for a person,
+  // and meant the app had two search fields that behaved differently.
+  const [scope, setScope] = useState<SearchScope>('shows');
   // Whether the field has focus — which is what the screen's two modes hinge
   // on. At rest the screen is for browsing; once the keyboard is up it is for
   // searching, and the category grid gives its space to results.
@@ -117,7 +132,13 @@ export default function SearchScreen() {
 
   const dateFilter = quick ? QUICK_FILTERS.find((f) => f.value === quick)!.toFilter() : null;
   const trimmed = query.trim();
-  const isSearching = trimmed.length > 0 || quick !== null || category !== null;
+  const isSearching =
+    scope === 'people' ? trimmed.length > 0 : trimmed.length > 0 || quick !== null || category !== null;
+
+  // Passed an empty query while the shows tab is selected, so switching to
+  // shows stops the debounce timer rather than leaving one request in flight
+  // for a list nobody is looking at.
+  const people = usePeopleSearch(scope === 'people' ? query : '');
 
   const results = useMemo(() => {
     if (!isSearching) return [];
@@ -177,6 +198,7 @@ export default function SearchScreen() {
           inputRef={inputRef}
           value={query}
           onChangeText={setQuery}
+          placeholder={scope === 'people' ? 'שם או שם משתמש' : undefined}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           onSubmit={exitSearch}
@@ -184,12 +206,36 @@ export default function SearchScreen() {
           onClear={query.length > 0 ? () => setQuery('') : undefined}
         />
 
-        {/* Only while the keyboard is up. At rest they were three permanent
-            controls competing with the category grid for the same attention;
-            they belong to the act of searching, so they arrive with it. */}
-        {focused ? <QuickFilterRow selected={quick} onSelect={setQuick} /> : null}
+        {/* Appears with the keyboard, like the quick filters below it. At
+            rest this screen is for browsing shows, and a scope toggle over
+            an idle category grid would be answering a question nobody has
+            asked yet. It stays while the people tab is active, since that is
+            the only way back. */}
+        {focused || scope === 'people' ? (
+          <Animated.View
+            entering={FadeIn.duration(ENTRY_MS).reduceMotion(ReduceMotion.System)}
+            style={styles.scopeRow}>
+            <SegmentedPill
+              options={SCOPES}
+              value={scope}
+              onChange={(next) => {
+                // The tick a picker makes. It marks that the *field below
+                // now means something else*, which is the one thing about
+                // this control a user could otherwise miss.
+                selected();
+                setScope(next);
+              }}
+            />
+          </Animated.View>
+        ) : null}
 
-        {category ? (
+        {/* Dates narrow a list of shows. They mean nothing for a list of
+            people, so they are not offered there. */}
+        {focused && scope === 'shows' ? (
+          <QuickFilterRow selected={quick} onSelect={setQuick} />
+        ) : null}
+
+        {category && scope === 'shows' ? (
           <Pressable onPress={() => setCategory(null)} accessibilityRole="button" style={styles.activeCategory}>
             <ThemedText type="small" themeColor="primary">
               קטגוריה: {category}
@@ -198,7 +244,9 @@ export default function SearchScreen() {
           </Pressable>
         ) : null}
 
-        {isSearching ? (
+        {scope === 'people' ? (
+          <PeopleResults state={people} onScroll={scrollHandler} onDismiss={exitSearch} />
+        ) : isSearching ? (
           <Results shows={results} onClear={clearAll} onScroll={scrollHandler} onDismiss={exitSearch} />
         ) : (
           <Browse
@@ -228,6 +276,7 @@ function SearchField({
   onSubmit,
   onCancel,
   onClear,
+  placeholder,
 }: {
   inputRef: RefObject<TextInput | null>;
   value: string;
@@ -238,6 +287,8 @@ function SearchField({
   /** Present only while focused; leaves search mode. */
   onCancel?: () => void;
   onClear?: () => void;
+  /** Overrides the default, which describes searching shows. */
+  placeholder?: string;
 }) {
   const theme = useTheme();
 
@@ -253,7 +304,7 @@ function SearchField({
           onBlur={onBlur}
           onSubmitEditing={onSubmit}
           returnKeyType="search"
-          placeholder="חיפוש הצגות, אולמות או ערים"
+          placeholder={placeholder ?? 'חיפוש הצגות, אולמות או ערים'}
           placeholderTextColor={theme.textSecondary}
           style={[styles.searchInput, { color: theme.text }]}
           accessibilityLabel="חיפוש"
@@ -392,6 +443,59 @@ function Results({
       {shows.map((show) => (
         <ShowListItem key={show.id} show={show} />
       ))}
+      <DismissFiller onPress={onDismiss} />
+    </Animated.ScrollView>
+  );
+}
+
+/**
+ * People matching the query.
+ *
+ * Every message here is careful about one thing: it never claims a person
+ * does not exist. Only profiles their owners have opened are searchable, so
+ * "no results" and "there is someone here who keeps their profile closed"
+ * are the same answer — and saying otherwise would turn this field into a
+ * way to test which usernames are taken.
+ */
+function PeopleResults({
+  state,
+  onScroll,
+  onDismiss,
+}: {
+  state: PeopleSearch;
+  onScroll: ScrollHandler;
+  onDismiss: () => void;
+}) {
+  const theme = useTheme();
+
+  return (
+    <Animated.ScrollView
+      contentContainerStyle={styles.peopleContent}
+      showsVerticalScrollIndicator={false}
+      // `handled` rather than `on-drag`: a tap on a person has to open them,
+      // not just put the keyboard away and make the user tap twice.
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      onScroll={onScroll}
+      scrollEventThrottle={16}>
+      {state.phase === 'idle' ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {`הקלידו ${MIN_PEOPLE_QUERY} תווים לפחות. אפשר למצוא רק אנשים שפתחו את הפרופיל שלהם.`}
+        </ThemedText>
+      ) : state.phase === 'searching' ? (
+        <ActivityIndicator color={theme.primary} />
+      ) : state.phase === 'failed' ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          לא הצלחנו לחפש. בדקו את החיבור ונסו שוב.
+        </ThemedText>
+      ) : state.results.length === 0 ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          לא נמצאו תוצאות. ייתכן שהפרופיל סגור.
+        </ThemedText>
+      ) : (
+        state.results.map((person) => <PersonRow key={person.id} person={person} />)
+      )}
+
       <DismissFiller onPress={onDismiss} />
     </Animated.ScrollView>
   );
@@ -569,6 +673,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
+  },
+  scopeRow: {
+    paddingBottom: Spacing.one,
+  },
+  peopleContent: {
+    gap: Spacing.two,
+    flexGrow: 1,
+    paddingBottom: BottomTabInset + Spacing.three,
   },
   resultsContent: {
     gap: Spacing.four,

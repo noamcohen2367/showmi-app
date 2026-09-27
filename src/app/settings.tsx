@@ -65,11 +65,6 @@ export default function SettingsScreen() {
       onPress: user ? () => router.push('/edit-profile') : () => router.push('/sign-in'),
     },
     {
-      icon: <Ionicons name="people-outline" size={20} color={Colors.textSecondary} />,
-      label: 'חיפוש אנשים',
-      onPress: () => router.push('/people'),
-    },
-    {
       icon: <Ionicons name="notifications-outline" size={20} color={Colors.textSecondary} />,
       label: 'התראות',
     },

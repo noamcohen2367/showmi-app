@@ -19,6 +19,7 @@ import {
   type WatchStatus,
 } from '@/data/watchlist-backend';
 import { useAuth } from '@/hooks/use-auth';
+import { committed } from '@/utils/haptics';
 
 export type { CustomEntry, WatchStatus };
 
@@ -186,6 +187,11 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
       setLoaded({ phase: 'ready', entries: next });
       try {
         await backend.save(next);
+        // After the write, never before it. The optimistic update is what
+        // makes the screen feel instant; the haptic is the app saying the
+        // change is actually kept, and firing it alongside the optimistic
+        // paint would have it confirm writes that then roll back.
+        committed();
       } catch {
         entriesRef.current = previous;
         setLoaded({ phase: 'ready', entries: previous });

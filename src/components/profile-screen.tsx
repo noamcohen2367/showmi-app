@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FigureIcon } from './figure-icon';
 import { PosterGrid } from './poster-grid';
+import { PressableScale } from './pressable-scale';
 import { ProfileStats, type Stat } from './profile-stats';
 import { ShowPoster } from './show-poster';
 import { SpotlightHeader } from './spotlight-header';
@@ -439,12 +440,12 @@ function PosterCell({
   children: React.ReactNode;
 }) {
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : 'image'}
       accessibilityLabel={name}
-      style={({ pressed }) => [styles.cell, pressed && onPress && styles.pressed]}>
+      style={styles.cell}>
       <View style={styles.posterFrame}>{children}</View>
       {/* The name below the poster rather than inside it. At three columns a
           card is about 110pt wide; a title laid over the artwork at that size
@@ -452,7 +453,7 @@ function PosterCell({
       <ThemedText type="small" numberOfLines={2} style={styles.cellName}>
         {name}
       </ThemedText>
-    </Pressable>
+    </PressableScale>
   );
 }
 

@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
+import { PressableScale } from './pressable-scale';
 import { ShowPoster } from './show-poster';
 import { ThemedText } from './themed-text';
 
@@ -133,12 +134,12 @@ function SeenCardFrame({
   );
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : 'image'}
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [styles.card, style, pressed && onPress && styles.pressed]}>
+      style={[styles.card, style]}>
       {children}
 
       <LinearGradient
@@ -180,7 +181,7 @@ function SeenCardFrame({
       ) : (
         <View style={styles.badgeHit}>{badge}</View>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 

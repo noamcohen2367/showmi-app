@@ -12,6 +12,7 @@ import { ThemedText } from './themed-text';
 
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { crossedThreshold } from '@/utils/haptics';
 
 /** How far the row must travel before the release counts as a swipe. */
 const TRIGGER_DISTANCE = 96;
@@ -38,6 +39,17 @@ export function SwipeToSeen({ onTriggered, children, style, ...rest }: SwipeToSe
   const theme = useTheme();
   const translateX = useSharedValue(0);
 
+  /**
+   * Whether the drag is currently past the commit point.
+   *
+   * A shared value rather than React state: it is read and written inside
+   * the gesture's worklets, which run on the UI thread and cannot touch
+   * React state. It exists only so the tap below fires on the *crossing*
+   * rather than on every frame beyond it — without it the phone buzzes
+   * sixty times a second for as long as the finger stays out there.
+   */
+  const past = useSharedValue(false);
+
   const pan = Gesture.Pan()
     // Let the vertical list keep its own scrolling: only claim the gesture
     // once the drag is clearly more horizontal than vertical.
@@ -45,8 +57,19 @@ export function SwipeToSeen({ onTriggered, children, style, ...rest }: SwipeToSe
     .failOffsetY([-12, 12])
     .onUpdate((event) => {
       translateX.value = event.translationX;
+
+      // Fires in both directions: crossing back under the line says "let go
+      // now and nothing happens" just as usefully as crossing over it says
+      // the opposite. The whole point is that the thumb learns where the
+      // line is without the eye having to check.
+      const nowPast = Math.abs(event.translationX) >= TRIGGER_DISTANCE;
+      if (nowPast !== past.value) {
+        past.value = nowPast;
+        runOnJS(crossedThreshold)();
+      }
     })
     .onEnd(() => {
+      past.value = false;
       if (Math.abs(translateX.value) >= TRIGGER_DISTANCE) {
         // Slide the row fully out in the direction it was already going,
         // then commit — the row disappears from this section as a result,

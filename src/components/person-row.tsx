@@ -1,0 +1,84 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { FigureIcon } from './figure-icon';
+import { ThemedText } from './themed-text';
+
+import { Colors, Radius, Spacing } from '@/constants/theme';
+import type { PublicProfile } from '@/data/profile';
+
+const AVATAR = 44;
+
+/**
+ * One person in a list of people, opening their profile.
+ *
+ * The avatar is the logo's figure rather than the initial of their name.
+ * An initial looks like a real avatar that failed to load; the figure looks
+ * like what it is, which is a person this app has no photograph of.
+ */
+export function PersonRow({ person }: { person: PublicProfile }) {
+  const router = useRouter();
+
+  return (
+    <Pressable
+      onPress={() => router.push(`/u/${person.username}`)}
+      accessibilityRole="button"
+      accessibilityLabel={person.fullName ?? person.username}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+      <View style={styles.avatar}>
+        <FigureIcon size={AVATAR * 0.6} color={Colors.textSecondary} />
+      </View>
+
+      <View style={styles.text}>
+        <ThemedText type="smallBold" numberOfLines={1}>
+          {person.fullName ?? person.username}
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={styles.handle}>
+          @{person.username}
+        </ThemedText>
+        {person.bio ? (
+          <ThemedText type="small" themeColor="textMuted" numberOfLines={1}>
+            {person.bio}
+          </ThemedText>
+        ) : null}
+      </View>
+
+      {/* RTL: "forward" points left. */}
+      <Ionicons name="chevron-back" size={18} color={Colors.textSecondary} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    padding: Spacing.three,
+    borderRadius: Radius.group,
+    backgroundColor: Colors.backgroundElement,
+  },
+  avatar: {
+    width: AVATAR,
+    height: AVATAR,
+    borderRadius: AVATAR / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.glass,
+    borderWidth: 1,
+    borderColor: Colors.glassBorder,
+  },
+  text: {
+    flex: 1,
+    gap: Spacing.half,
+  },
+  handle: {
+    // Latin text, so it reads left-to-right even on a right-to-left screen.
+    textAlign: 'left',
+    writingDirection: 'ltr',
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+});

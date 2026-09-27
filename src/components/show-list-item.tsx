@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { PressableScale } from './pressable-scale';
 import { SaveButton } from './save-button';
 import { ShowPoster } from './show-poster';
 import { ThemedText } from './themed-text';
@@ -24,9 +25,9 @@ export function ShowListItem({ show }: ShowListItemProps) {
   const next = nextUpcomingShowtime(show.showtimes);
 
   return (
-    <Pressable
+    <PressableScale
       onPress={() => router.push({ pathname: '/show/[id]', params: { id: show.id } })}
-      style={({ pressed }) => [styles.container, pressed && styles.pressed]}
+      style={styles.container}
       accessibilityRole="button"
       accessibilityLabel={show.name}>
       {/* The row prints the name immediately to its side, so the fallback
@@ -46,11 +47,11 @@ export function ShowListItem({ show }: ShowListItemProps) {
         )}
       </View>
 
-      {/* Its own Pressable inside the row's Pressable: tapping the bookmark
-          saves without also opening the show. Nesting works because the
-          inner one handles the touch and doesn't propagate it. */}
+      {/* Its own pressable inside the row's: tapping the bookmark saves
+          without also opening the show. Nesting works because the inner one
+          handles the touch and doesn't propagate it. */}
       <SaveButton showId={show.id} showName={show.name} />
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -59,9 +60,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-  },
-  pressed: {
-    opacity: 0.7,
   },
   image: {
     width: 72,

@@ -6,6 +6,7 @@ import { ThemedText } from './themed-text';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { follow, isFollowing, unfollow } from '@/data/follows';
 import { useAuth } from '@/hooks/use-auth';
+import { committed, undone } from '@/utils/haptics';
 
 type State =
   | { phase: 'loading' }
@@ -69,8 +70,13 @@ export function FollowButton({
     // back is how a user ends up believing they follow somebody they do not.
     setState({ phase: 'ready', following: !following });
     try {
-      if (following) await unfollow(me, userId);
-      else await follow(me, userId);
+      if (following) {
+        await unfollow(me, userId);
+        undone();
+      } else {
+        await follow(me, userId);
+        committed();
+      }
       onChange?.();
     } catch {
       setState({ phase: 'ready', following });
