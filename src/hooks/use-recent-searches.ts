@@ -3,12 +3,13 @@ import { useSyncExternalStore } from 'react';
 import {
   clearRecentSearches,
   getRecentSearches,
-  recordSearch,
+  recordQuery,
+  recordShow,
   subscribeToRecentSearches,
 } from '@/data/recent-searches';
 
 /**
- * Subscribes to the recent-searches list.
+ * Subscribes to the recents list.
  *
  * `useSyncExternalStore` rather than `useState` + an effect: the list lives
  * outside React (see `data/recent-searches.ts`), and this is the hook built
@@ -22,5 +23,5 @@ import {
  */
 export function useRecentSearches() {
   const recent = useSyncExternalStore(subscribeToRecentSearches, getRecentSearches, getRecentSearches);
-  return { recent, record: recordSearch, clear: clearRecentSearches };
+  return { recent, recordQuery, recordShow, clear: clearRecentSearches };
 }

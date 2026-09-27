@@ -12,21 +12,33 @@ import { formatShowtime, nextUpcomingShowtime } from '@/utils/date';
 
 type ShowListItemProps = {
   show: Show;
+  /**
+   * Called just before navigating, for a caller that needs to know the row
+   * was opened — the search screen, which records it in recents.
+   *
+   * A callback rather than the row recording it itself: this same row is
+   * also the Home screen's "all shows" list and the watchlist's, and putting
+   * the recording inside would quietly turn "recent searches" into "every
+   * show you have ever tapped anywhere".
+   */
+  onOpen?: () => void;
 };
 
 /**
  * Full-width row used for the plain "all shows" list at the bottom of the
  * Home screen (as opposed to `ShowCard`, the compact poster used in the
- * horizontal carousels above it). Same "not wired to navigate yet" note
- * applies — see `ShowCard`'s doc comment.
+ * horizontal carousels above it).
  */
-export function ShowListItem({ show }: ShowListItemProps) {
+export function ShowListItem({ show, onOpen }: ShowListItemProps) {
   const router = useRouter();
   const next = nextUpcomingShowtime(show.showtimes);
 
   return (
     <PressableScale
-      onPress={() => router.push({ pathname: '/show/[id]', params: { id: show.id } })}
+      onPress={() => {
+        onOpen?.();
+        router.push({ pathname: '/show/[id]', params: { id: show.id } });
+      }}
       style={styles.container}
       accessibilityRole="button"
       accessibilityLabel={show.name}>

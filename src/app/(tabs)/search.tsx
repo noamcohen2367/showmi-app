@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useRef, useState, type RefObject } from 'react';
 import { ActivityIndicator, I18nManager, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Animated, {
@@ -19,11 +19,12 @@ import { SegmentedPill, type SegmentedOption } from '@/components/segmented-pill
 import { ShowListItem } from '@/components/show-list-item';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, categoryTint, Spacing } from '@/constants/theme';
+import { BottomTabInset, categoryTint, Colors, Spacing } from '@/constants/theme';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { usePeopleSearch, MIN_PEOPLE_QUERY, type PeopleSearch } from '@/hooks/use-people-search';
 import { useRecentSearches } from '@/hooks/use-recent-searches';
 import { useTheme } from '@/hooks/use-theme';
+import type { RecentEntry } from '@/data/recent-searches';
 import type { Show } from '@/types/show';
 import { selected } from '@/utils/haptics';
 import {
@@ -85,8 +86,9 @@ const QUICK_FILTERS: { value: QuickFilter; label: string; toFilter: () => DateFi
 export default function SearchScreen() {
   const theme = useTheme();
   const params = useLocalSearchParams<{ category?: string }>();
+  const router = useRouter();
   const result = useHomeFeed();
-  const { recent, record, clear } = useRecentSearches();
+  const { recent, recordQuery, recordShow, clear } = useRecentSearches();
 
   const [query, setQuery] = useState('');
   const [quick, setQuick] = useState<QuickFilter | null>(null);
@@ -157,6 +159,17 @@ export default function SearchScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allShows, trimmed, category, quick, isSearching]);
 
+  /**
+   * A result was opened.
+   *
+   * Records the *show*, not the query that found it. Coming back and seeing
+   * the name you tapped, and being able to tap it again to reopen it, is
+   * more use than being offered the text you typed to find it once.
+   */
+  function openShow(show: Show) {
+    recordShow(show.id, show.name);
+  }
+
   function clearAll() {
     setQuery('');
     setQuick(null);
@@ -176,7 +189,11 @@ export default function SearchScreen() {
     // you type, so there was never a reason to press it — which meant the
     // recents list could never fill up, and the whole section looked broken.
     // Leaving search mode with something typed *is* the completed search.
-    if (trimmed) record(trimmed);
+    //
+    // This alone was still not enough: it does not run when the user leaves
+    // by tapping a result, which is the commonest way to finish a search and
+    // recorded nothing at all. That path is handled by `openShow` below.
+    if (trimmed) recordQuery(trimmed);
     inputRef.current?.blur();
     setFocused(false);
   }
@@ -247,7 +264,13 @@ export default function SearchScreen() {
         {scope === 'people' ? (
           <PeopleResults state={people} onScroll={scrollHandler} onDismiss={exitSearch} />
         ) : isSearching ? (
-          <Results shows={results} onClear={clearAll} onScroll={scrollHandler} onDismiss={exitSearch} />
+          <Results
+            shows={results}
+            onClear={clearAll}
+            onScroll={scrollHandler}
+            onDismiss={exitSearch}
+            onOpenShow={openShow}
+          />
         ) : (
           <Browse
             // The grid steps aside once the keyboard is up, so results have
@@ -255,7 +278,12 @@ export default function SearchScreen() {
             // fill a field you have just focused.
             categories={focused ? [] : categories}
             recent={recent}
-            onPickRecent={setQuery}
+            onPickRecent={(entry) => {
+              // A query goes back into the field; a show opens. Two kinds of
+              // row, two different things to do with them.
+              if (entry.kind === 'query') setQuery(entry.text);
+              else router.push({ pathname: '/show/[id]', params: { id: entry.id } });
+            }}
             onClearRecent={clear}
             onPickCategory={setCategory}
             onScroll={scrollHandler}
@@ -403,11 +431,15 @@ function Results({
   onClear,
   onScroll,
   onDismiss,
+  onOpenShow,
 }: {
   shows: Show[];
   onClear: () => void;
   onScroll: ScrollHandler;
   onDismiss: () => void;
+  /** Opening a result is the commonest way to finish a search, so it is the
+   *  one that most needs recording. */
+  onOpenShow: (show: Show) => void;
 }) {
   if (shows.length === 0) {
     return (
@@ -441,7 +473,7 @@ function Results({
         {shows.length} תוצאות
       </ThemedText>
       {shows.map((show) => (
-        <ShowListItem key={show.id} show={show} />
+        <ShowListItem key={show.id} show={show} onOpen={() => onOpenShow(show)} />
       ))}
       <DismissFiller onPress={onDismiss} />
     </Animated.ScrollView>
@@ -523,8 +555,8 @@ function Browse({
   onDismiss,
 }: {
   categories: string[];
-  recent: readonly string[];
-  onPickRecent: (query: string) => void;
+  recent: readonly RecentEntry[];
+  onPickRecent: (entry: RecentEntry) => void;
   onClearRecent: () => void;
   onPickCategory: (category: string) => void;
   onScroll: ScrollHandler;
@@ -542,7 +574,7 @@ function Browse({
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <ThemedText type="subtitle" style={styles.sectionTitle}>
-              חיפושים אחרונים
+              אחרונים
             </ThemedText>
             <Pressable onPress={onClearRecent} accessibilityRole="button" hitSlop={Spacing.two}>
               <ThemedText type="small" themeColor="primary">
@@ -551,17 +583,30 @@ function Browse({
             </Pressable>
           </View>
 
-          {/* A plain list, as in the reference — not chips. These are things
-              the user typed, of unpredictable length; pills would wrap into a
-              ragged block and read as filters rather than history. */}
+          {/* A plain list, not chips. These are things the user typed or
+              opened, of unpredictable length; pills would wrap into a ragged
+              block and read as filters rather than history.
+
+              The icon is the only thing distinguishing the two kinds, and it
+              has to: one row re-runs a search and the other opens a show, and
+              a list where identical-looking rows do different things is a
+              list you stop trusting. */}
           {recent.map((entry) => (
             <Pressable
-              key={entry}
+              key={entry.kind === 'query' ? `q:${entry.text}` : `s:${entry.id}`}
               onPress={() => onPickRecent(entry)}
               accessibilityRole="button"
+              accessibilityLabel={
+                entry.kind === 'query' ? `חיפוש: ${entry.text}` : entry.name
+              }
               style={({ pressed }) => [styles.recentRow, pressed && styles.pressed]}>
-              <ThemedText themeColor="textSecondary" numberOfLines={1}>
-                {entry}
+              <Ionicons
+                name={entry.kind === 'query' ? 'time-outline' : 'ticket-outline'}
+                size={16}
+                color={Colors.textMuted}
+              />
+              <ThemedText themeColor="textSecondary" numberOfLines={1} style={styles.recentLabel}>
+                {entry.kind === 'query' ? entry.text : entry.name}
               </ThemedText>
             </Pressable>
           ))}
@@ -705,7 +750,15 @@ const styles = StyleSheet.create({
     lineHeight: 26,
   },
   recentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
     paddingVertical: Spacing.two,
+  },
+  recentLabel: {
+    // Takes the space the icon leaves, so a long show name truncates rather
+    // than pushing the icon off the row.
+    flex: 1,
   },
   grid: {
     flexDirection: 'row',

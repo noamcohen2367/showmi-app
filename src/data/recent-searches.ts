@@ -1,19 +1,47 @@
 /**
- * The Search screen's "חיפושים אחרונים" list.
+ * The Search screen's "אחרונים" list.
  *
  * Module-level rather than component state, so the list survives switching
  * tabs and coming back — which is the only thing that makes it useful at all.
  *
  * It does NOT survive closing the app. Same limitation and same reason as
- * `watchlist-backend.ts`: there is no storage dependency in this project yet,
- * and Supabase is coming. This module is the single seam to replace when it
- * arrives — nothing above it knows where the list lives.
+ * the watchlist's in-memory backend: nothing above this module knows where
+ * the list lives, so this file is the single seam to replace when it should
+ * persist.
  */
 
-/** How many queries are kept. Older ones fall off the end. */
+/** How many entries are kept. Older ones fall off the end. */
 const MAX_RECENT = 6;
 
-let recent: readonly string[] = [];
+/**
+ * One row in the list.
+ *
+ * Two kinds, because there are two different things a person does with a
+ * search and both are worth coming back to. A *query* is a search worth
+ * running again — "קומדיה" finds different shows next month. A *show* is a
+ * specific thing you looked at, and coming back to it should open it rather
+ * than make you search for it a second time.
+ *
+ * It used to hold only queries, and only recorded them when search mode was
+ * left deliberately — so the most common path through the screen, typing a
+ * name and tapping the result, recorded nothing at all and the list looked
+ * permanently broken.
+ */
+export type RecentEntry =
+  | { kind: 'query'; text: string }
+  | { kind: 'show'; id: string; name: string };
+
+/**
+ * What makes two entries "the same" for de-duplication.
+ *
+ * Prefixed by kind so a show called "מחר" and the typed query "מחר" are two
+ * separate rows — they do different things when tapped, and collapsing them
+ * would make one of those behaviours unreachable.
+ */
+const keyOf = (entry: RecentEntry) =>
+  entry.kind === 'query' ? `q:${entry.text}` : `s:${entry.id}`;
+
+let recent: readonly RecentEntry[] = [];
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -22,30 +50,46 @@ function emit() {
   listeners.forEach((listener) => listener());
 }
 
-export function getRecentSearches(): readonly string[] {
+export function getRecentSearches(): readonly RecentEntry[] {
   return recent;
 }
 
 /**
- * Records a query, most recent first.
+ * Puts an entry at the top of the list.
  *
- * Re-searching something already in the list moves it to the top rather than
- * adding a duplicate — a recents list with the same term three times is worse
- * than useless, it's actively in the way.
+ * Something already in the list moves up rather than appearing twice — a
+ * recents list holding the same term three times is worse than useless, it
+ * is actively in the way.
  */
-export function recordSearch(rawQuery: string) {
-  const query = rawQuery.trim();
-  if (!query) return;
+function record(entry: RecentEntry) {
+  const key = keyOf(entry);
+  const withoutDuplicate = recent.filter((existing) => keyOf(existing) !== key);
+  const next = [entry, ...withoutDuplicate].slice(0, MAX_RECENT);
 
-  const withoutDuplicate = recent.filter((existing) => existing !== query);
-  const next = [query, ...withoutDuplicate].slice(0, MAX_RECENT);
-
-  // Bail before notifying if nothing actually moved, so typing the same
-  // query twice in a row doesn't re-render every subscriber for no reason.
-  if (next.length === recent.length && next.every((value, i) => value === recent[i])) return;
+  // Bail before notifying if nothing actually moved, so repeating an action
+  // does not re-render every subscriber for no reason.
+  if (
+    next.length === recent.length &&
+    next.every((value, i) => keyOf(value) === keyOf(recent[i]))
+  ) {
+    return;
+  }
 
   recent = next;
   emit();
+}
+
+/** A search worth running again. */
+export function recordQuery(rawQuery: string) {
+  const text = rawQuery.trim();
+  if (!text) return;
+  record({ kind: 'query', text });
+}
+
+/** A show the user actually opened from search results. */
+export function recordShow(id: string, name: string) {
+  if (!id || !name) return;
+  record({ kind: 'show', id, name });
 }
 
 export function clearRecentSearches() {
