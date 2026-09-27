@@ -54,6 +54,30 @@ const toReview = (row: ReviewRow): Review => ({
   createdAt: row.created_at,
 });
 
+/**
+ * What one person rated, and how highly.
+ *
+ * Two columns rather than whole reviews, because the only caller is the
+ * recommender and all it needs is the number — pulling every body and tag
+ * array as well would be a much larger response for nothing.
+ *
+ * The unique constraint on `(user_id, show_id)` indexes `user_id` as its own
+ * prefix, so this is an index lookup rather than a scan.
+ */
+export async function fetchOwnRatings(userId: string): Promise<{ showId: string; rating: number }[]> {
+  const { data, error } = await supabase
+    .from('reviews')
+    .select('show_id, rating')
+    .eq('user_id', userId);
+
+  if (error) throw error;
+
+  return ((data ?? []) as { show_id: string; rating: number }[]).map((row) => ({
+    showId: row.show_id,
+    rating: row.rating,
+  }));
+}
+
 /** Every review of one show, newest first — the order the index is built for. */
 export async function fetchReviews(showId: string): Promise<Review[]> {
   const { data, error } = await supabase

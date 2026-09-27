@@ -203,6 +203,31 @@ function showtimesWithin(show: Show, from: string, to: string) {
 }
 
 /**
+ * The catalogue's categories, busiest first.
+ *
+ * This used to be `Array.from(new Set(...))`, which returns them in whatever
+ * order the shows happened to arrive in — fine when every category was
+ * rendered, and wrong the moment anything takes only the first few, since
+ * "first" would then mean "whichever show the scraper wrote last".
+ *
+ * Ties break on the name so the order is fully determined by the data. Two
+ * categories with two shows each would otherwise swap places between runs
+ * and the grid would reshuffle for no reason the user can see.
+ */
+export function rankCategories(shows: Show[]): string[] {
+  const counts = new Map<string, number>();
+  for (const show of shows) {
+    for (const category of show.categories) {
+      counts.set(category, (counts.get(category) ?? 0) + 1);
+    }
+  }
+
+  return [...counts.entries()]
+    .sort(([nameA, countA], [nameB, countB]) => countB - countA || nameA.localeCompare(nameB, 'he'))
+    .map(([name]) => name);
+}
+
+/**
  * There's no personalisation or analytics backend, so each row is a plain,
  * explainable rule over the data that *does* exist:
  *
@@ -257,7 +282,7 @@ export function buildHomeFeed(entries: CatalogEntry[], now: Date): HomeFeed {
     suggested,
     fresh,
     trending,
-    categories: Array.from(new Set(all.flatMap((show) => show.categories))),
+    categories: rankCategories(all),
     all,
   };
 }

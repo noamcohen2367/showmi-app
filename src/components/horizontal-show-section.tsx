@@ -9,6 +9,15 @@ import type { Show } from '@/types/show';
 
 type HorizontalShowSectionProps = {
   title: string;
+  /**
+   * One line under the title saying why this row holds what it holds.
+   *
+   * Optional, and only the personalised row uses it. A recommendation
+   * nobody can account for is one nobody can correct — "על סמך קומדיה"
+   * turns the row from a black box into something the user can disagree
+   * with, which is the difference between trusting it and ignoring it.
+   */
+  subtitle?: string;
   shows: Show[];
   /**
    * `compact` is the default poster row. `featured` swaps in the
@@ -28,7 +37,12 @@ type HorizontalShowSectionProps = {
  * cards actually near the viewport — matters once this is backed by a real,
  * possibly-long API response instead of a handful of mock shows.
  */
-export function HorizontalShowSection({ title, shows, variant = 'compact' }: HorizontalShowSectionProps) {
+export function HorizontalShowSection({
+  title,
+  subtitle,
+  shows,
+  variant = 'compact',
+}: HorizontalShowSectionProps) {
   if (shows.length === 0) return null;
 
   return (
@@ -36,6 +50,11 @@ export function HorizontalShowSection({ title, shows, variant = 'compact' }: Hor
       <ThemedText type="subtitle" style={styles.title}>
         {title}
       </ThemedText>
+      {subtitle ? (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.subtitle}>
+          {subtitle}
+        </ThemedText>
+      ) : null}
       <FlatList
         horizontal
         // `FlatList` doesn't reverse its own scroll direction for RTL on
@@ -63,6 +82,12 @@ export function HorizontalShowSection({ title, shows, variant = 'compact' }: Hor
 }
 
 const styles = StyleSheet.create({
+  subtitle: {
+    // Sits under the heading and above the row, sharing the heading's
+    // horizontal padding so the two read as one block.
+    paddingHorizontal: Spacing.four,
+    marginTop: -Spacing.one,
+  },
   container: {
     gap: Spacing.three,
   },

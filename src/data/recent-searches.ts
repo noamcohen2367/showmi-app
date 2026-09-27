@@ -10,8 +10,25 @@
  * persist.
  */
 
-/** How many entries are kept. Older ones fall off the end. */
-const MAX_RECENT = 6;
+/**
+ * How many entries are kept in total. Older ones fall off the end.
+ *
+ * Far more than the search screen shows, because the two numbers answer
+ * different questions: the screen shows the handful you are likely to want
+ * right now, while the history screen is where you go to find the thing you
+ * looked at last week. Keeping only what fits on screen would make that
+ * second screen pointless.
+ */
+const MAX_RECENT = 30;
+
+/**
+ * How many the search screen itself lists before offering the full history.
+ *
+ * Five, because the list sits above the category grid and every row past
+ * that pushes the grid below the fold — at which point the screen's two
+ * halves are competing rather than cooperating.
+ */
+export const VISIBLE_RECENT = 5;
 
 /**
  * One row in the list.

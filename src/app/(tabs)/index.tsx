@@ -13,6 +13,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useHomeFeed } from '@/hooks/use-home-feed';
+import { usePersonalFeed } from '@/hooks/use-personal-feed';
 import { NO_DATE_FILTER, showMatchesDateFilter, type DateFilter } from '@/utils/date-filter';
 import type { HomeFeed } from '@/data/shows';
 import type { Show } from '@/types/show';
@@ -235,11 +236,32 @@ function emptyMessage(dateFilter: DateFilter, categoryFilter: string[]): string 
 }
 
 function FeedHeader({ feed }: { feed: HomeFeed }) {
+  // Per-user, and deliberately not part of `feed`: that one is cached and
+  // shared by every screen, so personalised rows cannot live in it.
+  const personal = usePersonalFeed();
+
   return (
     <View style={styles.header}>
       <PromoBanner promos={feed.promos} />
 
-      <HorizontalShowSection title="מוצעים עבורך" shows={feed.suggested} variant="featured" />
+      <HorizontalShowSection
+        title="מוצעים עבורך"
+        // Absent until there is enough history to personalise, at which
+        // point the row stops being the generic rule and starts being able
+        // to say what it is based on.
+        subtitle={personal.reason ?? undefined}
+        shows={personal.suggested}
+        variant="featured"
+      />
+
+      {/* Renders nothing when empty, which is most accounts most of the
+          time — a heading over no shows would be an invitation to a row
+          that does not exist. */}
+      <HorizontalShowSection
+        title="זה שראית לא אומר שאי אפשר שוב"
+        shows={personal.again}
+      />
+
       <HorizontalShowSection title="חדש ומעניין" shows={feed.fresh} />
       <HorizontalShowSection title="מובילים" shows={feed.trending} />
 

@@ -15,16 +15,19 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PersonRow } from '@/components/person-row';
+import { PosterGrid } from '@/components/poster-grid';
+import { PressableScale } from '@/components/pressable-scale';
+import { RecentRow, recentKey } from '@/components/recent-row';
 import { SegmentedPill, type SegmentedOption } from '@/components/segmented-pill';
 import { ShowListItem } from '@/components/show-list-item';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, categoryTint, Colors, Spacing } from '@/constants/theme';
+import { BottomTabInset, categoryTint, Colors, Radius, Spacing } from '@/constants/theme';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { usePeopleSearch, MIN_PEOPLE_QUERY, type PeopleSearch } from '@/hooks/use-people-search';
 import { useRecentSearches } from '@/hooks/use-recent-searches';
 import { useTheme } from '@/hooks/use-theme';
-import type { RecentEntry } from '@/data/recent-searches';
+import { VISIBLE_RECENT, type RecentEntry } from '@/data/recent-searches';
 import type { Show } from '@/types/show';
 import { selected } from '@/utils/haptics';
 import {
@@ -36,6 +39,31 @@ import {
 } from '@/utils/date-filter';
 
 type QuickFilter = 'today' | 'tomorrow' | 'weekend';
+
+/**
+ * The tile that means "no category at all".
+ *
+ * A sentinel rather than a separate piece of state, so the grid stays one
+ * uniform list of tiles and `isSearching` keeps working unchanged — picking
+ * it enters results mode exactly like picking a real category, it just
+ * matches everything once it gets there.
+ *
+ * It is a category name no theatre will ever publish, which is what makes it
+ * safe to reserve.
+ */
+const ALL_SHOWS = '\u0000all';
+
+/**
+ * How many real categories are shown before the "all shows" tile.
+ *
+ * Five plus that one makes six, which lays out as an even 2x3 rather than
+ * the ragged last row the full list produced — the catalogue has a long
+ * tail of categories with one or two shows in them, and a tile promising
+ * "מופע מחווה" that opens onto a single result is worse than not offering it.
+ * The tail is still reachable: the shows are in the catalogue and the text
+ * search finds them.
+ */
+const TOP_CATEGORIES = 5;
 
 type SearchScope = 'shows' | 'people';
 
@@ -85,12 +113,23 @@ const QUICK_FILTERS: { value: QuickFilter; label: string; toFilter: () => DateFi
  */
 export default function SearchScreen() {
   const theme = useTheme();
-  const params = useLocalSearchParams<{ category?: string }>();
+  const params = useLocalSearchParams<{ category?: string; q?: string }>();
   const router = useRouter();
   const result = useHomeFeed();
   const { recent, recordQuery, recordShow, clear } = useRecentSearches();
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(params.q ?? '');
+
+  // Re-seeds the field when the history screen navigates here with a query.
+  // This tab is already mounted by then, so `useState`'s initial value has
+  // long since been read and cannot do it. Adjusting state during render on
+  // a changed input is React's own documented pattern for this — and unlike
+  // an effect it applies before the user ever sees the stale field.
+  const [lastParamQuery, setLastParamQuery] = useState(params.q);
+  if (params.q !== lastParamQuery) {
+    setLastParamQuery(params.q);
+    if (params.q) setQuery(params.q);
+  }
   const [quick, setQuick] = useState<QuickFilter | null>(null);
   // What the field is searching. People search used to be its own screen,
   // reached from settings — which is a strange place to look for a person,
@@ -150,7 +189,8 @@ export default function SearchScreen() {
         show.name.includes(trimmed) ||
         show.theater.name.includes(trimmed) ||
         show.theater.city.includes(trimmed);
-      const matchesCategory = !category || show.categories.includes(category);
+      const matchesCategory =
+        !category || category === ALL_SHOWS || show.categories.includes(category);
       const matchesDate = !dateFilter || showMatchesDateFilter(show, dateFilter);
       return matchesText && matchesCategory && matchesDate;
     });
@@ -255,7 +295,7 @@ export default function SearchScreen() {
         {category && scope === 'shows' ? (
           <Pressable onPress={() => setCategory(null)} accessibilityRole="button" style={styles.activeCategory}>
             <ThemedText type="small" themeColor="primary">
-              קטגוריה: {category}
+              {category === ALL_SHOWS ? 'כל ההצגות' : `קטגוריה: ${category}`}
             </ThemedText>
             <Ionicons name="close-circle" size={16} color={theme.primary} />
           </Pressable>
@@ -285,6 +325,7 @@ export default function SearchScreen() {
               else router.push({ pathname: '/show/[id]', params: { id: entry.id } });
             }}
             onClearRecent={clear}
+            onOpenHistory={() => router.push('/search-history')}
             onPickCategory={setCategory}
             onScroll={scrollHandler}
             onDismiss={exitSearch}
@@ -550,6 +591,7 @@ function Browse({
   recent,
   onPickRecent,
   onClearRecent,
+  onOpenHistory,
   onPickCategory,
   onScroll,
   onDismiss,
@@ -558,6 +600,7 @@ function Browse({
   recent: readonly RecentEntry[];
   onPickRecent: (entry: RecentEntry) => void;
   onClearRecent: () => void;
+  onOpenHistory: () => void;
   onPickCategory: (category: string) => void;
   onScroll: ScrollHandler;
   onDismiss: () => void;
@@ -585,31 +628,26 @@ function Browse({
 
           {/* A plain list, not chips. These are things the user typed or
               opened, of unpredictable length; pills would wrap into a ragged
-              block and read as filters rather than history.
-
-              The icon is the only thing distinguishing the two kinds, and it
-              has to: one row re-runs a search and the other opens a show, and
-              a list where identical-looking rows do different things is a
-              list you stop trusting. */}
-          {recent.map((entry) => (
-            <Pressable
-              key={entry.kind === 'query' ? `q:${entry.text}` : `s:${entry.id}`}
-              onPress={() => onPickRecent(entry)}
-              accessibilityRole="button"
-              accessibilityLabel={
-                entry.kind === 'query' ? `חיפוש: ${entry.text}` : entry.name
-              }
-              style={({ pressed }) => [styles.recentRow, pressed && styles.pressed]}>
-              <Ionicons
-                name={entry.kind === 'query' ? 'time-outline' : 'ticket-outline'}
-                size={16}
-                color={Colors.textMuted}
-              />
-              <ThemedText themeColor="textSecondary" numberOfLines={1} style={styles.recentLabel}>
-                {entry.kind === 'query' ? entry.text : entry.name}
-              </ThemedText>
-            </Pressable>
+              block and read as filters rather than history. */}
+          {recent.slice(0, VISIBLE_RECENT).map((entry) => (
+            <RecentRow key={recentKey(entry)} entry={entry} onPress={() => onPickRecent(entry)} />
           ))}
+
+          {/* Only once something is actually hidden. A permanent link to a
+              screen showing the same five rows is a promise of more that
+              isn't there. */}
+          {recent.length > VISIBLE_RECENT ? (
+            <Pressable
+              onPress={onOpenHistory}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.historyLink, pressed && styles.pressed]}>
+              <ThemedText type="smallBold" themeColor="primary">
+                היסטוריית חיפושים מלאה
+              </ThemedText>
+              {/* RTL: "forward" points left. */}
+              <Ionicons name="chevron-back" size={16} color={Colors.primary} />
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 
@@ -617,11 +655,11 @@ function Browse({
           label above them only repeats what they already say. */}
       {categories.length > 0 ? (
         <View style={styles.section}>
-          <View style={styles.grid}>
-            {categories.map((name) => (
+          <PosterGrid columns={2} gap={Spacing.three}>
+            {[...categories.slice(0, TOP_CATEGORIES), ALL_SHOWS].map((name) => (
               <CategoryCard key={name} name={name} onPress={() => onPickCategory(name)} />
             ))}
-          </View>
+          </PosterGrid>
         </View>
       ) : null}
 
@@ -631,20 +669,25 @@ function Browse({
 }
 
 function CategoryCard({ name, onPress }: { name: string; onPress: () => void }) {
-  const theme = useTheme();
-  const [from, to] = categoryTint(name);
+  const isAll = name === ALL_SHOWS;
+  const label = isAll ? 'כל ההצגות' : name;
+
+  // The "all" tile is the app's own purple rather than one of the content
+  // tints. It is not a genre sitting alongside the others — it is the way
+  // out of them — and giving it a seventh colour would hide that.
+  const [from, to] = isAll ? ([Colors.primaryButton, Colors.magenta] as const) : categoryTint(name);
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`הצגות בקטגוריה ${name}`}
-      style={({ pressed }) => [styles.categoryCard, pressed && styles.pressed]}>
+      accessibilityLabel={isAll ? 'כל ההצגות' : `הצגות בקטגוריה ${name}`}
+      style={styles.categoryCard}>
       <LinearGradient colors={[from, to]} style={StyleSheet.absoluteFill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
-      <ThemedText type="smallBold" style={[styles.categoryLabel, { color: theme.onImage }]} numberOfLines={2}>
-        {name}
+      <ThemedText type="smallBold" style={[styles.categoryLabel, { color: Colors.onImage }]} numberOfLines={2}>
+        {label}
       </ThemedText>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -749,16 +792,11 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 26,
   },
-  recentRow: {
+  historyLink: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
-    paddingVertical: Spacing.two,
-  },
-  recentLabel: {
-    // Takes the space the icon leaves, so a long show name truncates rather
-    // than pushing the icon off the row.
-    flex: 1,
+    gap: Spacing.one,
+    paddingTop: Spacing.two,
   },
   grid: {
     flexDirection: 'row',
@@ -772,11 +810,11 @@ const styles = StyleSheet.create({
     rowGap: Spacing.three,
   },
   categoryCard: {
-    width: '48%',
-    // Deliberately no `flexGrow`: it is what turned a lone wrapped card into
-    // a full-width banner instead of leaving a half-width gap.
-    aspectRatio: 2,
-    borderRadius: Spacing.three,
+    // `PosterGrid` gives the cell its width; the card fills it. The ratio is
+    // what keeps all six the same height whatever that width turns out to be.
+    width: '100%',
+    aspectRatio: 1.7,
+    borderRadius: Radius.group,
     overflow: 'hidden',
     justifyContent: 'flex-end',
     padding: Spacing.three,
