@@ -1,3 +1,4 @@
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -42,9 +43,28 @@ export function BottomSheet({ visible, onClose, title, footer, children, style, 
 
   return (
     <Modal visible={visible} onRequestClose={onClose} transparent animationType="slide" statusBarTranslucent>
-      {/* Tapping the dimmed area closes — the standard escape hatch, and the
-          reason this is a Pressable rather than a plain View. */}
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="סגירה" />
+      {/* Tapping outside closes — the standard escape hatch, and the reason
+          this is a Pressable rather than a plain View.
+
+          What is behind the sheet is blurred rather than painted over with
+          50% black. A flat scrim hides the screen you came from; a blur
+          keeps it legible as *place* while making it plainly inactive,
+          which is what the rest of iOS does when it puts a sheet over
+          something.
+
+          The `Pressable` stays the outer element so the whole area is still
+          one tap target — `GlassView` is a native view and swallows touches
+          if it is given them to handle. */}
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="סגירה">
+        <GlassView
+          style={StyleSheet.absoluteFill}
+          glassEffectStyle="regular"
+          // The app is dark-only, so the material is told which appearance
+          // to resolve against rather than guessing from the system.
+          colorScheme="dark"
+          pointerEvents="none"
+        />
+      </Pressable>
 
       {/* The sheet used to be `position: absolute; bottom: 0`, which is why
           the keyboard covered it: an absolutely positioned element is outside
@@ -127,7 +147,10 @@ export function SheetButton({ label, onPress, variant, disabled }: SheetButtonPr
 const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    // Only where there is no glass to do the work: Android and web get the
+    // scrim this used to be everywhere, since a transparent backdrop with
+    // nothing behind it is just a sheet floating on the live screen.
+    backgroundColor: isLiquidGlassAvailable() ? 'transparent' : 'rgba(0, 0, 0, 0.5)',
   },
   fill: {
     flex: 1,

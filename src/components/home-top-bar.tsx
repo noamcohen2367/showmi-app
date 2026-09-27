@@ -195,7 +195,10 @@ const styles = StyleSheet.create({
   },
   stripContent: {
     alignItems: 'center',
-    gap: Spacing.three,
+    // Tighter than the 16 this was. The chips are pills now rather than
+    // bare text, and a pill carries its own edge — so the gap that kept
+    // words apart is more space than shapes need.
+    gap: Spacing.two,
     paddingHorizontal: Spacing.one,
   },
   locationPill: {
