@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CategoryFilterSheet } from '@/components/category-filter-sheet';
 import { DateFilterSheet } from '@/components/date-filter-sheet';
-import { HomeTopBar } from '@/components/home-top-bar';
+import { BAR_HEIGHT, HomeTopBar } from '@/components/home-top-bar';
 import { HorizontalShowSection } from '@/components/horizontal-show-section';
 import { PromoBanner } from '@/components/promo-banner';
 import Animated, {
@@ -37,9 +37,16 @@ type TabPressNavigation = {
   addListener(event: 'tabPress', callback: () => void): () => void;
 };
 
-/** The filter strip's resting height, and how far you scroll before it is
- *  fully folded away. */
-const TOP_BAR_HEIGHT = 44;
+/**
+ * The filter strip's resting height, and how far you scroll before it folds
+ * away entirely.
+ *
+ * The height has to include the bar's own padding, not just the strip
+ * inside it. An animated `height` overrides what the padding would have
+ * sized the view to, so getting this wrong does not merely clip the bar —
+ * it eats the gap under it, and the banner rides up against the filters.
+ */
+const TOP_BAR_HEIGHT = Spacing.two + BAR_HEIGHT + Spacing.three;
 const TOP_BAR_COLLAPSE_DISTANCE = 64;
 
 /**

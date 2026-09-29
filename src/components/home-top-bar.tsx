@@ -183,7 +183,7 @@ function Item({ children }: { children: React.ReactNode }) {
   return <View>{children}</View>;
 }
 
-const BAR_HEIGHT = 44;
+export const BAR_HEIGHT = 44;
 
 /** Chip height. Short of the bar's own, so the pills sit inside it rather
  *  than filling it edge to edge, and tall enough not to clip the roomier

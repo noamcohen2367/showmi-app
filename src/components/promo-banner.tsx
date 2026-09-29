@@ -7,13 +7,16 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 
 import { Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import type { Promo } from '@/data/shows';
+import { useTheme } from '@/hooks/use-theme';
 
-const AUTO_ADVANCE_INTERVAL_MS = 2000;
+const AUTO_ADVANCE_INTERVAL_MS = 2500;
 /**
  * The banner's shape, as width ÷ height. **This is the one number that sets
  * its size.**
@@ -43,7 +46,7 @@ const SIDE_INSET = Spacing.three;
  * Gap between one hero card and the next. Only ever seen mid-swipe now —
  * there is no sliver of the next card parked at the edge for it to separate.
  */
-const CARD_GAP = Spacing.two;
+const CARD_GAP = Spacing.one;
 
 /**
  * Corner radius of the hero card. Reads as a corner because the inset above
@@ -103,7 +106,9 @@ export function PromoBanner({ promos }: PromoBannerProps) {
 
   if (promos.length === 0) return null;
 
-  function handleMomentumScrollEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
+  function handleMomentumScrollEnd(
+    event: NativeSyntheticEvent<NativeScrollEvent>,
+  ) {
     // Fires for *both* a manual swipe finishing and a programmatic
     // `scrollToIndex` finishing — either way this is "where we ended up
     // now", which is exactly what the auto-advance timer above needs next.
@@ -120,7 +125,9 @@ export function PromoBanner({ promos }: PromoBannerProps) {
     // difference from an effect dependency that's actually meant to stay
     // immutable.
     // eslint-disable-next-line react-hooks/immutability
-    activeIndex.value = Math.round(event.nativeEvent.contentOffset.x / pageWidth);
+    activeIndex.value = Math.round(
+      event.nativeEvent.contentOffset.x / pageWidth,
+    );
   }
 
   // The outer `container`'s `aspectRatio` style (below) computes its own
@@ -147,40 +154,46 @@ export function PromoBanner({ promos }: PromoBannerProps) {
           `snapInterval` and `getItemLayout` all derived from the same number
           the list actually has to work with — which is what makes
           `scrollToIndex` from the auto-advance land exactly on a card. */}
-      <View onLayout={(event) => setContainerWidth(event.nativeEvent.layout.width)}>
+      <View
+        onLayout={(event) => setContainerWidth(event.nativeEvent.layout.width)}
+      >
         {containerWidth > 0 && (
-        <FlatList
-          ref={listRef}
-          style={{ height: cardHeight }}
-          data={promos}
-          keyExtractor={(promo) => promo.id}
-          horizontal
-          // `snapToInterval` rather than `pagingEnabled`: paging snaps to
-          // multiples of the *viewport* width, which is now wider than a
-          // card, so every swipe would drift further out of alignment.
-          snapToInterval={snapInterval}
-          snapToAlignment="start"
-          decelerationRate="fast"
-          showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={handleMomentumScrollEnd}
-          getItemLayout={(_, index) => ({ length: snapInterval, offset: snapInterval * index, index })}
-          ItemSeparatorComponent={() => <View style={styles.cardSeparator} />}
-          renderItem={({ item }) => (
-            <View style={{ width: cardWidth, height: cardHeight }}>
-              <Image
-                source={{ uri: item.imageUrl }}
-                style={styles.image}
-                contentFit="cover"
-                transition={150}
-                // Same reasoning as `ShowCard` — and it matters more here,
-                // since the auto-advance cycles back through these same 4
-                // images every few seconds for as long as the screen is open.
-                cachePolicy="memory-disk"
-                recyclingKey={item.id}
-              />
-            </View>
-          )}
-        />
+          <FlatList
+            ref={listRef}
+            style={{ height: cardHeight }}
+            data={promos}
+            keyExtractor={(promo) => promo.id}
+            horizontal
+            // `snapToInterval` rather than `pagingEnabled`: paging snaps to
+            // multiples of the *viewport* width, which is now wider than a
+            // card, so every swipe would drift further out of alignment.
+            snapToInterval={snapInterval}
+            snapToAlignment="start"
+            decelerationRate="fast"
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={handleMomentumScrollEnd}
+            getItemLayout={(_, index) => ({
+              length: snapInterval,
+              offset: snapInterval * index,
+              index,
+            })}
+            ItemSeparatorComponent={() => <View style={styles.cardSeparator} />}
+            renderItem={({ item }) => (
+              <View style={{ width: cardWidth, height: cardHeight }}>
+                <Image
+                  source={{ uri: item.imageUrl }}
+                  style={styles.image}
+                  contentFit="cover"
+                  transition={150}
+                  // Same reasoning as `ShowCard` — and it matters more here,
+                  // since the auto-advance cycles back through these same 4
+                  // images every few seconds for as long as the screen is open.
+                  cachePolicy="memory-disk"
+                  recyclingKey={item.id}
+                />
+              </View>
+            )}
+          />
         )}
       </View>
 
@@ -202,7 +215,8 @@ type PromoDotProps = {
 function PromoDot({ index, activeIndex }: PromoDotProps) {
   const theme = useTheme();
   const animatedStyle = useAnimatedStyle(() => ({
-    backgroundColor: activeIndex.value === index ? theme.primary : theme.backgroundElement,
+    backgroundColor:
+      activeIndex.value === index ? theme.primary : theme.backgroundElement,
   }));
   return <Animated.View style={[styles.dot, animatedStyle]} />;
 }
