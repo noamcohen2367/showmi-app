@@ -18,6 +18,7 @@ export type Profile = {
   fullName: string | null;
   username: string | null;
   bio: string | null;
+  imageUrl: string | null;
   phone: string | null;
   region: string | null;
   /** ISO `YYYY-MM-DD`. */
@@ -37,13 +38,14 @@ export type Profile = {
  *  and `total_purchases`, which are the system's to write and nothing here
  *  should imply otherwise by fetching them. */
 const COLUMNS =
-  'id, full_name, username, bio, phone, preferred_location, birth_date, is_public, wants_are_public';
+  'id, full_name, username, bio, profile_image_url, phone, preferred_location, birth_date, is_public, wants_are_public';
 
 type ProfileRow = {
   id: string;
   full_name: string | null;
   username: string | null;
   bio: string | null;
+  profile_image_url: string | null;
   phone: string | null;
   preferred_location: string | null;
   birth_date: string | null;
@@ -56,6 +58,7 @@ const toProfile = (row: ProfileRow): Profile => ({
   fullName: row.full_name,
   username: row.username,
   bio: row.bio,
+  imageUrl: row.profile_image_url,
   phone: row.phone,
   region: row.preferred_location,
   birthDate: row.birth_date,
@@ -73,6 +76,8 @@ export type ProfileEdits = {
   fullName: string;
   username: string;
   bio?: string;
+  /** Already uploaded; this is the public URL to record. */
+  imageUrl?: string;
   phone?: string;
   region?: string;
   birthDate?: string;
@@ -98,6 +103,9 @@ export async function saveOwnProfile(userId: string, edits: ProfileEdits): Promi
       // rejected by the format constraint rather than silently stored.
       username: edits.username.toLowerCase(),
       bio: edits.bio?.trim() || null,
+      // Spread, not defaulted: an absent url means "leave it alone", so
+      // saving a name never silently removes a picture.
+      ...(edits.imageUrl === undefined ? {} : { profile_image_url: edits.imageUrl }),
       phone: edits.phone ?? null,
       preferred_location: edits.region ?? null,
       birth_date: edits.birthDate ?? null,
@@ -152,19 +160,27 @@ export type PublicProfile = {
   username: string;
   fullName: string | null;
   bio: string | null;
+  imageUrl: string | null;
 };
 
 /** Every column the public view actually has. There is no `*` here for the
  *  same reason there is none above: the list is the contract. */
-const PUBLIC_COLUMNS = 'id, username, full_name, bio';
+const PUBLIC_COLUMNS = 'id, username, full_name, bio, profile_image_url';
 
-type PublicRow = { id: string; username: string; full_name: string | null; bio: string | null };
+type PublicRow = {
+  id: string;
+  username: string;
+  full_name: string | null;
+  bio: string | null;
+  profile_image_url: string | null;
+};
 
 const toPublicProfile = (row: PublicRow): PublicProfile => ({
   id: row.id,
   username: row.username,
   fullName: row.full_name,
   bio: row.bio,
+  imageUrl: row.profile_image_url,
 });
 
 /**

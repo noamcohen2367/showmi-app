@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -28,7 +29,16 @@ export function PersonRow({ person }: { person: PublicProfile }) {
       accessibilityLabel={person.fullName ?? person.username}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <View style={styles.avatar}>
-        <FigureIcon size={AVATAR * 0.6} color={Colors.textSecondary} />
+        {person.imageUrl ? (
+          <Image
+            source={{ uri: person.imageUrl }}
+            style={styles.avatarImage}
+            contentFit="cover"
+            transition={150}
+          />
+        ) : (
+          <FigureIcon size={AVATAR * 0.6} color={Colors.textSecondary} />
+        )}
       </View>
 
       <View style={styles.text}>
@@ -63,10 +73,16 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.glassBorder,
   },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+  },
   avatar: {
     width: AVATAR,
     height: AVATAR,
     borderRadius: AVATAR / 2,
+    // Clips the photograph to the circle.
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.glass,

@@ -52,6 +52,7 @@ export default function EditProfileScreen() {
           </View>
         ) : (
           <ProfileForm
+            userId={user?.id}
             submitLabel="שמירה"
             showPrivacy
             initial={{
@@ -61,6 +62,7 @@ export default function EditProfileScreen() {
               region: profile?.region ?? undefined,
               birthDate: profile?.birthDate ?? undefined,
               bio: profile?.bio ?? undefined,
+              imageUrl: profile?.imageUrl ?? undefined,
               isPublic: profile?.isPublic ?? false,
               wantsArePublic: profile?.wantsArePublic ?? false,
             }}

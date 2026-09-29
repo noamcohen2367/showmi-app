@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Image } from 'expo-image';
+
 import { FigureIcon } from './figure-icon';
 import { PosterGrid } from './poster-grid';
 import { NativeButton } from './native-button';
@@ -43,6 +45,7 @@ type Person = {
   fullName: string | null;
   username: string | null;
   bio: string | null;
+  imageUrl: string | null;
   seen: Entries;
   /**
    * What they plan to see.
@@ -80,6 +83,7 @@ type Remote =
       fullName: string | null;
       username: string;
       bio: string | null;
+      imageUrl: string | null;
       watchlist: PublicWatchlist;
     }
   | { phase: 'missing' }
@@ -145,6 +149,7 @@ export function ProfileScreen(props: ProfileScreenProps) {
           fullName: found.fullName,
           username: found.username,
           bio: found.bio,
+          imageUrl: found.imageUrl,
           watchlist: watched,
         });
       } catch {
@@ -226,6 +231,7 @@ export function ProfileScreen(props: ProfileScreenProps) {
           fullName: profile?.fullName ?? null,
           username: profile?.username ?? null,
           bio: profile?.bio ?? null,
+          imageUrl: profile?.imageUrl ?? null,
           seen: { shows: seen.shows, custom: asCustom(watchlist.customSeen) },
           want: { shows: want.shows, custom: asCustom(watchlist.customWant) },
         },
@@ -246,6 +252,7 @@ export function ProfileScreen(props: ProfileScreenProps) {
         fullName: remote.fullName,
         username: remote.username,
         bio: remote.bio,
+        imageUrl: remote.imageUrl,
         seen: { shows: seen.shows, custom: remote.watchlist.seen.custom },
         want: { shows: want.shows, custom: remote.watchlist.want.custom },
       },
@@ -281,7 +288,19 @@ export function ProfileScreen(props: ProfileScreenProps) {
 
             <View style={styles.identity}>
               <View style={styles.avatar}>
-                <FigureIcon size={AVATAR_SIZE * 0.62} color={Colors.text} />
+                {state.phase === 'ready' && state.person.imageUrl ? (
+                  <Image
+                    source={{ uri: state.person.imageUrl }}
+                    style={styles.avatarImage}
+                    contentFit="cover"
+                    transition={150}
+                  />
+                ) : (
+                  // The logo's figure, not initials: an initial looks like a
+                  // real avatar that failed to load, the figure looks like a
+                  // person this app has no photograph of.
+                  <FigureIcon size={AVATAR_SIZE * 0.62} color={Colors.text} />
+                )}
               </View>
 
               {state.phase === 'ready' ? (
@@ -543,10 +562,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.three,
   },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+  },
   avatar: {
     width: AVATAR_SIZE,
     height: AVATAR_SIZE,
     borderRadius: AVATAR_SIZE / 2,
+    // Clips the photograph to the circle.
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.glass,

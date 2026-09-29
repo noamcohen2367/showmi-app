@@ -11,10 +11,12 @@ import {
   View,
 } from 'react-native';
 
+import { AvatarPicker } from './avatar-picker';
 import { ThemedText } from './themed-text';
 
 import { REGIONS } from '@/constants/regions';
 import { Fonts, Spacing } from '@/constants/theme';
+import { uploadAvatar } from '@/data/avatar';
 import { BIO_MAX, UNIQUE_VIOLATION, type ProfileEdits } from '@/data/profile';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -38,11 +40,14 @@ export function ProfileForm({
   initial,
   submitLabel,
   showPrivacy = false,
+  userId,
   onSubmit,
 }: {
   initial?: Partial<ProfileFormValues>;
   submitLabel: string;
   showPrivacy?: boolean;
+  /** Whose folder a picked avatar is uploaded into. Absent before sign-in. */
+  userId?: string;
   onSubmit: (values: ProfileFormValues) => Promise<void>;
 }) {
   const theme = useTheme();
@@ -52,6 +57,13 @@ export function ProfileForm({
   const [phone, setPhone] = useState(initial?.phone ?? '');
   const [region, setRegion] = useState<string | null>(initial?.region ?? null);
   const [bio, setBio] = useState(initial?.bio ?? '');
+  // Held until save, not uploaded on pick — see `AvatarPicker`. Abandoning
+  // the form leaves nothing in the bucket.
+  const [picked, setPicked] = useState<{
+    base64: string;
+    extension: string;
+    mimeType: string;
+  } | null>(null);
   const [birthDate, setBirthDate] = useState(initial?.birthDate ? formatBirthDate(initial.birthDate) : '');
   const [isPublic, setIsPublic] = useState(initial?.isPublic ?? false);
   const [wantsArePublic, setWantsArePublic] = useState(initial?.wantsArePublic ?? false);
@@ -70,9 +82,17 @@ export function ProfileForm({
     setSaving(true);
     setError(null);
     try {
+      // Uploaded here rather than in the picker, so a picture only reaches
+      // the bucket as part of a save that is actually going through.
+      let imageUrl: string | undefined;
+      if (picked && userId) {
+        imageUrl = await uploadAvatar({ userId, ...picked });
+      }
+
       await onSubmit({
         fullName: trimmedName,
         username,
+        ...(imageUrl ? { imageUrl } : {}),
         ...(phone.trim() ? { phone: phone.trim() } : {}),
         ...(region ? { region } : {}),
         ...(birthDate.trim() ? { birthDate: parseBirthDate(birthDate) ?? undefined } : {}),
@@ -108,6 +128,8 @@ export function ProfileForm({
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
+        <AvatarPicker imageUrl={initial?.imageUrl} onPicked={setPicked} />
+
         <Field label="שם">
           <TextInput
             value={fullName}

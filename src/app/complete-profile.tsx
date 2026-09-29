@@ -39,6 +39,7 @@ export default function CompleteProfileScreen() {
         </ThemedText>
 
         <ProfileForm
+          userId={user?.id}
           submitLabel="סיימנו"
           onSubmit={async (values) => {
             if (!user) return;
