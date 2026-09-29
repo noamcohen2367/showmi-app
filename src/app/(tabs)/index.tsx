@@ -1,7 +1,7 @@
 import { useNavigation } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryFilterSheet } from '@/components/category-filter-sheet';
 import { DateFilterSheet } from '@/components/date-filter-sheet';
@@ -71,6 +71,8 @@ export default function DiscoverScreen() {
 
   // Kept on the UI thread so the bar collapses in step with the finger
   // rather than a frame behind it.
+  const insets = useSafeAreaInsets();
+
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.value = event.contentOffset.y;
@@ -164,17 +166,23 @@ export default function DiscoverScreen() {
   const { feed } = result;
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <View style={styles.safeArea}>
 
-      {/* Outside the list, so it is not rebuilt every time the list header
-          re-renders — and so it can fold away independently of the content
-          scrolling under it.
+      {/* Floats over the list rather than sitting above it in flow, which
+          is what lets the feed scroll *underneath* — up past the bar and on
+          under the dynamic island — instead of starting below a reserved
+          band and stopping at it.
+
+          It is also outside the list, so it is not rebuilt every time the
+          list header re-renders, and can fold away independently of the
+          content moving under it.
 
           Driven by scroll position rather than a timer, the same way the
           search screen's large title is: it tracks the finger and reverses
           the moment you scroll back, instead of playing an animation at
           you. */}
-      <Animated.View style={[styles.topBar, topBarStyle]}>
+      <Animated.View
+        style={[styles.topBar, { paddingTop: insets.top + Spacing.two }, topBarStyle]}>
         <HomeTopBar
           locationLabel={locationLabel}
           dateFilter={dateFilter}
@@ -222,7 +230,13 @@ export default function DiscoverScreen() {
             <ShowCard show={item} width="100%" />
           </View>
         )}
-        contentContainerStyle={styles.listContent}
+        // The content starts below the floating bar rather than the list
+        // starting below it. Same resting position, but the feed now owns
+        // the whole screen and scrolls up through it.
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingTop: insets.top + TOP_BAR_HEIGHT },
+        ]}
         // Filtering swaps the whole screen from browsing to results. The
         // carousels are curated subsets that ignore the filter entirely, so
         // leaving them up made most of the screen sit unchanged while the
@@ -240,7 +254,7 @@ export default function DiscoverScreen() {
           </ThemedText>
         }
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -349,10 +363,15 @@ const styles = StyleSheet.create({
   // to be `header`'s `paddingTop` (which existed to push the old "גלה"
   // title down off the safe area — there's no title here any more).
   topBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    // Above the list it floats over.
+    zIndex: 10,
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
-    paddingTop: Spacing.two,
     paddingBottom: Spacing.three,
   },
   header: {
