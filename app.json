@@ -35,6 +35,13 @@
           "imageWidth": 120
         }
       ],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "forcesRTL": true
+        }
+      ],
       "expo-font",
       "expo-image",
       "expo-status-bar",
