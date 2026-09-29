@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { FeaturedShowCard } from './featured-show-card';
@@ -30,11 +29,7 @@ type HorizontalShowSectionProps = {
  * possibly-long API response instead of a handful of mock shows.
  */
 export function HorizontalShowSection({ title, shows, variant = 'compact' }: HorizontalShowSectionProps) {
-  // TEMPORARY, dev only. See the `onScroll` below.
-  const [metrics, setMetrics] = useState('scroll me');
-
   if (shows.length === 0) return null;
-
 
   return (
     <View style={styles.container}>
@@ -54,11 +49,6 @@ export function HorizontalShowSection({ title, shows, variant = 'compact' }: Hor
       <ThemedText type="subtitle" style={styles.title}>
         {title}
       </ThemedText>
-      {__DEV__ ? (
-        <ThemedText type="small" themeColor="notice" style={styles.title}>
-          {metrics}
-        </ThemedText>
-      ) : null}
       <FlatList
         horizontal
         data={shows}
@@ -66,19 +56,6 @@ export function HorizontalShowSection({ title, shows, variant = 'compact' }: Hor
         renderItem={({ item }) =>
           variant === 'featured' ? <FeaturedShowCard show={item} /> : <ShowCard show={item} />
         }
-        // TEMPORARY instrumentation. Rendered on screen rather than logged,
-        // because the device's console is not readable from where this was
-        // written — see the line under the title. Removed once confirmed.
-        onScroll={(e) => {
-          if (!__DEV__) return;
-          const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-          const max = contentSize.width - layoutMeasurement.width;
-          setMetrics(
-            `x=${contentOffset.x.toFixed(0)} max=${max.toFixed(0)} ` +
-              `contentW=${contentSize.width.toFixed(0)} viewW=${layoutMeasurement.width.toFixed(0)}`,
-          );
-        }}
-        scrollEventThrottle={100}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         contentContainerStyle={styles.listContent}
         showsHorizontalScrollIndicator={false}

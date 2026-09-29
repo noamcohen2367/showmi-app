@@ -11,7 +11,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AnimatedGradientBackground } from '@/components/animated-gradient-background';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import { RtlDebug } from '@/components/rtl-debug';
 import { AuthProvider } from '@/hooks/use-auth';
 import { ProfileProvider } from '@/hooks/use-profile';
 import { WatchlistProvider } from '@/hooks/use-watchlist';
@@ -89,8 +88,6 @@ export default function RootLayout() {
             <WatchlistProvider>
               <AnimatedGradientBackground />
               <AnimatedSplashOverlay />
-              {/* TEMPORARY probe — dev only. See `rtl-debug.tsx`. */}
-              <RtlDebug label="ROOT (beside navigator)" style={{ top: 56, left: 8 }} />
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }} />
             </WatchlistProvider>
           </ProfileProvider>
