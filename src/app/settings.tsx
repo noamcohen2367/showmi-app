@@ -171,6 +171,11 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     padding: Spacing.three,
     backgroundColor: Colors.backgroundElement,
+    // The fill is only 1.08:1 against the bottom of the page's gradient —
+    // as light as it can be without `primary` on it failing AA — so the
+    // edge is what actually separates a row from the page down there.
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.glassBorder,
   },
   rowFirst: {
     borderTopLeftRadius: Radius.group,

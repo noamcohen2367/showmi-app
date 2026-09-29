@@ -58,6 +58,10 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     borderRadius: Radius.group,
     backgroundColor: Colors.backgroundElement,
+    // See `theme.ts`: the raised fill is barely lighter than the bottom of
+    // the page gradient, so the border is what makes this read as a row.
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.glassBorder,
   },
   avatar: {
     width: AVATAR,

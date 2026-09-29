@@ -18,32 +18,58 @@ import { Platform } from 'react-native';
  * there is no light-mode version of that image — inverted, the lights become
  * stains.
  *
- * Every pair below is measured against the surface it actually lands on. The
- * worst of them is the magenta at 5.02:1, comfortably past the 4.5:1 that
- * body text needs:
+ * The page is a gradient, not a colour, so text is measured against *both*
+ * of its ends and the worse one is what counts. The bottom is the lighter,
+ * so it decides:
  *
- *   text        #F4F0FA on background  16.77:1
- *   text        #F4F0FA on surface     15.21:1
- *   textSecondary #B3A9C9 on background 8.46:1
- *   textMuted   #9C93B3 on background   6.49:1
- *   primary     #A56CF2 on background   5.41:1
- *   social      #8FA7EE on background   8.01:1
- *   magenta     #C94FD8 on background   5.02:1
- *   destructive #FF8A96 on background   8.37:1
- *   white on primaryButton #7C3FD6      5.93:1
+ *                    top #110F1E   bottom #1F1832
+ *   text  #F4F0FA        16.82          15.13
+ *   textSecondary        8.49            7.64
+ *   textMuted            6.52            5.86
+ *   primary #A56CF2      5.43            4.88
+ *   social  #8FA7EE      8.04            7.23
+ *   magenta #C94FD8      5.04            4.53
+ *   destructive          8.40            7.55
+ *   notice  #FFD166     13.11           11.79
+ *   white on primaryButton #7C3FD6       5.93
  *
- * Re-measure all of them if any hex changes. The ambient gradient's alphas
- * in `gradient-palette.ts` are separately tuned to `primary`'s luminance and
- * do not survive a hue change either — that file says how to re-derive them.
+ * Magenta at 4.53 is the one with no room left. Lightening the gradient's
+ * bottom any further puts it under AA.
+ *
+ * Re-measure all of them if any hex changes.
  * ───────────────────────────────────────────────────────────────────────── */
 export const Colors = {
-  /** The page. Also written out in `global.css`, which CSS cannot read from
-   *  here — change it in both, or web's overscroll is a different dark. */
-  background: '#130F1E',
-  /** Cards, list groups, anything raised off the page. */
-  backgroundElement: '#1E1830',
+  /**
+   * The page, and the top of the gradient laid over it.
+   *
+   * Also written out in `global.css`, which CSS cannot read from here —
+   * change it in both, or web's overscroll is a different dark.
+   */
+  background: '#110F1E',
+  /**
+   * The bottom of that gradient. See `gradient-palette.ts`.
+   *
+   * It matters here and not only there because every surface below has to
+   * stay visible against it, and it is the lighter of the two.
+   */
+  backgroundDeep: '#1F1832',
+  /**
+   * Cards, list groups, anything raised off the page.
+   *
+   * Lifted from `#1E1830` when the gradient's bottom arrived: that value
+   * measured 1.01:1 against it — the same colour — so a settings row or a
+   * card near the bottom of a screen simply disappeared.
+   *
+   * This is as light as it can go. One more step and `primary` on it falls
+   * under 4.5:1, and `primary` on a raised surface is the selected chip, the
+   * link, the active label. So the fill alone is only 1.08:1 against the
+   * gradient's bottom, and it is `glassBorder` that actually separates a
+   * card from the page there. Surfaces that need to read against the deep
+   * end carry one.
+   */
+  backgroundElement: '#251E3C',
   /** A pressed or selected element, one step further up. */
-  backgroundSelected: '#2A2142',
+  backgroundSelected: '#332A57',
 
   text: '#F4F0FA',
   textSecondary: '#B3A9C9',
