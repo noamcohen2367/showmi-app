@@ -25,7 +25,16 @@ import { scrimTintFromHex } from '@/utils/scrim-tint';
  * Rounded, because a fractional width lands the card's edge mid-pixel and
  * leaves a faint seam along the rounded border on non-integer-scale screens.
  */
-export const FEATURED_CARD_WIDTH = Math.round(SHOW_CARD_WIDTH * 1.45);
+/**
+ * The lead card's width.
+ *
+ * 1.45× the compact card, then a further 1.25× — the card got *bigger*, not
+ * taller. Scaling the width and letting the 2:3 poster ratio carry the
+ * height keeps it a poster; stretching the ratio instead just cropped more
+ * of the artwork into the same footprint, which is not what "25% larger"
+ * means.
+ */
+export const FEATURED_CARD_WIDTH = Math.round(SHOW_CARD_WIDTH * 1.45 * 1.25);
 
 /**
  * Where the scrim starts and ends. Three stops rather than two: a straight
@@ -190,11 +199,9 @@ export function FeaturedShowCard({ show }: FeaturedShowCardProps) {
 const styles = StyleSheet.create({
   container: {
     width: FEATURED_CARD_WIDTH,
-    // A quarter taller than the 2:3 posters are published at. The card is a
-    // crop of the artwork rather than the whole of it, so the extra height
-    // costs nothing but a little more of the image — and the row it leads is
-    // meant to outweigh the ones under it.
-    aspectRatio: (2 / 3) / 1.25,
+    // The shape theatres publish posters at. The card scales by width; this
+    // ratio is what turns that into a proportional height.
+    aspectRatio: 2 / 3,
     borderRadius: Spacing.four,
     // Clips the image and the scrim to the rounded corners — without this
     // the image's square corners poke out past the card's radius on Android.
