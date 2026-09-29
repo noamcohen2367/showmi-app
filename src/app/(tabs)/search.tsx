@@ -6,7 +6,15 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SymbolView } from 'expo-symbols';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useRef, useState, type RefObject } from 'react';
-import { ActivityIndicator, I18nManager, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  I18nManager,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import Animated, {
   FadeIn,
   FadeInDown,
@@ -306,6 +314,12 @@ export default function SearchScreen() {
     // recorded nothing at all. That path is handled by `openShow` below.
     if (trimmed) recordQuery(trimmed);
     inputRef.current?.blur();
+    // `blur()` alone was not putting the keyboard away. It gives up first
+    // responder on the field, which is enough when the field is what holds
+    // the keyboard — and is not when anything else has taken it, which is
+    // the case after a tap on the cancel button. `Keyboard.dismiss()` asks
+    // the system directly and is the one that always works.
+    Keyboard.dismiss();
     setFocused(false);
   }
 

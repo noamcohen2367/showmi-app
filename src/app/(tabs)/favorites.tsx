@@ -1,11 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   FadeIn,
   LinearTransition,
   ReduceMotion,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
   ZoomOut,
 } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +25,10 @@ import { useHomeFeed } from '@/hooks/use-home-feed';
 import { useTheme } from '@/hooks/use-theme';
 import { useWatchlist, type CustomWatchlistItem } from '@/hooks/use-watchlist';
 import type { Show } from '@/types/show';
+
+/** The screen title's height, and how far you scroll before it is gone. */
+const TITLE_HEIGHT = 44;
+const TITLE_COLLAPSE_DISTANCE = 64;
 
 type Segment = 'want' | 'seen';
 
@@ -91,6 +98,23 @@ export default function WatchlistScreen() {
   } = useWatchlist();
   const [segment, setSegment] = useState<Segment>('want');
 
+  // On the UI thread, so the title collapses in step with the finger. Shared
+  // by both lists — only one is mounted at a time, and the title belongs to
+  // the screen rather than to either of them.
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scrollY.value = event.contentOffset.y;
+  });
+
+  const titleStyle = useAnimatedStyle(() => {
+    const progress = Math.min(1, Math.max(0, scrollY.value / TITLE_COLLAPSE_DISTANCE));
+    return {
+      height: TITLE_HEIGHT * (1 - progress),
+      opacity: 1 - progress,
+      transform: [{ translateY: -TITLE_HEIGHT * 0.35 * progress }],
+    };
+  });
+
   // Memoised rather than computed inline: the `[]` fallback would be a fresh
   // array on every render, so `byId` below would rebuild its Map every time
   // even when the feed hadn't changed.
@@ -117,9 +141,15 @@ export default function WatchlistScreen() {
           per-list below, so cards pass under the bar instead of stopping at
           it. */}
       <SafeAreaView edges={['top']} style={styles.safeArea}>
-        <ThemedText type="title" style={styles.title}>
-          רשימת צפייה
-        </ThemedText>
+        {/* Folds away as the list moves up, the same way the search screen's
+            large title and the home screen's filter strip do — driven by
+            scroll position, so it tracks the finger and reverses the moment
+            you scroll back. */}
+        <Animated.View style={titleStyle}>
+          <ThemedText type="title" style={styles.title} numberOfLines={1}>
+            רשימת צפייה
+          </ThemedText>
+        </Animated.View>
 
         <SegmentedPill
           value={segment}
@@ -142,6 +172,7 @@ export default function WatchlistScreen() {
           </ThemedText>
         ) : segment === 'want' ? (
           <WantList
+            onScroll={onScroll}
             shows={want}
             ready={ready}
             clearance={clearance}
@@ -149,6 +180,7 @@ export default function WatchlistScreen() {
           />
         ) : (
           <SeenList
+            onScroll={onScroll}
             shows={seen}
             custom={customSeen}
             ready={ready}
@@ -193,11 +225,13 @@ export default function WatchlistScreen() {
 }
 
 function WantList({
+  onScroll,
   shows,
   ready,
   clearance,
   onMarkSeen,
 }: {
+  onScroll: ReturnType<typeof useAnimatedScrollHandler>;
   shows: Show[];
   ready: boolean;
   /** Height of the tab bar plus the home indicator below it. */
@@ -216,7 +250,9 @@ function WantList({
   }
 
   return (
-    <ScrollView
+    <Animated.ScrollView
+      onScroll={onScroll}
+      scrollEventThrottle={16}
       contentContainerStyle={[
         styles.listContent,
         { paddingBottom: clearance + Spacing.five },
@@ -240,11 +276,12 @@ function WantList({
           </SwipeToSeen>
         </Animated.View>
       ))}
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 
 function SeenList({
+  onScroll,
   shows,
   custom,
   ready,
@@ -252,6 +289,7 @@ function SeenList({
   onUnsee,
   onRemoveCustom,
 }: {
+  onScroll: ReturnType<typeof useAnimatedScrollHandler>;
   shows: Show[];
   custom: readonly CustomWatchlistItem[];
   ready: boolean;
@@ -277,7 +315,9 @@ function SeenList({
   }
 
   return (
-    <ScrollView
+    <Animated.ScrollView
+      onScroll={onScroll}
+      scrollEventThrottle={16}
       contentContainerStyle={[
         styles.gridContent,
         // Tab bar, then the floating button sitting above it, then a gap on
@@ -330,7 +370,7 @@ function SeenList({
           </Animated.View>
         ))}
       </View>
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 

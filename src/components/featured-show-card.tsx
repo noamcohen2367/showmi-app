@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { NativeSaveButton } from './native-save-button';
+import { SaveButton } from './save-button';
 import { SHOW_CARD_WIDTH } from './show-card';
 import { ShowPoster } from './show-poster';
 import { ThemedText } from './themed-text';
@@ -138,8 +138,20 @@ export function FeaturedShowCard({ show }: FeaturedShowCardProps) {
       {/* Top corner, away from the overlaid text at the bottom. `onImage`
           because the theme's own text color would disappear against a light
           poster here. */}
+      {/* Back to the ordinary `SaveButton`, not the SwiftUI one.
+
+          A hosted native button inside a pressable card cannot work: SwiftUI
+          handles the touch itself, but React Native's responder system never
+          learns that, so the card underneath treats the same tap as its own
+          and navigates. Saving *and* opening the show is exactly what Noam
+          reported. Two RN pressables nest correctly — the inner one claims
+          the touch — which is why every other card in the app has always
+          been fine.
+
+          This is the risk noted when the native button was introduced,
+          arriving. The featured card is the one place it was used. */}
       <View style={styles.save}>
-        <NativeSaveButton showId={show.id} showName={show.name} />
+        <SaveButton showId={show.id} showName={show.name} onImage size={20} />
       </View>
 
       <View style={styles.text} pointerEvents="none">
@@ -178,7 +190,11 @@ export function FeaturedShowCard({ show }: FeaturedShowCardProps) {
 const styles = StyleSheet.create({
   container: {
     width: FEATURED_CARD_WIDTH,
-    aspectRatio: 2 / 3,
+    // A quarter taller than the 2:3 posters are published at. The card is a
+    // crop of the artwork rather than the whole of it, so the extra height
+    // costs nothing but a little more of the image — and the row it leads is
+    // meant to outweigh the ones under it.
+    aspectRatio: (2 / 3) / 1.25,
     borderRadius: Spacing.four,
     // Clips the image and the scrim to the rounded corners — without this
     // the image's square corners poke out past the card's radius on Android.

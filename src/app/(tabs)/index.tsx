@@ -8,7 +8,13 @@ import { DateFilterSheet } from '@/components/date-filter-sheet';
 import { HomeTopBar } from '@/components/home-top-bar';
 import { HorizontalShowSection } from '@/components/horizontal-show-section';
 import { PromoBanner } from '@/components/promo-banner';
-import { ShowListItem } from '@/components/show-list-item';
+import Animated, {
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
+
+import { ShowCard } from '@/components/show-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -31,6 +37,11 @@ type TabPressNavigation = {
   addListener(event: 'tabPress', callback: () => void): () => void;
 };
 
+/** The filter strip's resting height, and how far you scroll before it is
+ *  fully folded away. */
+const TOP_BAR_HEIGHT = 44;
+const TOP_BAR_COLLAPSE_DISTANCE = 64;
+
 /**
  * Tab 1 — Home/Discover (`app/(tabs)/index.tsx`).
  *
@@ -50,6 +61,27 @@ export default function DiscoverScreen() {
   const [categoryFilter, setCategoryFilter] = useState<string[]>([]);
   const [dateSheetOpen, setDateSheetOpen] = useState(false);
   const [categorySheetOpen, setCategorySheetOpen] = useState(false);
+
+  // Kept on the UI thread so the bar collapses in step with the finger
+  // rather than a frame behind it.
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scrollY.value = event.contentOffset.y;
+  });
+
+  const topBarStyle = useAnimatedStyle(() => {
+    // Clamped: over-scrolling past the top must not invert it, and a long
+    // scroll must not keep shrinking something already gone.
+    const progress = Math.min(1, Math.max(0, scrollY.value / TOP_BAR_COLLAPSE_DISTANCE));
+    return {
+      height: TOP_BAR_HEIGHT * (1 - progress),
+      opacity: 1 - progress,
+      // Rises as it goes, so it reads as folding up behind the status bar
+      // rather than simply being deleted.
+      transform: [{ translateY: -TOP_BAR_HEIGHT * 0.3 * progress }],
+    };
+  });
+
 
   const filteredShows = useMemo(() => {
     if (result.status !== 'ready') return [];
@@ -127,12 +159,15 @@ export default function DiscoverScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
 
-      {/* Outside the list, so it stays put while the feed scrolls under it —
-          the reference's top bar is fixed, and this also stops the bar from
-          being rebuilt every time the list header re-renders. The page's
-          old "גלה" title is gone: the reference has no screen heading, the
-          bar is the heading. */}
-      <View style={styles.topBar}>
+      {/* Outside the list, so it is not rebuilt every time the list header
+          re-renders — and so it can fold away independently of the content
+          scrolling under it.
+
+          Driven by scroll position rather than a timer, the same way the
+          search screen's large title is: it tracks the finger and reverses
+          the moment you scroll back, instead of playing an animation at
+          you. */}
+      <Animated.View style={[styles.topBar, topBarStyle]}>
         <HomeTopBar
           locationLabel={locationLabel}
           dateFilter={dateFilter}
@@ -144,7 +179,7 @@ export default function DiscoverScreen() {
             setCategoryFilter([]);
           }}
         />
-      </View>
+      </Animated.View>
 
       <DateFilterSheet
         visible={dateSheetOpen}
@@ -161,17 +196,25 @@ export default function DiscoverScreen() {
         onApply={setCategoryFilter}
       />
 
-      <FlatList
+      <Animated.FlatList
         ref={listRef}
         style={styles.list}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         data={filteredShows}
         keyExtractor={(show) => show.id}
+        // Two columns of posters rather than a list of rows. The row carried
+        // a thumbnail, the venue and the next date, which is a lot of detail
+        // for a list whose job is browsing — and it made the bottom half of
+        // the screen look nothing like the carousels above it. The same card
+        // the carousels use, at grid width, makes the whole screen one thing.
+        numColumns={2}
+        columnWrapperStyle={styles.gridRow}
         renderItem={({ item }) => (
-          <View style={styles.listItemWrapper}>
-            <ShowListItem show={item} />
+          <View style={styles.gridCell}>
+            <ShowCard show={item} width="100%" />
           </View>
         )}
-        ItemSeparatorComponent={() => <View style={styles.listSeparator} />}
         contentContainerStyle={styles.listContent}
         // Filtering swaps the whole screen from browsing to results. The
         // carousels are curated subsets that ignore the filter entirely, so
@@ -317,8 +360,13 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     paddingHorizontal: Spacing.four,
   },
-  listItemWrapper: {
+  gridRow: {
     paddingHorizontal: Spacing.four,
+    gap: Spacing.three,
+  },
+  gridCell: {
+    flex: 1,
+    paddingBottom: Spacing.three,
   },
   listSeparator: {
     height: Spacing.four,

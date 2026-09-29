@@ -35,6 +35,10 @@ export function ProfileStats({ stats }: { stats: Stat[] }) {
     <View style={styles.card}>
       {stats.map((stat, index) => (
         <View key={stat.label} style={styles.cellWrap}>
+          {/* Absolutely positioned, so it does not take width from the cell.
+              In the flow it made every column after the first a hairline
+              narrower than the one before, which walked their centres out of
+              line with each other. */}
           {index > 0 ? <View style={styles.divider} /> : null}
 
           <Cell stat={stat} />
@@ -89,18 +93,19 @@ const styles = StyleSheet.create({
   },
   cellWrap: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
+    justifyContent: 'center',
   },
   // A hairline between cells, not around them — the panel's own border is
   // what encloses the group.
   divider: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    insetInlineStart: 0,
     width: StyleSheet.hairlineWidth,
-    alignSelf: 'stretch',
     backgroundColor: Colors.glassBorder,
   },
   cell: {
-    flex: 1,
     alignItems: 'center',
     gap: Spacing.half,
   },

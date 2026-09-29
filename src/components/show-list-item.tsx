@@ -62,7 +62,9 @@ export function ShowListItem({ show, onOpen }: ShowListItemProps) {
       {/* Its own pressable inside the row's: tapping the bookmark saves
           without also opening the show. Nesting works because the inner one
           handles the touch and doesn't propagate it. */}
-      <SaveButton showId={show.id} showName={show.name} />
+      <View style={styles.save}>
+        <SaveButton showId={show.id} showName={show.name} />
+      </View>
     </PressableScale>
   );
 }
@@ -72,6 +74,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
+  },
+  save: {
+    // The bookmark sits at the row's end, which under RTL is the left edge,
+    // and was flush against it. `paddingInlineEnd` rather than
+    // `paddingLeft`: the logical property lands on the correct side without
+    // being mirrored a second time.
+    paddingInlineEnd: Spacing.two,
   },
   image: {
     width: 72,
