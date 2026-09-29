@@ -89,8 +89,8 @@ export default function RootLayout() {
             <WatchlistProvider>
               <AnimatedGradientBackground />
               <AnimatedSplashOverlay />
-              {/* TEMPORARY probe — dev only, delete once RTL reads true. */}
-              <RtlDebug />
+              {/* TEMPORARY probe — dev only. See `rtl-debug.tsx`. */}
+              <RtlDebug label="ROOT (beside navigator)" style={{ top: 56, left: 8 }} />
               <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }} />
             </WatchlistProvider>
           </ProfileProvider>

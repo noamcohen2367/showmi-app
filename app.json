@@ -9,7 +9,13 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "icon": "./assets/showmi-logo.icon",
-      "bundleIdentifier": "com.showmi.app"
+      "bundleIdentifier": "com.showmi.app",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "he",
+        "CFBundleLocalizations": [
+          "he"
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {

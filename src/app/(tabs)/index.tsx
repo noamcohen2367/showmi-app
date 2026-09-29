@@ -7,6 +7,7 @@ import { CategoryFilterSheet } from '@/components/category-filter-sheet';
 import { DateFilterSheet } from '@/components/date-filter-sheet';
 import { HomeTopBar } from '@/components/home-top-bar';
 import { HorizontalShowSection } from '@/components/horizontal-show-section';
+import { RtlDebug } from '@/components/rtl-debug';
 import { PromoBanner } from '@/components/promo-banner';
 import { ShowListItem } from '@/components/show-list-item';
 import { ThemedText } from '@/components/themed-text';
@@ -126,6 +127,10 @@ export default function DiscoverScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
+      {/* TEMPORARY probe, mounted INSIDE a screen so its measured direction
+          can be compared with the root's. See `rtl-debug.tsx`. */}
+      <RtlDebug label="INSIDE HOME SCREEN" style={{ top: 180, left: 8 }} />
+
       {/* Outside the list, so it stays put while the feed scrolls under it —
           the reference's top bar is fixed, and this also stops the bar from
           being rebuilt every time the list header re-renders. The page's
