@@ -16,10 +16,20 @@ type ShowCardProps = {
    * How wide the card should be.
    *
    * A fixed `SHOW_CARD_WIDTH` in a carousel, where the cards are a row of
-   * equal objects scrolling past. `'100%'` in the all-shows grid, where the
-   * column decides and the card fills it.
+   * equal objects scrolling past. `'100%'` in the all-shows list, where the
+   * row decides and the card fills it.
    */
   width?: number | '100%';
+  /**
+   * The artwork's shape.
+   *
+   * `poster` is the 2:3 theatres publish at — right for a row of cards read
+   * as a shelf. `wide` is the 16:9 a film gets in a library: one per row,
+   * the whole width, which reads as a list of things to watch rather than a
+   * grid to scan. The poster is cropped to fill it, since a 2:3 image has
+   * no 16:9 version.
+   */
+  shape?: 'poster' | 'wide';
 };
 
 /**
@@ -31,7 +41,7 @@ type ShowCardProps = {
  * browsing, and it made the bottom of the screen look like a different app
  * from the carousels above it. One card at two widths is the whole change.
  */
-export function ShowCard({ show, width = SHOW_CARD_WIDTH }: ShowCardProps) {
+export function ShowCard({ show, width = SHOW_CARD_WIDTH, shape = 'poster' }: ShowCardProps) {
   const router = useRouter();
   const next = nextUpcomingShowtime(show.showtimes);
 
@@ -44,7 +54,11 @@ export function ShowCard({ show, width = SHOW_CARD_WIDTH }: ShowCardProps) {
       {/* `ShowPoster`, not a bare `<Image>`: it owns the caching props and
           the placeholder a failed or missing URL falls back to. The card's
           name is right below, so the fallback doesn't repeat it. */}
-      <ShowPoster show={show} style={styles.image} showFallbackLabel={false} />
+      <ShowPoster
+        show={show}
+        style={[styles.image, shape === 'wide' && styles.imageWide]}
+        showFallbackLabel={false}
+      />
       <View style={styles.text}>
         <ThemedText type="smallBold" numberOfLines={1}>
           {show.name}
@@ -71,10 +85,13 @@ const styles = StyleSheet.create({
   },
   image: {
     // Follows the card rather than pinning its own width, so the same
-    // component works at carousel width and at grid-column width.
+    // component works at carousel width and at full row width.
     width: '100%',
     aspectRatio: 2 / 3,
     borderRadius: Spacing.three,
+  },
+  imageWide: {
+    aspectRatio: 16 / 9,
   },
   text: {
     gap: 2,

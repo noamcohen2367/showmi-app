@@ -82,12 +82,19 @@ export default function DiscoverScreen() {
     // Clamped: over-scrolling past the top must not invert it, and a long
     // scroll must not keep shrinking something already gone.
     const progress = Math.min(1, Math.max(0, scrollY.value / TOP_BAR_COLLAPSE_DISTANCE));
+
+    // The inset is part of the height, because it is part of the padding.
+    // Leaving it out squeezed the strip to nothing: the box was 68 tall
+    // while its own top padding was already 59 for the notch, so the bar
+    // rendered below its own bounds and vanished.
+    const full = insets.top + TOP_BAR_HEIGHT;
+
     return {
-      height: TOP_BAR_HEIGHT * (1 - progress),
+      height: full * (1 - progress),
       opacity: 1 - progress,
       // Rises as it goes, so it reads as folding up behind the status bar
       // rather than simply being deleted.
-      transform: [{ translateY: -TOP_BAR_HEIGHT * 0.3 * progress }],
+      transform: [{ translateY: -full * 0.3 * progress }],
     };
   });
 
@@ -218,16 +225,14 @@ export default function DiscoverScreen() {
         scrollEventThrottle={16}
         data={filteredShows}
         keyExtractor={(show) => show.id}
-        // Two columns of posters rather than a list of rows. The row carried
-        // a thumbnail, the venue and the next date, which is a lot of detail
-        // for a list whose job is browsing — and it made the bottom half of
-        // the screen look nothing like the carousels above it. The same card
-        // the carousels use, at grid width, makes the whole screen one thing.
-        numColumns={2}
-        columnWrapperStyle={styles.gridRow}
+        // One per row, in the 16:9 a film gets in a library rather than the
+        // 2:3 a poster is printed at. The carousels above are a shelf to
+        // scan; this is a list to read down, and the wide crop is what
+        // makes the two read as different jobs rather than as the same grid
+        // twice.
         renderItem={({ item }) => (
-          <View style={styles.gridCell}>
-            <ShowCard show={item} width="100%" />
+          <View style={styles.listItemWrapper}>
+            <ShowCard show={item} width="100%" shape="wide" />
           </View>
         )}
         // The content starts below the floating bar rather than the list
@@ -386,13 +391,8 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     paddingHorizontal: Spacing.four,
   },
-  gridRow: {
+  listItemWrapper: {
     paddingHorizontal: Spacing.four,
-    gap: Spacing.three,
-  },
-  gridCell: {
-    flex: 1,
-    paddingBottom: Spacing.three,
   },
   listSeparator: {
     height: Spacing.four,
