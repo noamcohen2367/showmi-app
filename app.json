@@ -49,6 +49,12 @@
         }
       ],
       "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "showmi מבקשת גישה לתמונות כדי שתוכלו לבחור תמונת פרופיל."
+        }
+      ],
       "expo-image",
       "expo-status-bar",
       "expo-web-browser",
