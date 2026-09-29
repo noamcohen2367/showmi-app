@@ -25,16 +25,34 @@ import { scrimTintFromHex } from '@/utils/scrim-tint';
  * Rounded, because a fractional width lands the card's edge mid-pixel and
  * leaves a faint seam along the rounded border on non-integer-scale screens.
  */
-/**
- * The lead card's width.
+/* ─────────────────────────────────────────────────────────────────────────
+ * THE TWO NUMBERS THAT SET THIS CARD'S SIZE.
  *
- * 1.45× the compact card, then a further 1.25× — the card got *bigger*, not
- * taller. Scaling the width and letting the 2:3 poster ratio carry the
- * height keeps it a poster; stretching the ratio instead just cropped more
- * of the artwork into the same footprint, which is not what "25% larger"
- * means.
- */
+ * They are separate on purpose, because they answer different questions and
+ * this card has now been asked to change in both directions.
+ *
+ *   FEATURED_CARD_WIDTH  — how big the card is. Height follows from it, so
+ *                          raising this scales the whole card.
+ *   FEATURED_CARD_ASPECT — what shape it is, as width ÷ height. Larger is
+ *                          shorter. Changing this alters the height alone,
+ *                          and crops more or less of the poster to do it.
+ *
+ * Nothing else in the file carries a size; the carousel takes its height
+ * from the card rather than declaring one, so these two are the whole knob.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+/** 1.45× the compact card, then a further 1.25×. */
 export const FEATURED_CARD_WIDTH = Math.round(SHOW_CARD_WIDTH * 1.45 * 1.25);
+
+/**
+ * Shorter than the 2:3 a poster is published at.
+ *
+ * The card is a crop of the artwork rather than the whole of it — the name
+ * and venue are overlaid across its foot — so it does not owe the poster its
+ * full height, and at 2:3 the row was tall enough to push everything under
+ * it off the screen.
+ */
+export const FEATURED_CARD_ASPECT = 4 / 5;
 
 /**
  * Where the scrim starts and ends. Three stops rather than two: a straight
@@ -199,9 +217,7 @@ export function FeaturedShowCard({ show }: FeaturedShowCardProps) {
 const styles = StyleSheet.create({
   container: {
     width: FEATURED_CARD_WIDTH,
-    // The shape theatres publish posters at. The card scales by width; this
-    // ratio is what turns that into a proportional height.
-    aspectRatio: 2 / 3,
+    aspectRatio: FEATURED_CARD_ASPECT,
     borderRadius: Spacing.four,
     // Clips the image and the scrim to the rounded corners — without this
     // the image's square corners poke out past the card's radius on Android.
