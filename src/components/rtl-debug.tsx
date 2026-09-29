@@ -56,13 +56,24 @@ function Probe({ label, style }: { label: string; style?: object }) {
       {/* The measurement itself. A plain `flexDirection: 'row'` — the thing
           under test — with two children whose positions are read back. */}
       <View style={styles.row}>
+        {/* The x is read *out of the event* before `setMeasured` is called,
+            not inside the updater. React recycles a synthetic event as soon
+            as the handler returns, and an updater function runs later — so
+            reaching into `e.nativeEvent` from in there finds it already
+            nulled. That is what crashed the first version of this probe. */}
         <View
           style={[styles.cell, styles.first]}
-          onLayout={(e) => setMeasured((m) => ({ ...m, first: e.nativeEvent.layout.x }))}
+          onLayout={(event) => {
+            const { x } = event.nativeEvent.layout;
+            setMeasured((m) => (m.first === x ? m : { ...m, first: x }));
+          }}
         />
         <View
           style={[styles.cell, styles.second]}
-          onLayout={(e) => setMeasured((m) => ({ ...m, second: e.nativeEvent.layout.x }))}
+          onLayout={(event) => {
+            const { x } = event.nativeEvent.layout;
+            setMeasured((m) => (m.second === x ? m : { ...m, second: x }));
+          }}
         />
       </View>
       <Text style={styles.text}>{`  1st x=${measured.first ?? '?'}  2nd x=${measured.second ?? '?'}`}</Text>
