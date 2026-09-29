@@ -41,7 +41,8 @@ export function ShowListItem({ show, onOpen }: ShowListItemProps) {
       }}
       style={styles.container}
       accessibilityRole="button"
-      accessibilityLabel={show.name}>
+      accessibilityLabel={show.name}
+    >
       {/* The row prints the name immediately to its side, so the fallback
           doesn't repeat it — see `ShowPoster`. */}
       <ShowPoster show={show} style={styles.image} showFallbackLabel={false} />

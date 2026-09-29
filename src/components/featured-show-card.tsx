@@ -41,8 +41,8 @@ import { scrimTintFromHex } from '@/utils/scrim-tint';
  * from the card rather than declaring one, so these two are the whole knob.
  * ───────────────────────────────────────────────────────────────────────── */
 
-/** 1.45× the compact card, then a further 1.25×. */
-export const FEATURED_CARD_WIDTH = Math.round(SHOW_CARD_WIDTH * 1.45 * 1.25);
+/** 1.45× the compact card. */
+export const FEATURED_CARD_WIDTH = Math.round(SHOW_CARD_WIDTH * 1.45);
 
 /**
  * Shorter than the 2:3 a poster is published at.
@@ -52,7 +52,7 @@ export const FEATURED_CARD_WIDTH = Math.round(SHOW_CARD_WIDTH * 1.45 * 1.25);
  * full height, and at 2:3 the row was tall enough to push everything under
  * it off the screen.
  */
-export const FEATURED_CARD_ASPECT = 4 / 5;
+export const FEATURED_CARD_ASPECT = 2.5 / 3.5;
 
 /**
  * Where the scrim starts and ends. Three stops rather than two: a straight

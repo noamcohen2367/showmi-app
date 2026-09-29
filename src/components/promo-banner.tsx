@@ -14,7 +14,18 @@ import { useTheme } from '@/hooks/use-theme';
 import type { Promo } from '@/data/shows';
 
 const AUTO_ADVANCE_INTERVAL_MS = 2000;
-const BANNER_ASPECT_RATIO = 2;
+/**
+ * The banner's shape, as width ÷ height. **This is the one number that sets
+ * its size.**
+ *
+ * Only the height is adjustable, and that is not an oversight: the banner is
+ * as wide as the screen allows by construction — it measures its own track
+ * and a slide is exactly one viewport — so there is no width to scale. A
+ * smaller number here makes it taller.
+ *
+ * 1.6 rather than the 2 it was: a quarter taller, since 2 ÷ 1.25 = 1.6.
+ */
+const BANNER_ASPECT_RATIO = 1.6;
 
 /**
  * How far the hero card sits in from the screen edges — the same on both,
