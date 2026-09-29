@@ -2,7 +2,6 @@ import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
-  I18nManager,
   StyleSheet,
   View,
   type NativeScrollEvent,
@@ -141,7 +140,7 @@ export function PromoBanner({ promos }: PromoBannerProps) {
         {containerWidth > 0 && (
         <FlatList
           ref={listRef}
-          style={[{ height: cardHeight }, I18nManager.isRTL && styles.rtlMirror]}
+          style={{ height: cardHeight }}
           data={promos}
           keyExtractor={(promo) => promo.id}
           horizontal
@@ -156,7 +155,7 @@ export function PromoBanner({ promos }: PromoBannerProps) {
           getItemLayout={(_, index) => ({ length: snapInterval, offset: snapInterval * index, index })}
           ItemSeparatorComponent={() => <View style={styles.cardSeparator} />}
           renderItem={({ item }) => (
-            <View style={[{ width: cardWidth, height: cardHeight }, I18nManager.isRTL && styles.rtlMirror]}>
+            <View style={{ width: cardWidth, height: cardHeight }}>
               <Image
                 source={{ uri: item.imageUrl }}
                 style={styles.image}
@@ -221,8 +220,5 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-  },
-  rtlMirror: {
-    transform: [{ scaleX: -1 }],
   },
 });

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { I18nManager, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { NativeButton } from './native-button';
 import { ThemedText } from './themed-text';
@@ -69,14 +69,11 @@ export function HomeTopBar({
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          // Same mirror-the-list-then-mirror-each-item technique as
-          // `HorizontalShowSection` — see its comment for why native
-          // horizontal scrollers need this and web doesn't.
-          style={[
-            styles.strip,
-            styles.stripPlain,
-            I18nManager.isRTL && styles.rtlMirror,
-          ]}
+          // No manual RTL mirror: React Native flips a horizontal scroll
+          // view itself under RTL. See `horizontal-show-section.tsx` for
+          // the source, and for what happened when this file flipped it a
+          // second time.
+          style={[styles.strip, styles.stripPlain]}
           contentContainerStyle={styles.stripContent}
         >
           <Item>
@@ -151,12 +148,9 @@ export function HomeTopBar({
 /**
  * One filter on the strip, as a native button.
  *
- * A note on the mirroring. The strip is flipped with `scaleX: -1` so a
- * horizontal `ScrollView` scrolls the right way under RTL, and `Item` flips
- * each child back — so a hosted SwiftUI view here sits under two nested
- * transforms whose product is the identity. That is why it renders and hits
- * correctly rather than backwards; it is worth knowing before anyone
- * "simplifies" either flip away.
+ * The strip carries no transform of its own any more, so the hosted SwiftUI
+ * button inside is laid out by the platform directly rather than sitting
+ * under a pair of cancelling mirrors.
  */
 function FilterChip({
   label,
@@ -184,13 +178,9 @@ function FilterChip({
   );
 }
 
-/** Un-mirrors one strip item, so its own content isn't drawn backwards. */
+/** One item on the strip. */
 function Item({ children }: { children: React.ReactNode }) {
-  return (
-    <View style={I18nManager.isRTL ? styles.rtlMirror : undefined}>
-      {children}
-    </View>
-  );
+  return <View>{children}</View>;
 }
 
 const BAR_HEIGHT = 44;
@@ -253,8 +243,5 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
-  },
-  rtlMirror: {
-    transform: [{ scaleX: -1 }],
   },
 });

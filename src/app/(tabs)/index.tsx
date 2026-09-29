@@ -283,11 +283,6 @@ function CenteredState({ children }: { children: ReactNode }) {
 
 // `CategoriesRow` used to live here. It moved into `HomeTopBar`, where the
 // same chips now sit beside the location pill instead of below the carousel.
-// Its old mirroring applied `rtlMirror` to the ScrollView *and* its
-// `contentContainerStyle`, which double-flips the content as one block —
-// a different technique from the per-item flip `HorizontalShowSection`
-// uses, despite its comment claiming they were the same. `HomeTopBar`
-// uses the per-item version.
 
 const styles = StyleSheet.create({
   safeArea: {
@@ -344,8 +339,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.five,
-  },
-  rtlMirror: {
-    transform: [{ scaleX: -1 }],
   },
 });

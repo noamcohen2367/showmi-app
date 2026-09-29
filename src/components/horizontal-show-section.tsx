@@ -1,4 +1,5 @@
-import { FlatList, I18nManager, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
 
 import { FeaturedShowCard } from './featured-show-card';
 import { ShowCard } from './show-card';
@@ -29,31 +30,55 @@ type HorizontalShowSectionProps = {
  * possibly-long API response instead of a handful of mock shows.
  */
 export function HorizontalShowSection({ title, shows, variant = 'compact' }: HorizontalShowSectionProps) {
+  // TEMPORARY, dev only. See the `onScroll` below.
+  const [metrics, setMetrics] = useState('scroll me');
+
   if (shows.length === 0) return null;
+
 
   return (
     <View style={styles.container}>
+      {/* No manual RTL mirror here, deliberately.
+
+          React Native already does it. Under a right-to-left layout its
+          Fabric ScrollView applies `CGAffineTransformMakeScale(-1, 1)` to
+          both the scroll view and its container, and corrects
+          `contentOffset.x` and `scrollToOffset` back into logical
+          coordinates on the way out — see `RCTScrollViewComponentView.mm`.
+
+          This file used to mirror the list and un-mirror each item, which
+          was correct when RTL was never actually on. With it on, that is a
+          second flip on top of the platform's: the two cancel and the list
+          scrolls the wrong way. Adding one back will do the same again. */}
+
       <ThemedText type="subtitle" style={styles.title}>
         {title}
       </ThemedText>
+      {__DEV__ ? (
+        <ThemedText type="small" themeColor="notice" style={styles.title}>
+          {metrics}
+        </ThemedText>
+      ) : null}
       <FlatList
         horizontal
-        // `FlatList` doesn't reverse its own scroll direction for RTL on
-        // native (there's nothing in React Native's own `VirtualizedList`
-        // that reads `I18nManager` at all) — web is fine on its own (the
-        // browser's `dir="rtl"` already reverses a plain horizontal
-        // flexbox), so this only applies on native. The standard fix:
-        // mirror the whole list horizontally (flips scroll direction *and*
-        // item order together), then mirror each item straight back so its
-        // own content isn't drawn backwards.
-        style={I18nManager.isRTL ? styles.rtlMirror : undefined}
         data={shows}
         keyExtractor={(show) => show.id}
-        renderItem={({ item }) => (
-          <View style={I18nManager.isRTL ? styles.rtlMirror : undefined}>
-            {variant === 'featured' ? <FeaturedShowCard show={item} /> : <ShowCard show={item} />}
-          </View>
-        )}
+        renderItem={({ item }) =>
+          variant === 'featured' ? <FeaturedShowCard show={item} /> : <ShowCard show={item} />
+        }
+        // TEMPORARY instrumentation. Rendered on screen rather than logged,
+        // because the device's console is not readable from where this was
+        // written — see the line under the title. Removed once confirmed.
+        onScroll={(e) => {
+          if (!__DEV__) return;
+          const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+          const max = contentSize.width - layoutMeasurement.width;
+          setMetrics(
+            `x=${contentOffset.x.toFixed(0)} max=${max.toFixed(0)} ` +
+              `contentW=${contentSize.width.toFixed(0)} viewW=${layoutMeasurement.width.toFixed(0)}`,
+          );
+        }}
+        scrollEventThrottle={100}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         contentContainerStyle={styles.listContent}
         showsHorizontalScrollIndicator={false}
@@ -76,8 +101,5 @@ const styles = StyleSheet.create({
   },
   separator: {
     width: Spacing.three,
-  },
-  rtlMirror: {
-    transform: [{ scaleX: -1 }],
   },
 });
