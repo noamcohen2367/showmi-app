@@ -16,6 +16,7 @@ import { ThemedView } from './themed-view';
 
 import { FollowButton } from './follow-button';
 
+import { BackChevron } from '@/constants/icons';
 import { BottomTabInset, Colors, MaxContentWidth, posterTint, Radius, Spacing } from '@/constants/theme';
 import { fetchPublicProfile, fetchPublicWatchlist, type PublicWatchlist } from '@/data/profile';
 import { useAuth } from '@/hooks/use-auth';
@@ -273,8 +274,7 @@ export function ProfileScreen(props: ProfileScreenProps) {
                   accessibilityRole="button"
                   accessibilityLabel="חזרה"
                   hitSlop={Spacing.three}>
-                  {/* RTL: "back" points the way the text flows, which is right. */}
-                  <Ionicons name="chevron-forward" size={26} color={Colors.text} />
+                  <Ionicons name={BackChevron} size={26} color={Colors.text} />
                 </Pressable>
               )}
             </View>

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { BackChevron, ForwardChevron } from '@/constants/icons';
 import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { supabase } from '@/data/supabase';
 import { useAuth } from '@/hooks/use-auth';
@@ -83,8 +84,7 @@ export default function SettingsScreen() {
             accessibilityRole="button"
             accessibilityLabel="חזרה"
             hitSlop={Spacing.three}>
-            {/* RTL: "back" points the way the text flows, which is right. */}
-            <Ionicons name="chevron-forward" size={26} color={Colors.text} />
+            <Ionicons name={BackChevron} size={26} color={Colors.text} />
           </Pressable>
         </View>
 
@@ -116,7 +116,7 @@ export default function SettingsScreen() {
                 ) : null}
                 {row.onPress ? (
                   // RTL: "forward" (deeper into the row) points left.
-                  <Ionicons name="chevron-back" size={18} color={Colors.textSecondary} />
+                  <Ionicons name={ForwardChevron} size={18} color={Colors.textSecondary} />
                 ) : null}
               </Pressable>
             ))}

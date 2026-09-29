@@ -3,6 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from './themed-text';
 
+import { ForwardChevron } from '@/constants/icons';
 import { Colors, Spacing } from '@/constants/theme';
 import type { RecentEntry } from '@/data/recent-searches';
 
@@ -37,8 +38,7 @@ export function RecentRow({ entry, onPress }: { entry: RecentEntry; onPress: () 
       {/* Only on a show. A query row fills the field in place and goes
           nowhere, so a chevron would promise a screen that never arrives. */}
       {isQuery ? null : (
-        // RTL: "forward" points left.
-        <Ionicons name="chevron-back" size={16} color={Colors.textMuted} />
+        <Ionicons name={ForwardChevron} size={16} color={Colors.textMuted} />
       )}
     </Pressable>
   );

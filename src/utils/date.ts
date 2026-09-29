@@ -15,10 +15,36 @@ const timeOnly = new Intl.DateTimeFormat('he-IL', {
   minute: '2-digit',
 });
 
+/**
+ * Wraps a run so the text around it cannot reorder it.
+ *
+ * U+2068 FIRST STRONG ISOLATE and U+2069 POP DIRECTIONAL ISOLATE. The
+ * characters between them are laid out as one unit whose direction is
+ * decided by its own first strong character, and — this is the part that
+ * matters — the *surrounding* text resolves as if the whole run were a
+ * single neutral object.
+ *
+ * Without it, bidi resolution is done over the concatenated string, so what
+ * a fragment looks like depends on what happens to sit next to it. A time
+ * at the end of a Hebrew line, a Latin venue name before a year: each is
+ * fine alone and can move once joined. Isolating at the seam is cheaper
+ * than reasoning about every combination, and it is what these codepoints
+ * exist for.
+ *
+ * Invisible in the output, so it is safe in any string that is displayed.
+ * It is *not* safe in one that will be compared, stored or sent anywhere —
+ * only format for display with this.
+ */
+export function isolate(text: string): string {
+  return `\u2068${text}\u2069`;
+}
+
 /** e.g. "יום ג׳, 17 בספט׳ · 20:00" */
 export function formatShowtime(iso: string): string {
   const date = new Date(iso);
-  return `${weekdayDayMonth.format(date)} · ${timeOnly.format(date)}`;
+  // The date and the time are isolated separately: both are runs of digits
+  // and punctuation whose neighbours would otherwise decide their layout.
+  return `${isolate(weekdayDayMonth.format(date))} · ${isolate(timeOnly.format(date))}`;
 }
 
 /** The next showtime that hasn't happened yet, or `undefined` if none. */

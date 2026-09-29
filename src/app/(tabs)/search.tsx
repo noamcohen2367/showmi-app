@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { ForwardChevron } from '@/constants/icons';
 import { GlassView } from 'expo-glass-effect';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -734,8 +735,7 @@ function Browse({
               <ThemedText type="smallBold" themeColor="primary">
                 היסטוריית חיפושים מלאה
               </ThemedText>
-              {/* RTL: "forward" points left. */}
-              <Ionicons name="chevron-back" size={16} color={Colors.primary} />
+              <Ionicons name={ForwardChevron} size={16} color={Colors.primary} />
             </Pressable>
           ) : null}
         </View>

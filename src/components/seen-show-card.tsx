@@ -15,6 +15,7 @@ import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { CustomWatchlistItem } from '@/hooks/use-watchlist';
 import type { Show } from '@/types/show';
+import { isolate } from '@/utils/date';
 
 /**
  * The scrim behind the title.
@@ -71,7 +72,15 @@ function describeCustomEntry(item: CustomWatchlistItem): string | undefined {
         })
     : undefined;
 
-  return [item.location, when].filter(Boolean).join(' · ') || undefined;
+  // Each half is isolated: a venue is often Latin ("Victoria Palace"), a
+  // year is digits, and the line they form is Hebrew. Joined bare, the two
+  // sides decide each other's layout — see `isolate`.
+  return (
+    [item.location, when]
+      .filter(Boolean)
+      .map((part) => isolate(part as string))
+      .join(' · ') || undefined
+  );
 }
 
 /**

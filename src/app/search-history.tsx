@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { RecentRow, recentKey } from '@/components/recent-row';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { BackChevron } from '@/constants/icons';
 import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useRecentSearches } from '@/hooks/use-recent-searches';
 
@@ -45,8 +46,7 @@ export default function SearchHistoryScreen() {
             accessibilityRole="button"
             accessibilityLabel="חזרה"
             hitSlop={Spacing.three}>
-            {/* RTL: "back" points the way the text flows, which is right. */}
-            <Ionicons name="chevron-forward" size={26} color={Colors.text} />
+            <Ionicons name={BackChevron} size={26} color={Colors.text} />
           </Pressable>
 
           {recent.length > 0 ? (

@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { FigureIcon } from './figure-icon';
 import { ThemedText } from './themed-text';
 
+import { ForwardChevron } from '@/constants/icons';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import type { PublicProfile } from '@/data/profile';
 
@@ -44,8 +45,7 @@ export function PersonRow({ person }: { person: PublicProfile }) {
         ) : null}
       </View>
 
-      {/* RTL: "forward" points left. */}
-      <Ionicons name="chevron-back" size={18} color={Colors.textSecondary} />
+      <Ionicons name={ForwardChevron} size={18} color={Colors.textSecondary} />
     </Pressable>
   );
 }

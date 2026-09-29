@@ -7,6 +7,7 @@ import { BottomSheet } from './bottom-sheet';
 import { MonthCalendar } from './month-calendar';
 import { ThemedText } from './themed-text';
 
+import { ForwardChevron } from '@/constants/icons';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Show, Showtime } from '@/types/show';
@@ -179,7 +180,7 @@ export function ShowtimePickerSheet({ visible, onClose, show }: ShowtimePickerSh
                       </ThemedText>
                       {/* Points along the reading direction: under RTL the
                           "forward" chevron is the one facing left. */}
-                      <Ionicons name="chevron-back" size={16} color={theme.primary} />
+                      <Ionicons name={ForwardChevron} size={16} color={theme.primary} />
                     </View>
                   </Pressable>
                 ))}

@@ -57,12 +57,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    right: 0,
+    // Logical, so the rail is on the side the text starts from — the right
+    // under Hebrew — rather than pinned to a physical edge.
+    insetInlineStart: 0,
     width: WebSidebarWidth,
   },
   rail: {
     flex: 1,
-    borderLeftWidth: StyleSheet.hairlineWidth,
+    // The rail's edge faces the content, which is the end side.
+    borderEndWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: Spacing.three,
   },
   brand: {
