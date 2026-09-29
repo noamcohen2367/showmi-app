@@ -422,7 +422,12 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     includeFontPadding: false,
     // A username is Latin; it stays left-to-right on a right-to-left screen.
-    textAlign: 'left',
+    //
+    // `auto` with an explicit `ltr` base, not `textAlign: 'left'`: RN mirrors
+    // left/right for text under an RTL layout, so asking for left produced
+    // right. See `themed-text.tsx` for the swap and the source of it.
+    textAlign: 'auto',
+    writingDirection: 'ltr',
   },
   regions: {
     flexDirection: 'row',

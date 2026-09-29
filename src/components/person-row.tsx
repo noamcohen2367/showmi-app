@@ -75,7 +75,11 @@ const styles = StyleSheet.create({
   },
   handle: {
     // Latin text, so it reads left-to-right even on a right-to-left screen.
-    textAlign: 'left',
+    //
+    // `auto` plus an explicit `ltr` base, rather than `textAlign: 'left'`:
+    // RN mirrors left/right for text under an RTL layout, so asking for
+    // left here produced right. See `themed-text.tsx` for the swap.
+    textAlign: 'auto',
     writingDirection: 'ltr',
   },
   pressed: {

@@ -885,7 +885,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two + Spacing.one,
     // RN defaults to 'left'; the rest of the app right-aligns through
     // `ThemedText`, which a raw `TextInput` doesn't go through.
-    textAlign: 'right',
+    textAlign: 'auto',
   },
   quickRow: {
     flexDirection: 'row',

@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
     // Near-black on the bubble's white, not the theme's light text — the
     // bubble is the one surface in this card that is not dark.
     color: Colors.background,
-    textAlign: 'right',
+    textAlign: 'auto',
     writingDirection: 'rtl',
   },
   bubbleTail: {
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     // loaded as three separate families, and a weight on top of a custom
     // family is either ignored or faked. See `themed-text.tsx`.
     fontFamily: Fonts.bodyBold,
-    textAlign: 'right',
+    textAlign: 'auto',
     // Keeps a title that mixes Hebrew with a Latin word or a digit from
     // reordering itself; `textAlign` alone only moves the block.
     writingDirection: 'rtl',
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     fontFamily: Fonts.bodyMedium,
-    textAlign: 'right',
+    textAlign: 'auto',
     writingDirection: 'rtl',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,

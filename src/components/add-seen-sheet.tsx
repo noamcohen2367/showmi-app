@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     // RN's default is 'left'; the rest of the app right-aligns via
     // `ThemedText`, which a raw `TextInput` doesn't go through.
-    textAlign: 'right',
+    textAlign: 'auto',
   },
   customBox: {
     gap: Spacing.two,
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.two,
     borderWidth: 1,
-    textAlign: 'right',
+    textAlign: 'auto',
   },
   customAdd: {
     flexDirection: 'row',

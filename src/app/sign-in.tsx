@@ -184,7 +184,7 @@ export default function SignInScreen() {
                 onSubmitEditing={() => canSend && void sendLink(trimmed)}
                 placeholder="כתובת המייל שלך"
                 placeholderTextColor={theme.textSecondary}
-                style={[styles.input, { color: theme.text }]}
+                style={[styles.input, styles.ltrField, { color: theme.text }]}
                 accessibilityLabel="כתובת מייל"
                 keyboardType="email-address"
                 textContentType="emailAddress"
@@ -192,9 +192,6 @@ export default function SignInScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="send"
-                // The field holds an address, which is written left-to-right
-                // even on a right-to-left screen.
-                textAlign="left"
                 editable={phase.kind !== 'sending'}
               />
             </View>
@@ -269,6 +266,15 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.three,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.three,
+  },
+  ltrField: {
+    // The field holds an address, written left-to-right even on a
+    // right-to-left screen. `auto` with an explicit `ltr` base rather than
+    // `textAlign: 'left'`: RN mirrors left/right for text under an RTL
+    // layout, so the literal left was rendering on the right. See
+    // `themed-text.tsx` for the swap and where it comes from.
+    textAlign: 'auto',
+    writingDirection: 'ltr',
   },
   input: {
     flex: 1,

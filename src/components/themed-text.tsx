@@ -50,14 +50,31 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
  * a display face, used where something is looked at rather than read.
  * ───────────────────────────────────────────────────────────────────────── */
 const styles = StyleSheet.create({
-  // The whole app is Hebrew/RTL (see `index.js`/`src/app/+html.tsx`) — text
-  // should default to right-aligned rather than RN's own default ('left'),
-  // which doesn't follow `I18nManager`'s forced RTL on its own. This is the
-  // first entry in the `style` array above, so any caller passing its own
-  // `style={{ textAlign: ... }}` (e.g. an intentionally centered empty
-  // state) still overrides it normally.
+  /* `auto`, and NOT `right`, which is what this said and what made every
+     piece of text in the app left-aligned.
+     
+     React Native mirrors text alignment under a right-to-left layout. From
+     `RCTTextAttributes.mm`:
+     
+       if (_layoutDirection == UIUserInterfaceLayoutDirectionRightToLeft) {
+         if (alignment == NSTextAlignmentRight) alignment = NSTextAlignmentLeft;
+         else if (alignment == NSTextAlignmentLeft) alignment = NSTextAlignmentRight;
+       }
+     
+     So under `I18nManager.forceRTL` — which `index.js` sets — asking for
+     `right` gets you `left`. The swap is the same one that mirrors `left`
+     and `right` on layout props, and it catches `textAlign` too.
+     
+     `auto` maps to `NSTextAlignmentNatural`, and the block above is guarded
+     by `_alignment != NSTextAlignmentNatural`, so it is not swapped at all.
+     Natural under an RTL layout is right-aligned, which is what this wanted
+     in the first place — and it is the honest way to say it: align to the
+     start of the text's own direction, whatever that turns out to be.
+     
+     This is the first entry in the `style` array above, so a caller passing
+     its own `textAlign` still overrides it. */
   base: {
-    textAlign: 'right',
+    textAlign: 'auto',
     fontFamily: Fonts.body,
   },
   small: {
