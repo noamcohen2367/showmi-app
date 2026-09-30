@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AnimatedGradientBackground } from '@/components/animated-gradient-background';
 import { CategoryFilterSheet } from '@/components/category-filter-sheet';
 import { DateFilterSheet } from '@/components/date-filter-sheet';
 import { BAR_HEIGHT, HomeTopBar } from '@/components/home-top-bar';
@@ -174,6 +175,18 @@ export default function DiscoverScreen() {
 
   return (
     <View style={styles.safeArea}>
+      {/* Mounted per screen, and that is not the duplication it looks like.
+
+          `react-native-screens`' native tabs host paints its own container
+          with `UIColor.systemBackgroundColor` — opaque black under a dark
+          appearance — and `expo-router`'s `NativeTabs` exposes no
+          `nativeContainerStyle` to override it, unlike its native *stack*,
+          which does. So the one mounted in the root layout is behind that
+          host on every tab and never visible here.
+
+          It is `absoluteFill` with `pointerEvents="none"`, so being first
+          costs no layout and takes no touches. */}
+      <AnimatedGradientBackground />
 
       {/* Floats over the list rather than sitting above it in flow, which
           is what lets the feed scroll *underneath* — up past the bar and on
@@ -341,6 +354,10 @@ function FeedHeader({ feed }: { feed: HomeFeed }) {
 function CenteredState({ children }: { children: ReactNode }) {
   return (
     <ThemedView style={styles.centered}>
+      {/* The loading and error states are roots of their own and never
+          render the screen above, so they need the background too — see the
+          note there for why every tab mounts its own. */}
+      <AnimatedGradientBackground />
       <SafeAreaView style={styles.centeredInner}>{children}</SafeAreaView>
     </ThemedView>
   );

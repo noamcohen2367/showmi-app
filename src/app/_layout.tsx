@@ -42,12 +42,19 @@ const navigationTheme = {
  * route group, so it can be swapped per platform without touching this
  * file — see `src/app/(tabs)/_layout.tsx`.
  *
- * `AnimatedGradientBackground` is mounted here — above/behind the `Stack`,
- * not inside any individual screen or the `(tabs)` group — so it's created
- * exactly once for the app's entire lifetime and never remounts (and its
- * animation never resets/jumps) as the user navigates or switches tabs. For
- * it to actually show through, each screen needs a transparent root container
- * of its own, and the `Stack`'s `contentStyle` has to be transparent too.
+ * `AnimatedGradientBackground` is mounted here, behind the `Stack`, which is
+ * what every pushed screen — the show page, settings, follows — renders
+ * over. For it to show through, each screen needs a transparent root
+ * container of its own, and the `Stack`'s `contentStyle` has to be
+ * transparent too.
+ *
+ * It does **not** reach the four tab screens, and each of those mounts its
+ * own. `react-native-screens`' native tabs host paints its container with
+ * `UIColor.systemBackgroundColor`, opaque black under a dark appearance, and
+ * `NativeTabs` gives no way to override it — so this instance sits behind
+ * that host and is invisible there. This comment used to say the opposite,
+ * that it must never be mounted per screen; that was true of the intent and
+ * false of what the tabs actually do.
  */
 export default function RootLayout() {
   // Loaded here rather than per-screen so a font is fetched once for the

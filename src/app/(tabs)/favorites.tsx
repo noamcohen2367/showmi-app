@@ -13,6 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AnimatedGradientBackground } from '@/components/animated-gradient-background';
 import { SeenCustomCard, SeenShowCard } from '@/components/seen-show-card';
 import { useOwnReviews } from '@/hooks/use-own-reviews';
 import { SegmentedPill } from '@/components/segmented-pill';
@@ -133,6 +134,18 @@ export default function WatchlistScreen() {
 
   return (
     <ThemedView style={styles.container}>
+      {/* Mounted per screen, and that is not the duplication it looks like.
+
+          `react-native-screens`' native tabs host paints its own container
+          with `UIColor.systemBackgroundColor` — opaque black under a dark
+          appearance — and `expo-router`'s `NativeTabs` exposes no
+          `nativeContainerStyle` to override it, unlike its native *stack*,
+          which does. So the one mounted in the root layout is behind that
+          host on every tab and never visible here.
+
+          It is `absoluteFill` with `pointerEvents="none"`, so being first
+          costs no layout and takes no touches. */}
+      <AnimatedGradientBackground />
       {/* `edges` excludes the bottom deliberately. Padding the container
           shortens the scroll *viewport*, so the list ends above the tab bar
           and its last row is sliced off in a straight line with dead space

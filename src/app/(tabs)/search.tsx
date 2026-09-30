@@ -27,6 +27,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AnimatedGradientBackground } from '@/components/animated-gradient-background';
 import { PersonRow } from '@/components/person-row';
 import { PosterGrid } from '@/components/poster-grid';
 import { PressableScale } from '@/components/pressable-scale';
@@ -325,6 +326,19 @@ export default function SearchScreen() {
 
   return (
     <ThemedView style={styles.container}>
+      {/* Mounted per screen, and that is not the duplication it looks like.
+
+          `react-native-screens`' native tabs host paints its own container
+          with `UIColor.systemBackgroundColor` — opaque black under a dark
+          appearance — and `expo-router`'s `NativeTabs` exposes no
+          `nativeContainerStyle` to override it, unlike its native *stack*,
+          which does. So the one mounted in the root layout is behind that
+          host on every tab and never visible here.
+
+          It is `absoluteFill` with `pointerEvents="none"`, so being first
+          costs no layout and takes no touches. */}
+      <AnimatedGradientBackground />
+
       <SafeAreaView style={styles.safeArea}>
         {/* Folds away as the list moves up, leaving the field pinned. This is
             the platform's own large-title behaviour rather than an effect:

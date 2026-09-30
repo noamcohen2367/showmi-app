@@ -8,10 +8,19 @@ export type AnimatedGradientBackgroundProps = ViewProps;
 /**
  * The full-bleed gradient behind the whole app.
  *
- * Mounted once in the root layout, above the router outlet — not per
- * screen — so it is created once for the app's lifetime and never remounts
- * as the user navigates. Screens render on top of it with transparent
- * containers; a screen that paints its own background hides it.
+ * Mounted in the root layout for stack screens, **and again inside each of
+ * the four tab screens**. That second part reads like duplication and is
+ * not.
+ *
+ * `react-native-screens`' native tabs host paints its own container with
+ * `UIColor.systemBackgroundColor` — opaque black under a dark appearance —
+ * and `expo-router`'s `NativeTabs` exposes no `nativeContainerStyle` to
+ * override it, though its native *stack* does. So the root-level instance
+ * sits behind that host and is invisible on every tab; only a copy mounted
+ * inside a tab screen is in front of it.
+ *
+ * Screens render on top of it with transparent containers; a screen that
+ * paints its own background hides it.
  *
  * Purely decorative: `pointerEvents="none"`, so it never takes a tap from
  * the content or the tab bar above it.

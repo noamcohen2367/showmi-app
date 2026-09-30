@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Image } from 'expo-image';
 
+import { AnimatedGradientBackground } from './animated-gradient-background';
 import { FigureIcon } from './figure-icon';
 import { PosterGrid } from './poster-grid';
 import { NativeButton } from './native-button';
@@ -261,6 +262,19 @@ export function ProfileScreen(props: ProfileScreenProps) {
 
   return (
     <ThemedView style={styles.container}>
+      {/* Mounted per screen, and that is not the duplication it looks like.
+
+          `react-native-screens`' native tabs host paints its own container
+          with `UIColor.systemBackgroundColor` — opaque black under a dark
+          appearance — and `expo-router`'s `NativeTabs` exposes no
+          `nativeContainerStyle` to override it, unlike its native *stack*,
+          which does. So the one mounted in the root layout is behind that
+          host on every tab and never visible here.
+
+          It is `absoluteFill` with `pointerEvents="none"`, so being first
+          costs no layout and takes no touches. */}
+      <AnimatedGradientBackground />
+
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}>
