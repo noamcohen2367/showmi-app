@@ -87,7 +87,15 @@ const AVAILABILITY_SATURATION = 8;
 export type Taste = {
   categories: Map<string, number>;
   theaters: Map<string, number>;
-  /** Every show the signals referred to — the things not to suggest back. */
+  /**
+   * Shows not to suggest back.
+   *
+   * Seen and opened, but **not** saved. A show on the watchlist is one the
+   * user has decided they want and not yet been to — so putting it in front
+   * of them again is a reminder, which is the opposite of the redundancy
+   * that keeping seen shows out avoids. It still counts toward taste either
+   * way; this set is only about what the row may contain.
+   */
   known: Set<string>;
 };
 
@@ -121,7 +129,10 @@ export function buildTaste(shows: Show[], signals: readonly TasteSignal[]): Tast
       continue;
     }
 
-    known.add(signal.showId);
+    // A saved show stays suggestable — see `known`. Everything else the
+    // user has already dealt with does not.
+    if (signal.kind !== 'want') known.add(signal.showId);
+
     const show = byId.get(signal.showId);
     if (!show) continue;
 
@@ -206,10 +217,9 @@ export function rankSuggestions({
   const candidates = shows.filter(
     (show) =>
       allowed(show) &&
-      // Nothing they have already seen, saved or looked at. Suggesting back
-      // what somebody just told you about is the other obvious way this
-      // feels broken — and the "seen again" row exists for the one case
-      // where re-offering a watched show is the point.
+      // Nothing they have already seen or looked at. Saved shows do stay —
+      // those are things they have chosen and not yet been to, so the row
+      // is a reminder rather than a repetition.
       !taste.known.has(show.id) &&
       show.showtimes.some((showtime) => showtime.startsAt >= nowKey),
   );
