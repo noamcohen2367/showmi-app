@@ -297,7 +297,9 @@ function ShowDetail({ show }: { show: Show }) {
             are meant to scroll past. Renders nothing when nothing matches,
             rather than a heading over an empty row. */}
         {similar.length > 0 ? (
-          <HorizontalShowSection title="הצגות דומות" shows={similar} />
+          <View style={styles.similar}>
+            <HorizontalShowSection title="הצגות דומות" shows={similar} />
+          </View>
         ) : null}
       </ScrollView>
 
@@ -632,6 +634,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.four,
     gap: Spacing.three,
+  },
+  similar: {
+    // Its own separation, because it sits outside `body` and so inherits
+    // none of that block's `gap` — it was flush against the review card
+    // above it. Wider than `body`'s internal spacing on purpose: this is a
+    // new section rather than another paragraph of the same one.
+    paddingTop: Spacing.five,
   },
   heroControls: {
     position: 'absolute',
