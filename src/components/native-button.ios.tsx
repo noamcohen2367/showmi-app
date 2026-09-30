@@ -1,5 +1,5 @@
 import { Button, Host, Image } from '@expo/ui/swift-ui';
-import { buttonStyle, controlSize, tint } from '@expo/ui/swift-ui/modifiers';
+import { buttonStyle, controlSize, font, tint } from '@expo/ui/swift-ui/modifiers';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { StyleSheet, View } from 'react-native';
 import type { SFSymbol } from 'sf-symbols-typescript';
@@ -66,6 +66,7 @@ export function NativeButton({
   variant = 'icon',
   tintColor,
   size = 'regular',
+  fontSize,
   width,
   height,
   onPress,
@@ -93,6 +94,9 @@ export function NativeButton({
     // rather than relying on it.
     tint(variant === 'prominent' ? Colors.primaryButton : color),
     controlSize(size),
+    // Only when asked. Without it the button takes the platform's own size,
+    // which is what almost every button in the app should do.
+    ...(fontSize ? [font({ size: fontSize, weight: 'semibold' })] : []),
   ];
 
   return (

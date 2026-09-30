@@ -38,6 +38,7 @@ export function NativeButton({
   variant = 'icon',
   tintColor,
   size = 'regular',
+  fontSize,
   width,
   height,
   onPress,
@@ -71,7 +72,7 @@ export function NativeButton({
           {labelSymbol ? (
             <Ionicons name={IONICON[labelSymbol] ?? 'ellipse-outline'} size={13} color={color} />
           ) : null}
-          <ThemedText type="smallBold" style={{ color }}>
+          <ThemedText type="smallBold" style={[{ color }, fontSize ? { fontSize } : null]}>
             {label}
           </ThemedText>
         </View>

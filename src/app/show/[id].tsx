@@ -14,7 +14,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ReviewSection } from '@/components/review-section';
 import { SaveButton } from '@/components/save-button';
@@ -24,7 +24,7 @@ import { NativeButton } from '@/components/native-button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { withAlpha } from '@/constants/gradient-palette';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { useTheme } from '@/hooks/use-theme';
 import type { Show } from '@/types/show';
@@ -34,7 +34,18 @@ import { formatShowtime, nextUpcomingShowtime } from '@/utils/date';
 const POSTER_BLUR_RADIUS = 60;
 
 /** The booking button's height, so the bar it sits in keeps one height. */
-const CTA_HEIGHT = 46;
+const CTA_HEIGHT = 54;
+
+/** 25% over SwiftUI's default of 17. */
+const CTA_FONT_SIZE = Math.round(17 * 1.25);
+
+/**
+ * How much room the scrolled content leaves for the floating bar.
+ *
+ * The bar's own height plus the gap under it and a little air, so the last
+ * thing on the page clears the button rather than stopping exactly at it.
+ */
+const BAR_CLEARANCE = CTA_HEIGHT + Spacing.three * 2 + Spacing.five;
 
 /**
  * Roughly where the hero's bottom edge falls, as a fraction of screen
@@ -114,13 +125,22 @@ export default function ShowDetailScreen() {
 
 function ShowDetail({ show }: { show: Show }) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const next = nextUpcomingShowtime(show.showtimes);
   const [pickerOpen, setPickerOpen] = useState(false);
 
   return (
     <ThemedView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        // The bar floats over this rather than sitting under it, so the
+        // content has to reserve the room itself — otherwise the last
+        // review is permanently behind the button.
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: insets.bottom + BAR_CLEARANCE },
+        ]}
+        showsVerticalScrollIndicator={false}>
         {/* Inside the ScrollView, not pinned to the screen, so it scrolls away
             with the content. That is what makes the long fade safe: every
             paragraph sits at a fixed point on the gradient instead of sliding
@@ -213,23 +233,27 @@ function ShowDetail({ show }: { show: Show }) {
         </View>
       </ScrollView>
 
-      {/* Pinned outside the ScrollView so it stays reachable without scrolling
-          to the bottom — the reference's sticky purchase bar.
+      {/* Floats above the content rather than spanning the screen's foot.
 
-          Glass rather than an opaque fill, so the poster scrolling underneath
-          stays faintly visible. Same layering as `WebBottomTabBar`: a
-          `GlassView` for real Liquid Glass on iOS, plus an explicit
-          translucent `backgroundColor` underneath, because the component
-          degrades to a plain `View` on Android and web and would otherwise
-          leave the text sitting on whatever scrolled behind it. */}
+          It used to be a full-width band with a hairline along its top,
+          which is a wall: the poster stopped at it. Inset from all three
+          edges and rounded, it reads as a control resting over the page,
+          and the artwork carries on underneath and around it.
+
+          The `backgroundColor` is not redundant with the glass. `GlassView`
+          degrades to a plain `View` on Android and web, and without a fill
+          the label would sit on whatever happened to scroll behind it. */}
       <GlassView
         glassEffectStyle="regular"
-        tintColor={theme.background}
+        colorScheme="dark"
         style={[
           styles.bottomBar,
-          { backgroundColor: theme.background + 'D9', borderTopColor: theme.backgroundElement },
+          {
+            bottom: insets.bottom + Spacing.three,
+            backgroundColor: isLiquidGlassAvailable() ? undefined : theme.background + 'D9',
+          },
         ]}>
-        <SafeAreaView edges={['bottom']} style={styles.bottomBarInner}>
+        <View style={styles.bottomBarInner}>
           <View style={styles.bottomBarText}>
             {next ? (
               <>
@@ -260,12 +284,17 @@ function ShowDetail({ show }: { show: Show }) {
                 label="הזמנת כרטיסים"
                 variant="prominent"
                 accessibilityLabel="בחירת מועד ורכישת כרטיסים"
+                // A quarter over SwiftUI's own 17, and its roomier metrics
+                // with it: this is the one action on the screen, and it was
+                // the same size as a list row's chevron.
+                fontSize={CTA_FONT_SIZE}
+                size="large"
                 height={CTA_HEIGHT}
                 onPress={() => setPickerOpen(true)}
               />
             </View>
           ) : null}
-        </SafeAreaView>
+        </View>
       </GlassView>
 
       <ShowtimePickerSheet visible={pickerOpen} onClose={() => setPickerOpen(false)} show={show} />
@@ -481,7 +510,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   scrollContent: {
-    paddingBottom: Spacing.five,
+    // `paddingBottom` is set at render time — it depends on the safe-area
+    // inset the floating bar is positioned against.
   },
   body: {
     width: '100%',
@@ -575,15 +605,22 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
   bottomBar: {
-    borderTopWidth: StyleSheet.hairlineWidth,
+    position: 'absolute',
+    // `bottom` is set at render time from the safe-area inset.
+    insetInlineStart: Spacing.four,
+    insetInlineEnd: Spacing.four,
+    borderRadius: Radius.container,
+    // Clipped, or the glass fills its bounding box and the corners square
+    // themselves off.
+    overflow: 'hidden',
   },
   bottomBarInner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.three,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.three,
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',

@@ -31,6 +31,13 @@ export type NativeButtonProps = {
    */
   size?: 'regular' | 'large';
   /**
+   * Label size in points. SwiftUI's own default is 17.
+   *
+   * Set only where the button is the one thing on a bar and should read as
+   * such. Everywhere else the platform's size is the right size.
+   */
+  fontSize?: number;
+  /**
    * A symbol drawn beside the label, for a button that opens something.
    *
    * SwiftUI's `Label` places it before the text, which under a right-to-left
