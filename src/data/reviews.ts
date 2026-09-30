@@ -115,16 +115,45 @@ export function forgetOwnMarks() {
   ownMarks = null;
 }
 
-/** Every review of one show, newest first — the order the index is built for. */
-export async function fetchReviews(showId: string): Promise<Review[]> {
-  const { data, error } = await supabase
-    .from('reviews')
-    .select(COLUMNS)
-    .eq('show_id', showId)
-    .order('created_at', { ascending: false });
+/**
+ * Every review of one show, newest first — the order the index is built for.
+ *
+ * Cached per show, because two things on the detail screen want them: the
+ * list at the foot and the rating beside the poster. Without this, opening
+ * a show is two identical requests.
+ */
+let showReviews: { showId: string; at: number; rows: Promise<Review[]> } | null = null;
 
-  if (error) throw error;
-  return ((data ?? []) as ReviewRow[]).map(toReview);
+export async function fetchReviews(showId: string): Promise<Review[]> {
+  if (showReviews && showReviews.showId === showId && Date.now() - showReviews.at < CACHE_TTL_MS) {
+    return showReviews.rows;
+  }
+
+  const rows = (async () => {
+    const { data, error } = await supabase
+      .from('reviews')
+      .select(COLUMNS)
+      .eq('show_id', showId)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return ((data ?? []) as ReviewRow[]).map(toReview);
+  })();
+
+  // A failure is not cached, so the next screen retries rather than
+  // inheriting it.
+  rows.catch(() => {
+    if (showReviews?.rows === rows) showReviews = null;
+  });
+
+  showReviews = { showId, at: Date.now(), rows };
+  return rows;
+}
+
+/** Drops the cached reviews. Called after any write, so a posted review
+ *  appears at once rather than up to ten minutes later. */
+export function forgetReviews() {
+  showReviews = null;
 }
 
 export type ReviewDraft = {
@@ -175,6 +204,7 @@ export async function saveReview(
   // appear up to ten minutes late, which reads as the save not having
   // worked.
   forgetOwnMarks();
+  forgetReviews();
 }
 
 export async function deleteReview(userId: string, showId: string): Promise<void> {
@@ -191,6 +221,7 @@ export async function deleteReview(userId: string, showId: string): Promise<void
   if (error) throw error;
 
   forgetOwnMarks();
+  forgetReviews();
 }
 
 export async function reportReview(

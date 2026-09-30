@@ -29,6 +29,7 @@ import { ThemedView } from '@/components/themed-view';
 import { withAlpha } from '@/constants/gradient-palette';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useHomeFeed } from '@/hooks/use-home-feed';
+import { useShowRating } from '@/hooks/use-show-rating';
 import { HorizontalShowSection } from '@/components/horizontal-show-section';
 import { similarShows } from '@/utils/similar-shows';
 import { todayKey } from '@/utils/date-filter';
@@ -137,6 +138,7 @@ function ShowDetail({ show }: { show: Show }) {
   // asking for it again costs nothing, and threading a list through a prop
   // only so this row can exist would put it in the screen's signature.
   const feed = useHomeFeed();
+  const rating = useShowRating(show.id);
 
   // What is like *this show* — not what this user would like, which is a
   // different question answered elsewhere. See `similarShows`.
@@ -194,13 +196,33 @@ function ShowDetail({ show }: { show: Show }) {
                   where the gradient is weakest and the blurred poster shows
                   through most; `textSecondary` measures 1.30:1 there. The
                   smaller size still separates it from the name above. */}
-              <ThemedText type="small">
-                {show.theater.name}, {show.theater.city}
-              </ThemedText>
+              {/* The icon leads the line, which under RTL puts it on the
+                  right of the text. */}
+              <View style={styles.venueLine}>
+                <Ionicons name="location-outline" size={14} color={theme.text} />
+                <ThemedText type="small" style={styles.venueText}>
+                  {show.theater.name}, {show.theater.city}
+                </ThemedText>
+              </View>
               {next ? (
                 <ThemedText type="small" themeColor="primary">
                   {formatShowtime(next.startsAt)}
                 </ThemedText>
+              ) : null}
+
+              {/* Only once somebody has actually rated it. An average of
+                  nothing is not zero stars, it is no answer — and a row of
+                  empty stars would read as the second. */}
+              {rating && rating.average !== null ? (
+                <View style={styles.ratingLine}>
+                  <Ionicons name="star" size={13} color={theme.primary} />
+                  <ThemedText type="smallBold" themeColor="primary">
+                    {rating.average.toFixed(1)}
+                  </ThemedText>
+                  <ThemedText type="small">
+                    {rating.count === 1 ? 'ביקורת אחת' : `${rating.count} ביקורות`}
+                  </ThemedText>
+                </View>
               ) : null}
             </View>
           </View>
@@ -215,38 +237,38 @@ function ShowDetail({ show }: { show: Show }) {
             פרטים
           </ThemedText>
 
-          <DetailRow icon="location-outline">
-            <ThemedText type="small">
-              {show.theater.name}, {show.theater.city}
-            </ThemedText>
-          </DetailRow>
-
-          <DetailRow icon="pricetags-outline">
-            <View style={styles.tags}>
-              {show.categories.map((category, index) => (
-                <Pressable
-                  key={category}
-                  accessibilityRole="link"
-                  accessibilityLabel={`הצגות בקטגוריה ${category}`}
-                  // Sends the category through to Search rather than filtering
-                  // in place: a tag on a detail screen means "show me more like
-                  // this", which is a search, not a change to this screen.
-                  onPress={() =>
-                    router.push({ pathname: '/search', params: { category } })
-                  }
-                >
-                  <ThemedText
-                    type="small"
-                    themeColor="primary"
-                    style={styles.tag}
+          {/* Absent rather than empty. The scraper's genre mapping is
+              deliberately conservative, so a good share of the catalogue
+              carries no category at all, and a row with a tag icon and
+              nothing beside it reads as a failure to load. */}
+          {show.categories.length > 0 ? (
+            <DetailRow icon="pricetags-outline">
+              <View style={styles.tags}>
+                {show.categories.map((category, index) => (
+                  <Pressable
+                    key={category}
+                    accessibilityRole="link"
+                    accessibilityLabel={`הצגות בקטגוריה ${category}`}
+                    // Sends the category through to Search rather than filtering
+                    // in place: a tag on a detail screen means "show me more like
+                    // this", which is a search, not a change to this screen.
+                    onPress={() =>
+                      router.push({ pathname: '/search', params: { category } })
+                    }
                   >
-                    {category}
-                    {index < show.categories.length - 1 ? ',' : ''}
-                  </ThemedText>
-                </Pressable>
-              ))}
-            </View>
-          </DetailRow>
+                    <ThemedText
+                      type="small"
+                      themeColor="primary"
+                      style={styles.tag}
+                    >
+                      {category}
+                      {index < show.categories.length - 1 ? ',' : ''}
+                    </ThemedText>
+                  </Pressable>
+                ))}
+              </View>
+            </DetailRow>
+          ) : null}
 
           {show.actors.length > 0 ? (
             <DetailRow icon="people-outline">
@@ -431,15 +453,22 @@ function Hero({ show, onBack }: { show: Show; onBack: () => void }) {
       </SafeAreaView>
 
       {show.images.length > 1 ? (
-        <View
-          style={[styles.counter, { backgroundColor: theme.scrim }]}
+        <GlassView
+          glassEffectStyle="regular"
+          colorScheme="dark"
+          style={[
+            styles.counter,
+            // Only where there is no glass to do the work. On iOS this stays
+            // undefined and the material carries it.
+            isLiquidGlassAvailable() ? null : { backgroundColor: theme.scrim },
+          ]}
           pointerEvents="none"
         >
           <Ionicons name="images-outline" size={14} color={theme.onImage} />
           <ThemedText type="small" style={{ color: theme.onImage }}>
             {index + 1}/{show.images.length}
           </ThemedText>
-        </View>
+        </GlassView>
       ) : null}
     </View>
   );
@@ -634,6 +663,8 @@ const styles = StyleSheet.create({
   },
   counter: {
     position: 'absolute',
+    // Clipped, or the glass fills its bounding box and squares the corners.
+    overflow: 'hidden',
     bottom: Spacing.three,
     insetInlineEnd: Spacing.three,
     flexDirection: 'row',
@@ -671,13 +702,32 @@ const styles = StyleSheet.create({
   },
   detailRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    // Centred, not `flex-start`. The icon is 20 tall and a one-line value is
+    // 20 too, but a two-line one is 40 — and pinned to the top, the icon sat
+    // level with the first line while the block hung below it.
+    alignItems: 'center',
     gap: Spacing.three,
     paddingVertical: Spacing.three,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   detailRowContent: {
     flex: 1,
+    // Centres a one-line value against the icon beside it.
+    justifyContent: 'center',
+  },
+  venueLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+  },
+  venueText: {
+    flexShrink: 1,
+  },
+  ratingLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+    paddingTop: Spacing.one,
   },
   tags: {
     flexDirection: 'row',
