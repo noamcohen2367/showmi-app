@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { FeaturedShowCard } from './featured-show-card';
@@ -10,6 +11,21 @@ import type { Show } from '@/types/show';
 type HorizontalShowSectionProps = {
   title: string;
   shows: Show[];
+  /**
+   * Forces the row to its starting edge once it has measured.
+   *
+   * Needed by the row on the show-detail screen and by no other, which is
+   * the whole reason this is a prop rather than a behaviour. The same
+   * component lands correctly inside the home screen's `FlatList` and lands
+   * at the wrong end inside the detail screen's `ScrollView` — the item
+   * order is right in both, so what differs is only the resting offset, and
+   * what differs about the two call sites is only the parent.
+   *
+   * I could not reproduce that from outside the device, so this is a
+   * targeted correction rather than an explanation. If the underlying cause
+   * is ever found, this prop is what should be deleted.
+   */
+  pinToStart?: boolean;
   /**
    * `compact` is the default poster row. `featured` swaps in the
    * double-width card with its details overlaid on the artwork — meant for
@@ -28,7 +44,14 @@ type HorizontalShowSectionProps = {
  * cards actually near the viewport — matters once this is backed by a real,
  * possibly-long API response instead of a handful of mock shows.
  */
-export function HorizontalShowSection({ title, shows, variant = 'compact' }: HorizontalShowSectionProps) {
+export function HorizontalShowSection({
+  title,
+  shows,
+  variant = 'compact',
+  pinToStart = false,
+}: HorizontalShowSectionProps) {
+  const listRef = useRef<FlatList<Show>>(null);
+
   if (shows.length === 0) return null;
 
   return (
@@ -50,7 +73,14 @@ export function HorizontalShowSection({ title, shows, variant = 'compact' }: Hor
         {title}
       </ThemedText>
       <FlatList
+        ref={listRef}
         horizontal
+        // Fires once the row knows how wide its content is, which is the
+        // first moment an offset can mean anything. `animated: false` so it
+        // is a starting position rather than a movement the user watches.
+        onContentSizeChange={() => {
+          if (pinToStart) listRef.current?.scrollToEnd({ animated: false });
+        }}
         data={shows}
         keyExtractor={(show) => show.id}
         renderItem={({ item }) =>

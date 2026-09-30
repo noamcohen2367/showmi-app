@@ -298,7 +298,7 @@ function ShowDetail({ show }: { show: Show }) {
             rather than a heading over an empty row. */}
         {similar.length > 0 ? (
           <View style={styles.similar}>
-            <HorizontalShowSection title="הצגות דומות" shows={similar} />
+            <HorizontalShowSection title="הצגות דומות" shows={similar} pinToStart />
           </View>
         ) : null}
       </ScrollView>
