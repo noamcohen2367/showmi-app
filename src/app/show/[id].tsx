@@ -36,8 +36,9 @@ const POSTER_BLUR_RADIUS = 60;
 /** The booking button's height, so the bar it sits in keeps one height. */
 const CTA_HEIGHT = 54;
 
-/** 25% over SwiftUI's default of 17. */
-const CTA_FONT_SIZE = Math.round(17 * 1.25);
+/** Two points over SwiftUI's default of 17. A quarter larger was tried and
+ *  read as shouting; this is enough to make it the one action on the page. */
+const CTA_FONT_SIZE = 19;
 
 /**
  * How much room the scrolled content leaves for the floating bar.
