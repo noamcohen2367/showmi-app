@@ -54,21 +54,27 @@ export const Colors = {
    */
   backgroundDeep: '#1F1832',
   /**
-   * The two corner tints in the page gradient — the logo's magenta and its
-   * blue, at the luminance of a background rather than of an accent.
+   * The two corner tints in the page gradient — the logo's purple and its
+   * blue.
    *
-   * The point of taking them this dark is that a gradient does not have to
-   * *lighten* to add colour. Every text token on this page was already
-   * measured against `backgroundDeep`, and `primary` came out at 4.88:1 —
-   * about a third of a point of headroom. A conventional accent wash of
-   * even 6% put it at 4.15 and broke AA. These two sit at or below
-   * `backgroundDeep`'s own luminance (0.0099 and 0.0109 against 0.0117), so
-   * the page carries the brand's hues while the contrast table stays true.
+   * These are as bright as they are allowed to get, and the ceiling is set
+   * by one token: `primary` is used as text directly on the page in
+   * fourteen files, and it is the first thing to fail as the background
+   * lightens. At these two corners it measures 4.54 and 4.64 against the
+   * 4.5 it needs. One step further in either — `#2A1F4D`, `#152340` — and
+   * it drops to 4.30 and 4.48.
    *
-   * Re-measure both if either is lightened.
+   * The first version of this gradient went the other way and kept both
+   * corners *below* the base's luminance, on the reasoning that colour need
+   * not cost contrast. That was true and it was also invisible: Noam's
+   * screenshot showed a page that read as flat black. Correct and useless
+   * is still useless.
+   *
+   * So: lighten either of these and `primary` stops being legible on the
+   * page. That is the trade, and it is a real one rather than a caution.
    */
-  backgroundTintStart: '#1A1140',
-  backgroundTintEnd: '#101A33',
+  backgroundTintStart: '#251C44',
+  backgroundTintEnd: '#13203C',
   /**
    * Cards, list groups, anything raised off the page.
    *

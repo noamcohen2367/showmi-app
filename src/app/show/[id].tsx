@@ -29,6 +29,9 @@ import { ThemedView } from '@/components/themed-view';
 import { withAlpha } from '@/constants/gradient-palette';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useHomeFeed } from '@/hooks/use-home-feed';
+import { HorizontalShowSection } from '@/components/horizontal-show-section';
+import { similarShows } from '@/utils/similar-shows';
+import { todayKey } from '@/utils/date-filter';
 import { useTheme } from '@/hooks/use-theme';
 import type { Show } from '@/types/show';
 import { formatShowtime, nextUpcomingShowtime } from '@/utils/date';
@@ -130,6 +133,21 @@ export default function ShowDetailScreen() {
 }
 
 function ShowDetail({ show }: { show: Show }) {
+  // Read here rather than passed down: the feed is cached and shared, so
+  // asking for it again costs nothing, and threading a list through a prop
+  // only so this row can exist would put it in the screen's signature.
+  const feed = useHomeFeed();
+
+  // What is like *this show* — not what this user would like, which is a
+  // different question answered elsewhere. See `similarShows`.
+  const similar = useMemo(
+    () =>
+      feed.status === 'ready'
+        ? similarShows({ show, all: feed.feed.all, nowKey: todayKey() })
+        : [],
+    [show, feed],
+  );
+
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -251,6 +269,14 @@ function ShowDetail({ show }: { show: Show }) {
               opinions of it. */}
           <ReviewSection showId={show.id} showName={show.name} />
         </View>
+
+        {/* Outside `body`, which is padded and width-capped — a carousel
+            has to reach both edges or its cards look inset from a page they
+            are meant to scroll past. Renders nothing when nothing matches,
+            rather than a heading over an empty row. */}
+        {similar.length > 0 ? (
+          <HorizontalShowSection title="הצגות דומות" shows={similar} />
+        ) : null}
       </ScrollView>
 
       {/* Floats above the content rather than spanning the screen's foot.
