@@ -638,9 +638,11 @@ const styles = StyleSheet.create({
   similar: {
     // Its own separation, because it sits outside `body` and so inherits
     // none of that block's `gap` — it was flush against the review card
-    // above it. Wider than `body`'s internal spacing on purpose: this is a
-    // new section rather than another paragraph of the same one.
-    paddingTop: Spacing.five,
+    // above it. Well wider than `body`'s internal spacing on purpose: this
+    // is a new section rather than another paragraph of the same one, and
+    // the review card above it is a filled surface, which needs more air
+    // than plain text does to stop reading as part of what follows.
+    paddingTop: Spacing.six,
   },
   heroControls: {
     position: 'absolute',
