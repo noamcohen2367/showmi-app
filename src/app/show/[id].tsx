@@ -14,13 +14,16 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
+import { NativeButton } from '@/components/native-button';
 import { ReviewSection } from '@/components/review-section';
 import { SaveButton } from '@/components/save-button';
 import { ShowPoster } from '@/components/show-poster';
 import { ShowtimePickerSheet } from '@/components/showtime-picker-sheet';
-import { NativeButton } from '@/components/native-button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { withAlpha } from '@/constants/gradient-palette';
@@ -38,7 +41,7 @@ const CTA_HEIGHT = 54;
 
 /** Two points over SwiftUI's default of 17. A quarter larger was tried and
  *  read as shouting; this is enough to make it the one action on the page. */
-const CTA_FONT_SIZE = 19;
+const CTA_FONT_SIZE = 16;
 
 /**
  * How much room the scrolled content leaves for the floating bar.
@@ -115,7 +118,9 @@ export default function ShowDetailScreen() {
     return (
       <CenteredState>
         <ThemedText themeColor="textSecondary">
-          {result.status === 'error' ? 'אירעה שגיאה בטעינת ההצגה.' : 'ההצגה לא נמצאה.'}
+          {result.status === 'error'
+            ? 'אירעה שגיאה בטעינת ההצגה.'
+            : 'ההצגה לא נמצאה.'}
         </ThemedText>
       </CenteredState>
     );
@@ -141,7 +146,8 @@ function ShowDetail({ show }: { show: Show }) {
           styles.scrollContent,
           { paddingBottom: insets.bottom + BAR_CLEARANCE },
         ]}
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+      >
         {/* Inside the ScrollView, not pinned to the screen, so it scrolls away
             with the content. That is what makes the long fade safe: every
             paragraph sits at a fixed point on the gradient instead of sliding
@@ -155,7 +161,11 @@ function ShowDetail({ show }: { show: Show }) {
           <View style={styles.infoRow}>
             {/* The title sits immediately beside it, so the fallback stays
                 blank rather than printing the name twice. */}
-            <ShowPoster show={show} style={styles.thumbnail} showFallbackLabel={false} />
+            <ShowPoster
+              show={show}
+              style={styles.thumbnail}
+              showFallbackLabel={false}
+            />
             <View style={styles.infoText}>
               <ThemedText type="title" style={styles.name} numberOfLines={2}>
                 {show.name}
@@ -203,8 +213,15 @@ function ShowDetail({ show }: { show: Show }) {
                   // Sends the category through to Search rather than filtering
                   // in place: a tag on a detail screen means "show me more like
                   // this", which is a search, not a change to this screen.
-                  onPress={() => router.push({ pathname: '/search', params: { category } })}>
-                  <ThemedText type="small" themeColor="primary" style={styles.tag}>
+                  onPress={() =>
+                    router.push({ pathname: '/search', params: { category } })
+                  }
+                >
+                  <ThemedText
+                    type="small"
+                    themeColor="primary"
+                    style={styles.tag}
+                  >
                     {category}
                     {index < show.categories.length - 1 ? ',' : ''}
                   </ThemedText>
@@ -215,7 +232,9 @@ function ShowDetail({ show }: { show: Show }) {
 
           {show.actors.length > 0 ? (
             <DetailRow icon="people-outline">
-              <ThemedText type="small">{show.actors.map((actor) => actor.name).join(', ')}</ThemedText>
+              <ThemedText type="small">
+                {show.actors.map((actor) => actor.name).join(', ')}
+              </ThemedText>
             </DetailRow>
           ) : null}
 
@@ -251,9 +270,12 @@ function ShowDetail({ show }: { show: Show }) {
           styles.bottomBar,
           {
             bottom: insets.bottom + Spacing.three,
-            backgroundColor: isLiquidGlassAvailable() ? undefined : theme.background + 'D9',
+            backgroundColor: isLiquidGlassAvailable()
+              ? undefined
+              : theme.background + 'D9',
           },
-        ]}>
+        ]}
+      >
         <View style={styles.bottomBarInner}>
           <View style={styles.bottomBarText}>
             {next ? (
@@ -261,7 +283,9 @@ function ShowDetail({ show }: { show: Show }) {
                 <ThemedText type="small" themeColor="textSecondary">
                   המועד הקרוב
                 </ThemedText>
-                <ThemedText type="smallBold">{formatShowtime(next.startsAt)}</ThemedText>
+                <ThemedText type="smallBold">
+                  {formatShowtime(next.startsAt)}
+                </ThemedText>
               </>
             ) : (
               <ThemedText type="small" themeColor="textSecondary">
@@ -298,7 +322,11 @@ function ShowDetail({ show }: { show: Show }) {
         </View>
       </GlassView>
 
-      <ShowtimePickerSheet visible={pickerOpen} onClose={() => setPickerOpen(false)} show={show} />
+      <ShowtimePickerSheet
+        visible={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        show={show}
+      />
     </ThemedView>
   );
 }
@@ -333,7 +361,11 @@ function Hero({ show, onBack }: { show: Show; onBack: () => void }) {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={handleScroll}
-        getItemLayout={(_, i) => ({ length: heroWidth, offset: heroWidth * i, index: i })}
+        getItemLayout={(_, i) => ({
+          length: heroWidth,
+          offset: heroWidth * i,
+          index: i,
+        })}
         // Indexed rather than passed the uri: `ShowPoster` takes the show and
         // picks the image itself, so the fallback has the show's name to
         // render when a page's URL fails.
@@ -346,13 +378,21 @@ function Hero({ show, onBack }: { show: Show; onBack: () => void }) {
         )}
       />
 
-      <SafeAreaView edges={['top']} style={styles.heroControls} pointerEvents="box-none">
+      <SafeAreaView
+        edges={['top']}
+        style={styles.heroControls}
+        pointerEvents="box-none"
+      >
         <GlassControl>
           <Pressable
             onPress={onBack}
             accessibilityRole="button"
             accessibilityLabel="חזרה"
-            style={({ pressed }) => [styles.controlHitArea, pressed && styles.pressed]}>
+            style={({ pressed }) => [
+              styles.controlHitArea,
+              pressed && styles.pressed,
+            ]}
+          >
             {/* `arrow-forward`, not `back`: the app is RTL, so "back" points
                 rightwards. */}
             <Ionicons name="arrow-forward" size={20} color={theme.onImage} />
@@ -365,7 +405,10 @@ function Hero({ show, onBack }: { show: Show; onBack: () => void }) {
       </SafeAreaView>
 
       {show.images.length > 1 ? (
-        <View style={[styles.counter, { backgroundColor: theme.scrim }]} pointerEvents="none">
+        <View
+          style={[styles.counter, { backgroundColor: theme.scrim }]}
+          pointerEvents="none"
+        >
           <Ionicons name="images-outline" size={14} color={theme.onImage} />
           <ThemedText type="small" style={{ color: theme.onImage }}>
             {index + 1}/{show.images.length}
@@ -412,7 +455,9 @@ function PosterBackground({ show }: { show: Show }) {
     // screen, so filling it would stretch the gradient over the whole article
     // and put the fade nowhere near where it was measured.
     <View style={[styles.posterBackground, { height }]} pointerEvents="none">
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.background }]} />
+      <View
+        style={[StyleSheet.absoluteFill, { backgroundColor: theme.background }]}
+      />
 
       <ShowPoster
         show={show}
@@ -463,17 +508,28 @@ function GlassControl({ children }: { children: React.ReactNode }) {
       isInteractive
       style={[
         styles.controlBackdrop,
-        !isLiquidGlassAvailable() && { backgroundColor: withAlpha(theme.scrim, 0.45) },
-      ]}>
+        !isLiquidGlassAvailable() && {
+          backgroundColor: withAlpha(theme.scrim, 0.45),
+        },
+      ]}
+    >
       {children}
     </GlassView>
   );
 }
 
-function DetailRow({ icon, children }: { icon: keyof typeof Ionicons.glyphMap; children: React.ReactNode }) {
+function DetailRow({
+  icon,
+  children,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  children: React.ReactNode;
+}) {
   const theme = useTheme();
   return (
-    <View style={[styles.detailRow, { borderBottomColor: theme.backgroundElement }]}>
+    <View
+      style={[styles.detailRow, { borderBottomColor: theme.backgroundElement }]}
+    >
       <Ionicons name={icon} size={20} color={theme.textSecondary} />
       <View style={styles.detailRowContent}>{children}</View>
     </View>

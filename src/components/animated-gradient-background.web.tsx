@@ -20,8 +20,14 @@ export function AnimatedGradientBackground({ style, ...rest }: AnimatedGradientB
     <View
       style={[
         StyleSheet.absoluteFill,
-        // `180deg` is top-to-bottom in CSS, matching the native start/end.
-        { backgroundImage: `linear-gradient(180deg, ${Colors.background}, ${Colors.backgroundDeep})` },
+        // `135deg` is top-left to bottom-right in CSS, matching the native
+        // start/end. The stops are the same four.
+        {
+          backgroundImage:
+            `linear-gradient(135deg, ${Colors.backgroundTintStart} 0%, ` +
+            `${Colors.background} 30%, ${Colors.backgroundDeep} 72%, ` +
+            `${Colors.backgroundTintEnd} 100%)`,
+        },
         style,
       ]}
       pointerEvents="none"

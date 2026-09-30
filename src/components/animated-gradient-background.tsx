@@ -30,12 +30,21 @@ export function AnimatedGradientBackground({ style, ...rest }: AnimatedGradientB
       <LinearGradient
         pointerEvents="none"
         style={StyleSheet.absoluteFill}
-        colors={[Colors.background, Colors.backgroundDeep]}
-        // Top to bottom, which is `expo-linear-gradient`'s default written
-        // out: the deeper colour belongs at the bottom, where the tab bar
-        // sits and there is nothing to read.
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
+        // Four stops: the logo's two hues at the corners, Noam's two darks
+        // along the spine between them. The hue shift is what makes it read
+        // as the brand rather than as a grey ramp, and the spine is what
+        // keeps it a background rather than a picture.
+        colors={[
+          Colors.backgroundTintStart,
+          Colors.background,
+          Colors.backgroundDeep,
+          Colors.backgroundTintEnd,
+        ]}
+        locations={[0, 0.3, 0.72, 1]}
+        // Diagonal, not vertical. Vertically these read as four bands; run
+        // corner to corner and the same stops read as one wash.
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
       />
     </View>
   );
