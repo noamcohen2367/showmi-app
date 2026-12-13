@@ -1,8 +1,8 @@
 import {
-  Assistant_400Regular,
-  Assistant_500Medium,
-  Assistant_700Bold,
-} from '@expo-google-fonts/assistant';
+  Rubik_400Regular,
+  Rubik_500Medium,
+  Rubik_700Bold,
+} from '@expo-google-fonts/rubik';
 import { SecularOne_400Regular } from '@expo-google-fonts/secular-one';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { useFonts } from 'expo-font';
@@ -62,15 +62,15 @@ export default function RootLayout() {
   // names; adding a weight there means adding it here.
   const [fontsLoaded] = useFonts({
     SecularOne_400Regular,
-    Assistant_400Regular,
-    Assistant_500Medium,
-    Assistant_700Bold,
+    Rubik_400Regular,
+    Rubik_500Medium,
+    Rubik_700Bold,
   });
 
   // The splash stays up until they are ready. Rendering without them means
   // every screen lays out in the system font and then reflows — visible as a
   // jump, and worse in Hebrew, where the system fallback has quite different
-  // metrics from Assistant.
+  // metrics from Rubik.
   if (!fontsLoaded) return null;
 
   return (

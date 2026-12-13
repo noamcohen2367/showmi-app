@@ -20,21 +20,24 @@ import { TAB_ROUTES } from '@/constants/tabs';
 export default function AppTabs() {
   return (
     <NativeTabs
-      // Brand accent tint for the selected icon + label, on both platforms.
-      tintColor={Colors.primary}
+      // The selected icon + label, on both platforms.
+      tintColor={Colors.tabActive}
+      iconColor={{ default: Colors.flatTextHint, selected: Colors.tabActive }}
+      labelStyle={{
+        default: { color: Colors.flatTextHint },
+        selected: { color: Colors.tabActive },
+      }}
       // iOS: leave `backgroundColor` unset so the system tab bar keeps its
-      // native translucent material — on iOS 26+ that's the automatic
-      // "Liquid Glass" style; on older iOS it's a regular blur. There is no
-      // JS-level `GlassView` to add here: unlike the web nav, this bar is
-      // drawn entirely by the OS, so the glass effect is already "free".
-      // Android's Material bottom nav has no translucency concept, so it
-      // needs an explicit solid background matching the current theme.
-      backgroundColor={Platform.OS === 'android' ? Colors.background : undefined}
-      // iOS-only: which system blur material to use for the (non-Liquid-Glass)
-      // translucent tab bar background.
+      // native material. On iOS 26+ the system draws the bar ("Liquid
+      // Glass") and ignores a background colour anyway, so the flat
+      // `tabBar` surface and the active-tab pill can only be had on Android
+      // and web; iOS gets the colours of the icons and labels.
+      // Android's Material bottom nav is opaque and takes the flat surface.
+      backgroundColor={Platform.OS === 'android' ? Colors.tabBar : undefined}
+      // iOS-only, pre-26: which system blur material the bar uses.
       blurEffect="systemChromeMaterial"
-      // Android-only: soft accent "pill" behind the selected tab's icon.
-      indicatorColor={Colors.primarySoft}>
+      // Android-only: the flat pill behind the selected tab's icon.
+      indicatorColor={Colors.tabActiveSurface}>
       {TAB_ROUTES.map((tab) => (
         <NativeTabs.Trigger key={tab.name} name={tab.name}>
           <NativeTabs.Trigger.Label>{tab.label}</NativeTabs.Trigger.Label>

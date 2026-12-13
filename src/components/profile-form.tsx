@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -10,19 +11,27 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AvatarPicker } from './avatar-picker';
 import { ThemedText } from './themed-text';
 
 import { REGIONS } from '@/constants/regions';
-import { Fonts, Spacing } from '@/constants/theme';
+import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { uploadAvatar } from '@/data/avatar';
-import { BIO_MAX, UNIQUE_VIOLATION, type ProfileEdits } from '@/data/profile';
-import { useTheme } from '@/hooks/use-theme';
+import {
+  BIO_MAX,
+  UNIQUE_VIOLATION,
+  isUsernameAvailable,
+  type ProfileEdits,
+} from '@/data/profile';
 
 /** Mirrors the database's own format check, so the user hears it first. */
 const USERNAME_MIN = 3;
 const USERNAME_MAX = 20;
+
+/** How long typing has to pause before the name is looked up. */
+const AVAILABILITY_DEBOUNCE_MS = 400;
 
 export type ProfileFormValues = ProfileEdits & { isPublic: boolean };
 
@@ -34,23 +43,31 @@ export type ProfileFormValues = ProfileEdits & { isPublic: boolean };
  * up validating a username differently from the other.
  *
  * What the screens still decide for themselves: whether the privacy switch
- * appears, what the button says, and where the user goes afterwards.
+ * appears, what the button says, the note under it, and where the user goes
+ * afterwards.
+ *
+ * Flat on purpose: solid fills and 1px hairlines from the `flat*` tokens, no
+ * glass and no glow. The button is pinned below the scrolling fields so it
+ * is always in reach, and rides up with the keyboard.
  */
 export function ProfileForm({
   initial,
   submitLabel,
+  footnote,
   showPrivacy = false,
   userId,
   onSubmit,
 }: {
   initial?: Partial<ProfileFormValues>;
   submitLabel: string;
+  /** A short note under the button. */
+  footnote?: string;
   showPrivacy?: boolean;
   /** Whose folder a picked avatar is uploaded into. Absent before sign-in. */
   userId?: string;
   onSubmit: (values: ProfileFormValues) => Promise<void>;
 }) {
-  const theme = useTheme();
+  const insets = useSafeAreaInsets();
 
   const [fullName, setFullName] = useState(initial?.fullName ?? '');
   const [username, setUsername] = useState(initial?.username ?? '');
@@ -75,8 +92,52 @@ export function ProfileForm({
   const usernameProblem = validateUsername(username);
   const birthProblem = birthDate.trim() ? parseBirthDate(birthDate) === null : false;
 
+  /*
+   * Whether the typed name is free, as far as the app can see.
+   *
+   * Keyed by the name it answers for, so a slow reply for "noa" can never
+   * mark "noam" as free. The user's own current name is free to them by
+   * definition and is never looked up — on an open profile the public view
+   * would report it as taken.
+   *
+   * It cannot see names held by closed profiles (see `isUsernameAvailable`),
+   * so the tick means "well-formed and not visibly taken". The unique index
+   * still has the final word, and a clash surfaces on save as before.
+   */
+  const ownName = initial?.username ?? '';
+  const [lookup, setLookup] = useState<{ name: string; free: boolean } | null>(null);
+  const needsLookup = username.length > 0 && !usernameProblem && username !== ownName;
+
+  useEffect(() => {
+    if (!needsLookup) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      isUsernameAvailable(username)
+        .then((free) => {
+          if (!cancelled) setLookup({ name: username, free });
+        })
+        // A failed lookup shows nothing rather than a wrong answer; the
+        // save is still the real check.
+        .catch(() => {});
+    }, AVAILABILITY_DEBOUNCE_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [username, needsLookup]);
+
+  const answered = lookup?.name === username ? lookup : null;
+  const usernameTaken = needsLookup && answered?.free === false;
+  const usernameOk =
+    username.length > 0 && !usernameProblem && (username === ownName || answered?.free === true);
+
   const canSave =
-    trimmedName.length > 0 && username.length > 0 && !usernameProblem && !birthProblem && !saving;
+    trimmedName.length > 0 &&
+    username.length > 0 &&
+    !usernameProblem &&
+    !usernameTaken &&
+    !birthProblem &&
+    !saving;
 
   async function submit() {
     setSaving(true);
@@ -125,6 +186,7 @@ export function ProfileForm({
       style={styles.fill}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
+        style={styles.fill}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
@@ -135,8 +197,8 @@ export function ProfileForm({
             value={fullName}
             onChangeText={setFullName}
             placeholder="איך קוראים לך?"
-            placeholderTextColor={theme.textSecondary}
-            style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected }]}
+            placeholderTextColor={Colors.flatTextHint}
+            style={styles.input}
             accessibilityLabel="שם"
             returnKeyType="next"
           />
@@ -144,35 +206,67 @@ export function ProfileForm({
 
         <Field
           label="שם משתמש"
-          hint={`אותיות באנגלית וספרות, ${USERNAME_MIN}–${USERNAME_MAX} תווים. כך יראו אותך אחרים.`}>
+          hint={`אותיות באנגלית ומספרים, ${USERNAME_MIN}-${USERNAME_MAX} תווים. כך יראו אותך אחרים.`}>
           <View
             style={[
+              styles.inputBox,
               styles.usernameRow,
-              { borderColor: usernameProblem ? theme.primary : theme.backgroundSelected },
+              (usernameProblem || usernameTaken) && styles.inputBoxProblem,
             ]}>
-            <ThemedText themeColor="textSecondary" style={styles.at}>
-              @
-            </ThemedText>
+            <ThemedText style={styles.at}>@</ThemedText>
             <TextInput
               value={username}
               // Lowercased as it is typed rather than corrected on save, so
               // what the field shows is what will be stored.
               onChangeText={(next) => setUsername(next.toLowerCase().trim())}
               placeholder="noam"
-              placeholderTextColor={theme.textSecondary}
-              style={[styles.usernameInput, { color: theme.text }]}
+              placeholderTextColor={Colors.flatTextHint}
+              style={styles.usernameInput}
               accessibilityLabel="שם משתמש"
               autoCapitalize="none"
               autoCorrect={false}
               maxLength={USERNAME_MAX}
               returnKeyType="next"
             />
+            {usernameOk ? (
+              <View
+                style={styles.check}
+                accessible
+                accessibilityLabel="שם המשתמש תקין">
+                <Ionicons name="checkmark" size={14} color={Colors.onSuccess} />
+              </View>
+            ) : null}
           </View>
-          {usernameProblem ? (
-            <ThemedText type="small" themeColor="primary">
-              {usernameProblem}
+          {usernameProblem || usernameTaken ? (
+            <ThemedText style={[styles.hint, styles.problem]}>
+              {usernameProblem ?? 'שם המשתמש הזה כבר תפוס.'}
             </ThemedText>
           ) : null}
+        </Field>
+
+        <Field label="אזור מגורים" optional>
+          <View style={styles.regions}>
+            {REGIONS.map((option) => {
+              const selected = region === option;
+              return (
+                <Pressable
+                  key={option}
+                  onPress={() => setRegion(selected ? null : option)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  style={({ pressed }) => [
+                    styles.region,
+                    selected && styles.regionSelected,
+                    pressed && styles.pressed,
+                  ]}>
+                  <ThemedText
+                    style={[styles.regionLabel, selected && styles.regionLabelSelected]}>
+                    {option}
+                  </ThemedText>
+                </Pressable>
+              );
+            })}
+          </View>
         </Field>
 
         <Field label="קצת עליך" optional hint={`עד ${BIO_MAX} תווים · ${bio.length}`}>
@@ -180,12 +274,8 @@ export function ProfileForm({
             value={bio}
             onChangeText={setBio}
             placeholder="מה אתם אוהבים לראות?"
-            placeholderTextColor={theme.textSecondary}
-            style={[
-              styles.input,
-              styles.bio,
-              { color: theme.text, borderColor: theme.backgroundSelected },
-            ]}
+            placeholderTextColor={Colors.flatTextHint}
+            style={[styles.input, styles.bio]}
             accessibilityLabel="קצת עליך"
             multiline
             textAlignVertical="top"
@@ -201,39 +291,12 @@ export function ProfileForm({
             value={phone}
             onChangeText={setPhone}
             placeholder="050-0000000"
-            placeholderTextColor={theme.textSecondary}
-            style={[styles.input, { color: theme.text, borderColor: theme.backgroundSelected }]}
+            placeholderTextColor={Colors.flatTextHint}
+            style={styles.input}
             accessibilityLabel="טלפון"
             keyboardType="phone-pad"
             textContentType="telephoneNumber"
           />
-        </Field>
-
-        <Field label="אזור מגורים" optional>
-          <View style={styles.regions}>
-            {REGIONS.map((option) => {
-              const selected = region === option;
-              return (
-                <Pressable
-                  key={option}
-                  onPress={() => setRegion(selected ? null : option)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  style={({ pressed }) => [
-                    styles.region,
-                    {
-                      backgroundColor: selected ? theme.primarySoft : theme.backgroundElement,
-                      borderColor: selected ? theme.primary : 'transparent',
-                    },
-                    pressed && styles.pressed,
-                  ]}>
-                  <ThemedText type="small" themeColor={selected ? 'primary' : 'text'}>
-                    {option}
-                  </ThemedText>
-                </Pressable>
-              );
-            })}
-          </View>
         </Field>
 
         <Field label="יום הולדת" optional hint="למשל 14.3.1990">
@@ -241,34 +304,26 @@ export function ProfileForm({
             value={birthDate}
             onChangeText={setBirthDate}
             placeholder="14.3.1990"
-            placeholderTextColor={theme.textSecondary}
-            style={[
-              styles.input,
-              {
-                color: theme.text,
-                borderColor: birthProblem ? theme.primary : theme.backgroundSelected,
-              },
-            ]}
+            placeholderTextColor={Colors.flatTextHint}
+            style={[styles.input, birthProblem && styles.inputBoxProblem]}
             accessibilityLabel="יום הולדת"
             keyboardType="numbers-and-punctuation"
             returnKeyType="done"
           />
           {birthProblem ? (
-            <ThemedText type="small" themeColor="primary">
-              תאריך לא תקין.
-            </ThemedText>
+            <ThemedText style={[styles.hint, styles.problem]}>תאריך לא תקין.</ThemedText>
           ) : null}
         </Field>
 
         {showPrivacy ? (
           <View style={styles.privacyGroup}>
-            <View style={[styles.privacy, { backgroundColor: theme.backgroundElement }]}>
+            <View style={styles.privacy}>
               <View style={styles.privacyText}>
                 <ThemedText type="smallBold">פרופיל ציבורי</ThemedText>
                 {/* Says exactly what opening it publishes, and exactly what it
                     does not. Someone toggling this is consenting to something
                     and deserves to know its shape. */}
-                <ThemedText type="small" themeColor="textSecondary">
+                <ThemedText style={styles.hint}>
                   אחרים יוכלו לראות את השם, שם המשתמש, הביו וההצגות שראיתם — כולל אלה
                   שהוספתם ידנית.
                 </ThemedText>
@@ -277,7 +332,7 @@ export function ProfileForm({
                 value={isPublic}
                 onValueChange={setIsPublic}
                 accessibilityLabel="פרופיל ציבורי"
-                trackColor={{ true: theme.primary, false: theme.backgroundSelected }}
+                trackColor={{ true: Colors.cta, false: Colors.flatHairline }}
               />
             </View>
 
@@ -286,10 +341,10 @@ export function ProfileForm({
                 does nothing — and the database agrees: `profile_shows_wants`
                 returns false unless both are on. */}
             {isPublic ? (
-              <View style={[styles.privacy, { backgroundColor: theme.backgroundElement }]}>
+              <View style={styles.privacy}>
                 <View style={styles.privacyText}>
                   <ThemedText type="smallBold">גם ״רוצה לראות״</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
+                  <ThemedText style={styles.hint}>
                     פרסום ההצגות שאתם מתכננים לראות. זה אומר לאחרים איפה אתם עשויים
                     להיות בערב מסוים, ולכן הוא כבוי כברירת מחדל ונפרד מהמתג שמעליו.
                   </ThemedText>
@@ -298,11 +353,17 @@ export function ProfileForm({
                   value={wantsArePublic}
                   onValueChange={setWantsArePublic}
                   accessibilityLabel="פרסום רשימת רוצה לראות"
-                  trackColor={{ true: theme.primary, false: theme.backgroundSelected }}
+                  trackColor={{ true: Colors.cta, false: Colors.flatHairline }}
                 />
               </View>
             ) : null}
           </View>
+        ) : null}
+      </ScrollView>
+
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, Spacing.three) }]}>
+        {error ? (
+          <ThemedText style={[styles.hint, styles.problem, styles.centered]}>{error}</ThemedText>
         ) : null}
 
         <Pressable
@@ -312,23 +373,21 @@ export function ProfileForm({
           accessibilityState={{ disabled: !canSave }}
           style={({ pressed }) => [
             styles.submit,
-            { backgroundColor: theme.primary, opacity: !canSave ? 0.5 : pressed ? 0.8 : 1 },
+            // Dimmed rather than recoloured, so the disabled state needs no
+            // second colour pair to keep legible.
+            { opacity: !canSave ? 0.4 : pressed ? 0.85 : 1 },
           ]}>
           {saving ? (
-            <ActivityIndicator color={theme.background} />
+            <ActivityIndicator color={Colors.onCta} />
           ) : (
-            <ThemedText type="smallBold" style={{ color: theme.background }}>
-              {submitLabel}
-            </ThemedText>
+            <ThemedText style={styles.submitLabel}>{submitLabel}</ThemedText>
           )}
         </Pressable>
 
-        {error ? (
-          <ThemedText type="small" themeColor="primary" style={styles.centered}>
-            {error}
-          </ThemedText>
+        {footnote ? (
+          <ThemedText style={[styles.hint, styles.centered]}>{footnote}</ThemedText>
         ) : null}
-      </ScrollView>
+      </View>
     </KeyboardAvoidingView>
   );
 }
@@ -346,20 +405,12 @@ function Field({
 }) {
   return (
     <View style={styles.field}>
-      <ThemedText type="smallBold">
+      <ThemedText style={styles.label}>
         {label}
-        {optional ? (
-          <ThemedText type="small" themeColor="textSecondary">
-            {'  '}(רשות)
-          </ThemedText>
-        ) : null}
+        {optional ? <ThemedText style={styles.optional}>{'  '}(רשות)</ThemedText> : null}
       </ThemedText>
       {children}
-      {hint ? (
-        <ThemedText type="small" themeColor="textSecondary">
-          {hint}
-        </ThemedText>
-      ) : null}
+      {hint ? <ThemedText style={styles.hint}>{hint}</ThemedText> : null}
     </View>
   );
 }
@@ -399,25 +450,64 @@ function formatBirthDate(iso: string): string {
   return `${Number(day)}.${Number(month)}.${year}`;
 }
 
+const INPUT_HEIGHT = 50;
+const CHECK = 22;
+
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
   },
   content: {
-    paddingBottom: Spacing.six,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.four,
     gap: Spacing.four,
   },
   field: {
     gap: Spacing.two,
   },
+  label: {
+    fontSize: 14,
+    lineHeight: 18,
+    fontFamily: Fonts.bodyMedium,
+    color: Colors.text,
+  },
+  optional: {
+    fontSize: 12,
+    fontFamily: Fonts.body,
+    color: Colors.flatTextHint,
+  },
+  hint: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontFamily: Fonts.body,
+    color: Colors.flatTextHint,
+  },
+  problem: {
+    color: Colors.primary,
+  },
+  inputBox: {
+    minHeight: INPUT_HEIGHT,
+    backgroundColor: Colors.flatSurface,
+    borderWidth: 1,
+    borderColor: Colors.flatHairline,
+    borderRadius: 12,
+    paddingHorizontal: Spacing.three,
+  },
+  inputBoxProblem: {
+    borderColor: Colors.primary,
+  },
   input: {
+    minHeight: INPUT_HEIGHT,
+    backgroundColor: Colors.flatSurface,
+    borderWidth: 1,
+    borderColor: Colors.flatHairline,
+    borderRadius: 12,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: 0,
+    color: Colors.text,
     fontSize: 16,
     // `TextInput` does not inherit the app's font the way `ThemedText` does.
     fontFamily: Fonts.body,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
     // Android gives inputs extra vertical padding no other text has.
     includeFontPadding: false,
   },
@@ -425,31 +515,46 @@ const styles = StyleSheet.create({
     // Room for the three lines 160 characters comes to in Hebrew, so the
     // field does not grow as it is typed into.
     minHeight: 84,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.three,
   },
   usernameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.one,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: Spacing.three,
-    paddingHorizontal: Spacing.three,
+    gap: Spacing.half,
+    // The whole row is laid out left-to-right, not only the text in it: a
+    // handle is Latin, and `@` belongs glued to its left edge. Under the
+    // app's RTL a plain row put the `@` on the right, across the field
+    // from the name it prefixes. The tick lands on the row's far end.
+    direction: 'ltr',
   },
   at: {
     fontSize: 16,
+    lineHeight: 20,
+    fontFamily: Fonts.body,
+    color: Colors.flatTextSecondary,
   },
   usernameInput: {
     flex: 1,
+    alignSelf: 'stretch',
+    color: Colors.text,
     fontSize: 16,
     fontFamily: Fonts.body,
-    paddingVertical: Spacing.three,
+    paddingVertical: 0,
     includeFontPadding: false,
-    // A username is Latin; it stays left-to-right on a right-to-left screen.
-    //
     // `auto` with an explicit `ltr` base, not `textAlign: 'left'`: RN mirrors
     // left/right for text under an RTL layout, so asking for left produced
     // right. See `themed-text.tsx` for the swap and the source of it.
     textAlign: 'auto',
     writingDirection: 'ltr',
+  },
+  check: {
+    width: CHECK,
+    height: CHECK,
+    borderRadius: CHECK / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.success,
   },
   regions: {
     flexDirection: 'row',
@@ -457,10 +562,26 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   region: {
+    backgroundColor: Colors.flatSurface,
     borderWidth: 1,
-    borderRadius: Spacing.five,
+    borderColor: Colors.flatHairline,
+    borderRadius: Radius.pill,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
+  },
+  regionSelected: {
+    backgroundColor: Colors.cta,
+    borderColor: Colors.cta,
+  },
+  regionLabel: {
+    fontSize: 14,
+    lineHeight: 18,
+    fontFamily: Fonts.body,
+    color: Colors.flatTextSoft,
+  },
+  regionLabelSelected: {
+    fontFamily: Fonts.bodyMedium,
+    color: Colors.onCta,
   },
   privacyGroup: {
     gap: Spacing.two,
@@ -470,18 +591,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     padding: Spacing.three,
-    borderRadius: Spacing.three,
+    borderRadius: 12,
+    backgroundColor: Colors.flatSurface,
+    borderWidth: 1,
+    borderColor: Colors.flatHairline,
   },
   privacyText: {
     flex: 1,
     gap: Spacing.one,
   },
+  footer: {
+    gap: Spacing.two,
+    paddingTop: Spacing.three,
+  },
   submit: {
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 50,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
+    height: 52,
+    borderRadius: Radius.control,
+    backgroundColor: Colors.cta,
+  },
+  submitLabel: {
+    fontSize: 16,
+    lineHeight: 20,
+    fontFamily: Fonts.bodyBold,
+    color: Colors.onCta,
   },
   centered: {
     textAlign: 'center',

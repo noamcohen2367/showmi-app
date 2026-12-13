@@ -1,11 +1,10 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ProfileForm } from '@/components/profile-form';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Colors, Fonts, MaxContentWidth, Spacing } from '@/constants/theme';
 import { saveOwnProfile } from '@/data/profile';
 import { useAuth } from '@/hooks/use-auth';
 import { useProfile } from '@/hooks/use-profile';
@@ -22,6 +21,9 @@ import { useProfile } from '@/hooks/use-profile';
  * somebody to decide about visibility before they have seen what the app
  * even shows is asking them to guess. The switch lives in the profile, where
  * it can be answered with context.
+ *
+ * A solid matte ground rather than the app's gradient: this screen and
+ * sign-in are drawn from the flat token set in `theme.ts`.
  */
 export default function CompleteProfileScreen() {
   const router = useRouter();
@@ -29,18 +31,21 @@ export default function CompleteProfileScreen() {
   const { refresh } = useProfile();
 
   return (
-    <ThemedView style={styles.container}>
+    <View style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <ThemedText type="title" style={styles.title}>
-          נעים להכיר
-        </ThemedText>
-        <ThemedText themeColor="textSecondary" style={styles.intro}>
-          עוד כמה פרטים ואפשר להתחיל. רק השם ושם המשתמש נדרשים.
-        </ThemedText>
+        <View style={styles.header}>
+          <ThemedText style={styles.title}>נעים להכיר</ThemedText>
+          {/* Says only what is true. The region is stored, but nothing in the
+              app is tailored by it yet, so the copy does not promise that. */}
+          <ThemedText style={styles.intro}>
+            עוד כמה פרטים ואפשר להתחיל. רק השם ושם המשתמש נדרשים.
+          </ThemedText>
+        </View>
 
         <ProfileForm
           userId={user?.id}
-          submitLabel="סיימנו"
+          submitLabel="שמור והמשך"
+          footnote="הפרופיל שלך סגור כברירת מחדל. אפשר לשנות בהגדרות."
           onSubmit={async (values) => {
             if (!user) return;
             await saveOwnProfile(user.id, values);
@@ -52,39 +57,38 @@ export default function CompleteProfileScreen() {
             router.replace('/');
           }}
         />
-
-        <ThemedText type="small" themeColor="textSecondary" style={styles.footnote}>
-          הפרופיל שלך סגור כברירת מחדל. אפשר לפתוח אותו מההגדרות.
-        </ThemedText>
       </SafeAreaView>
-    </ThemedView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // Transparent so the app-wide gradient behind every screen shows through.
-    backgroundColor: 'transparent',
+    backgroundColor: Colors.flatBackground,
   },
   safeArea: {
     flex: 1,
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: Spacing.four - Spacing.one,
     paddingTop: Spacing.four,
-    gap: Spacing.three,
+    gap: Spacing.four,
+  },
+  header: {
+    gap: Spacing.two,
   },
   title: {
-    fontSize: 34,
-    lineHeight: 40,
+    fontSize: 28,
+    lineHeight: 34,
+    fontFamily: Fonts.display,
+    color: Colors.text,
   },
   intro: {
-    paddingBottom: Spacing.one,
-  },
-  footnote: {
-    textAlign: 'center',
-    paddingBottom: Spacing.three,
+    fontSize: 15,
+    lineHeight: 22,
+    fontFamily: Fonts.body,
+    color: Colors.flatTextSecondary,
   },
 });

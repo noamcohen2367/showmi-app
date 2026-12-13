@@ -164,6 +164,47 @@ export const Colors = {
    * 3.50:1 and had been carried as a known AA failure.
    */
   link: '#8FA7EE',
+
+  /* ───────────────────────────────────────────────────────────────────────
+   * FLAT — the matte set used by sign-in, first-profile, and the signed-out
+   * profile.
+   *
+   * Solid fills and 1px hairlines only: no glass, no glow, no gradient. The
+   * screens that use it paint `flatBackground` over the page gradient.
+   *
+   * Measured against `flatBackground` #181424 unless noted:
+   *   text #F4F0FA          16.76
+   *   flatTextSecondary      8.81
+   *   flatTextHint           5.28  (4.59 on flatSurface, where placeholders sit)
+   *   primary                5.18  (field errors)
+   *   onCta on cta           4.59  (spec asked #7C5CFF, where white is 4.35 —
+   *                                 under AA for 16px text. #7859F7 is the
+   *                                 same hue 3% darker and the first to clear)
+   *   tabActive on tabActiveSurface   4.72
+   *   success vs flatSurface 7.46  (an icon needs 3:1)
+   * ─────────────────────────────────────────────────────────────────────── */
+  flatBackground: '#181424',
+  /** Inputs, unselected chips, the avatar circle, icon buttons. */
+  flatSurface: '#252036',
+  /** The 1px edge on every flat surface. */
+  flatHairline: '#3B3354',
+  flatTextSecondary: '#B8B2CA',
+  /** Hints, placeholders, inactive tabs. */
+  flatTextHint: '#8E87A3',
+  /** Unselected chip labels and line-art icons. */
+  flatTextSoft: '#D5D0E2',
+  /** The primary call to action and the selected chip: one violet. */
+  cta: '#7859F7',
+  onCta: '#FFFFFF',
+  /** The bottom tab bar's own surface, a step under `flatSurface`. */
+  tabBar: '#201B30',
+  /** Behind the selected tab (Android indicator, web). */
+  tabActiveSurface: '#352D4D',
+  /** The selected tab's icon and label. */
+  tabActive: '#A78BFA',
+  /** A username that is well-formed and not visibly taken. */
+  success: '#2ECC71',
+  onSuccess: '#FFFFFF',
 } as const;
 
 export type ThemeColor = keyof typeof Colors;
@@ -286,19 +327,20 @@ export function posterTint(id: string): readonly [string, string] {
 /* ─────────────────────────────────────────────────────────────────────────
  * TYPOGRAPHY
  *
- * Two families, loaded in the root layout. `display` carries headings, big
- * numbers and anything meant to be looked at rather than read; `body` does
- * everything else. Both are Hebrew-first — the system font is not, and the
- * difference is obvious the moment a heading sits next to a Hebrew word.
+ * Two families, loaded in the root layout. `body` is Rubik and carries
+ * everything the app actually says; `display` is Secular One and carries
+ * headings, big numbers and anything meant to be looked at rather than
+ * read. Both are Hebrew-first — the platform's own font is not, and the
+ * difference shows the moment a heading sits beside a Hebrew word.
  *
  * The string names are the ones `expo-font` registers; they only exist once
  * the fonts have loaded, which is why the splash is held until they do.
  * ───────────────────────────────────────────────────────────────────────── */
 export const Fonts = {
   display: 'SecularOne_400Regular',
-  body: 'Assistant_400Regular',
-  bodyMedium: 'Assistant_500Medium',
-  bodyBold: 'Assistant_700Bold',
+  body: 'Rubik_400Regular',
+  bodyMedium: 'Rubik_500Medium',
+  bodyBold: 'Rubik_700Bold',
   mono: Platform.select({ ios: 'ui-monospace', default: 'monospace' }),
 } as const;
 

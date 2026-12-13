@@ -52,7 +52,7 @@ export function ThemedText({
 /* ─────────────────────────────────────────────────────────────────────────
  * A note on weights.
  *
- * Assistant is loaded as three separate files — regular, medium, bold — and
+ * Rubik is loaded as three separate files — regular, medium, bold — and
  * each is a distinct `fontFamily` string. That is how custom fonts work in
  * React Native: `fontWeight` does *not* select between loaded faces, and
  * setting it on top of a custom family either does nothing (iOS) or makes

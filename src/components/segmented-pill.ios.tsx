@@ -44,7 +44,7 @@ export function SegmentedPill<T extends string>({ options, value, onChange }: Se
         // pinned to the leading edge — which under `forceRTL` is the right.
         // Filling the width and centring is what makes it read as one
         // control spanning the screen instead of a stray widget in a corner.
-        modifiers={[pickerStyle('segmented'), frame({ maxWidth: SEGMENTED_MAX_WIDTH, height: SEGMENTED_HEIGHT, alignment: 'center' })]}>
+        modifiers={[pickerStyle('segmented'), frame({ maxWidth: SEGMENTED_MAX_WIDTH, minHeight: SEGMENTED_HEIGHT, maxHeight: SEGMENTED_HEIGHT, alignment: 'center' })]}>
         {options.map((option) => (
           // The `tag` modifier is what `selection`/`onSelectionChange`
           // match against — without it SwiftUI has no value to report.

@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { PressableScale } from './pressable-scale';
 import { ShowPoster } from './show-poster';
 import { ThemedText } from './themed-text';
 
@@ -46,9 +47,20 @@ export function ShowCard({ show, width = SHOW_CARD_WIDTH, shape = 'poster' }: Sh
   const next = nextUpcomingShowtime(show.showtimes);
 
   return (
-    <Pressable
+    // `PressableScale`, not a `Pressable` that dims. The component exists for
+    // exactly this and says why in its own comment: fading a poster reads as
+    // "unavailable", scaling it reads as "you are touching this". On artwork
+    // the difference is stark, and this card is the app's primary target —
+    // every carousel and every row of the all-shows list is one of these.
+    //
+    // It also moves the press off the JS thread. The old `({ pressed })`
+    // callback re-rendered the card on touch-down, which on this component
+    // means a re-render inside a list that is very often still settling from
+    // a scroll — the one case where a JS-driven press visibly lags the
+    // finger.
+    <PressableScale
       onPress={() => router.push({ pathname: '/show/[id]', params: { id: show.id } })}
-      style={({ pressed }) => [styles.container, { width }, pressed && styles.pressed]}
+      style={[styles.container, { width }]}
       accessibilityRole="button"
       accessibilityLabel={show.name}>
       {/* `ShowPoster`, not a bare `<Image>`: it owns the caching props and
@@ -72,16 +84,13 @@ export function ShowCard({ show, width = SHOW_CARD_WIDTH, shape = 'poster' }: Sh
           </ThemedText>
         )}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     gap: Spacing.one,
-  },
-  pressed: {
-    opacity: 0.7,
   },
   image: {
     // Follows the card rather than pinning its own width, so the same

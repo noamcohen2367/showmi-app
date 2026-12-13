@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 17,
     lineHeight: 22,
-    // Naming the bold face rather than setting `fontWeight`: Assistant is
+    // Naming the bold face rather than setting `fontWeight`: Rubik is
     // loaded as three separate families, and a weight on top of a custom
     // family is either ignored or faked. See `themed-text.tsx`.
     fontFamily: Fonts.bodyBold,

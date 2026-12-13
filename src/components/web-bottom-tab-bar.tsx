@@ -1,15 +1,13 @@
-import { GlassView } from 'expo-glass-effect';
 import { type TabListProps } from 'expo-router/ui';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MaxContentWidth, Spacing, WebBottomTabBarHeight } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { Colors, MaxContentWidth, Spacing, WebBottomTabBarHeight } from '@/constants/theme';
 
 /**
  * Narrow-viewport (mobile web, < `WebNavBreakpoint`) navigation chrome: a
  * floating bottom tab bar visually consistent with the native tab bars —
- * same 4 items, same accent active tint, same glass background.
+ * same 4 items, same active tint, on the flat `tabBar` surface.
  *
  * Floats inset from the screen edges with fully rounded ends, rather than
  * spanning the full width pinned to the bottom. That matches what iOS 26
@@ -24,7 +22,6 @@ import { useTheme } from '@/hooks/use-theme';
  * this way rather than rendered here directly.
  */
 export function WebBottomTabBar({ children, style, ...rest }: TabListProps) {
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
@@ -36,40 +33,14 @@ export function WebBottomTabBar({ children, style, ...rest }: TabListProps) {
       // to the pointer now that it no longer fills that width.
       pointerEvents="box-none"
       style={[styles.wrapper, { paddingBottom: insets.bottom + FLOAT_INSET }, style]}>
-      {/*
-        `GlassView` renders true iOS Liquid Glass only on iOS; the very same
-        component degrades to a plain `View` on Android and web (see
-        `expo-glass-effect`'s own fallback implementation), which is why we
-        also set an explicit translucent `backgroundColor` + a CSS
-        `backdropFilter` blur below — that's the "solid/blurred" graceful
-        degradation for browsers, layered so it also survives browsers that
-        don't support `backdrop-filter` (they just get the solid tint).
-      */}
-      <GlassView
-        glassEffectStyle="regular"
-        tintColor={theme.background}
-        style={[
-          styles.bar,
-          {
-            backgroundColor: theme.background + 'CC',
-            height: WebBottomTabBarHeight,
-            borderColor: theme.backgroundElement,
-          },
-          webBlurStyle,
-        ]}>
+      {/* Flat: a solid surface and a 1px edge, no glass and no backdrop
+          blur — the same matte set as the sign-in and profile screens. */}
+      <View style={[styles.bar, { height: WebBottomTabBarHeight }]}>
         <View style={styles.content}>{children}</View>
-      </GlassView>
+      </View>
     </View>
   );
 }
-
-// `backdropFilter` isn't part of React Native's style types (it's a
-// web-only CSS property), but react-native-web forwards unrecognized
-// camelCase style keys straight through to the DOM element's inline style,
-// so this still produces a real blur in browsers that support it and is
-// simply ignored elsewhere.
-const webBlurStyle =
-  Platform.OS === 'web' ? ({ backdropFilter: 'blur(20px)' } as unknown as object) : null;
 
 /** How far the floating bar sits in from the screen's edges. */
 const FLOAT_INSET = Spacing.three;
@@ -88,9 +59,9 @@ const styles = StyleSheet.create({
     // semicircles at any height rather than a fixed radius that would stop
     // matching if `WebBottomTabBarHeight` changed.
     borderRadius: WebBottomTabBarHeight / 2,
-    borderWidth: StyleSheet.hairlineWidth,
-    // Clips the glass to the rounded ends — without it the effect renders as
-    // a rectangle behind the curve on the plain-`View` fallback path.
+    borderWidth: 1,
+    borderColor: Colors.flatHairline,
+    backgroundColor: Colors.tabBar,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',

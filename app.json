@@ -9,7 +9,7 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "icon": "./assets/showmi-logo.icon",
-      "bundleIdentifier": "com.showmi.app",
+      "bundleIdentifier": "com.noamcohen.showmi",
       "infoPlist": {
         "CFBundleDevelopmentRegion": "he",
         "CFBundleLocalizations": [
@@ -58,8 +58,7 @@
       "expo-image",
       "expo-status-bar",
       "expo-web-browser",
-      "expo-secure-store",
-      "./plugins/with-ios-scene-lifecycle"
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

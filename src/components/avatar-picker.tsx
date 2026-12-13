@@ -1,12 +1,12 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { FigureIcon } from './figure-icon';
 import { ThemedText } from './themed-text';
 
-import { Colors, Spacing } from '@/constants/theme';
+import { Colors, Fonts, Spacing } from '@/constants/theme';
 
 const SIZE = 96;
 
@@ -78,34 +78,45 @@ export function AvatarPicker({
         disabled={busy}
         accessibilityRole="button"
         accessibilityLabel={shown ? 'החלפת תמונת הפרופיל' : 'הוספת תמונת פרופיל'}
-        style={({ pressed }) => [styles.circle, pressed && styles.pressed]}>
-        {shown ? (
-          <Image source={{ uri: shown }} style={styles.image} contentFit="cover" transition={150} />
-        ) : (
-          // The logo's figure rather than a camera glyph: it is what stands
-          // in for a person everywhere else in the app, so an empty avatar
-          // looks like a person without a photo rather than like a control.
-          <FigureIcon size={SIZE * 0.55} color={Colors.textSecondary} />
-        )}
+        style={({ pressed }) => [styles.frame, pressed && styles.pressed]}>
+        {/* The circle clips; the badge sits outside it, on its edge, so the
+            two are siblings rather than one inside the other. */}
+        <View style={styles.circle}>
+          {shown ? (
+            <Image source={{ uri: shown }} style={styles.image} contentFit="cover" transition={150} />
+          ) : (
+            <Ionicons name="person-outline" size={SIZE * 0.42} color={Colors.flatTextSoft} />
+          )}
 
-        {busy ? (
-          <View style={styles.busy}>
-            <ActivityIndicator color={Colors.onImage} />
-          </View>
-        ) : null}
+          {busy ? (
+            <View style={styles.busy}>
+              <ActivityIndicator color={Colors.onImage} />
+            </View>
+          ) : null}
+        </View>
+
+        <View style={styles.badge}>
+          <Ionicons name="camera-outline" size={15} color={Colors.text} />
+        </View>
       </Pressable>
 
-      <ThemedText type="small" themeColor="primary" onPress={() => void pick()}>
+      <ThemedText style={styles.label} onPress={() => void pick()}>
         {shown ? 'החלפת תמונה' : 'הוספת תמונה'}
       </ThemedText>
     </View>
   );
 }
 
+const BADGE = 28;
+
 const styles = StyleSheet.create({
   wrap: {
     alignItems: 'center',
     gap: Spacing.two,
+  },
+  frame: {
+    width: SIZE,
+    height: SIZE,
   },
   circle: {
     width: SIZE,
@@ -114,9 +125,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    backgroundColor: Colors.glass,
+    backgroundColor: Colors.flatSurface,
     borderWidth: 1,
-    borderColor: Colors.glassBorder,
+    borderColor: Colors.flatHairline,
+  },
+  badge: {
+    position: 'absolute',
+    bottom: 0,
+    // `start`, not `right`: under the app's forced RTL, RN swaps left and
+    // right, so the physical bottom-right corner is the start edge.
+    start: 0,
+    width: BADGE,
+    height: BADGE,
+    borderRadius: BADGE / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.flatSurface,
+    borderWidth: 1,
+    borderColor: Colors.flatHairline,
+  },
+  label: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: Fonts.bodyMedium,
+    color: Colors.flatTextSecondary,
   },
   image: {
     width: '100%',

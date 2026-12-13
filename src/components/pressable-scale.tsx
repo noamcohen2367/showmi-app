@@ -11,9 +11,15 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 /** How far a card sinks while held. Small on purpose — see below. */
 const PRESSED_SCALE = 0.97;
 
-/** Down fast enough to feel like a response, up slowly enough to be seen. */
-const DOWN_MS = 90;
-const UP_MS = 160;
+/**
+ * Down fast enough to feel like a response, up slowly enough to be seen.
+ *
+ * Both were a third longer and read as lag rather than as feedback — a
+ * press animation is only doing its job while it is faster than the user's
+ * own sense of having touched something.
+ */
+const DOWN_MS = 60;
+const UP_MS = 110;
 
 type PressableScaleProps = Omit<PressableProps, 'style'> & {
   style?: StyleProp<ViewStyle>;

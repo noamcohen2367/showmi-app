@@ -2,7 +2,7 @@
 
 # showmi
 
-An Expo app (SDK 57, React Native 0.86, expo-router, TypeScript) that aggregates
+An Expo app (SDK 58, React Native 0.88, expo-router, TypeScript) that aggregates
 Israeli theater schedules, plus a separate scraper that fills its database.
 
 Hebrew is the product language and the app is RTL throughout (`I18nManager.forceRTL`
@@ -140,7 +140,7 @@ ambient gradient's alpha ranges in `src/constants/gradient-palette.ts` are
 tuned to `primary`'s *luminance*, so re-derive the documented contrast ratios
 if the hue changes.
 
-**Fonts.** Secular One (display) and Assistant (body, three weights), loaded
+**Fonts.** Secular One (display) and Rubik (body, three weights), loaded
 in `src/app/_layout.tsx`. Custom fonts do not respond to `fontWeight` — each
 weight is its own `fontFamily`, so name the face (`Fonts.bodyBold`) and never
 set a weight. `TextInput` does not inherit from `ThemedText`; every input
@@ -150,15 +150,17 @@ spells out `fontFamily: Fonts.body`.
 of AI authorship removed, and a privacy policy, terms page and accessibility
 statement.
 
-**`app.json` carries a `UIApplicationSceneManifest` under `ios.infoPlist`, and
-it must stay.** iOS 26 turned "app has not adopted the UIScene lifecycle" from
-a warning into a trap: built against the iOS 26+ SDK, the app crashed on a
-real iOS 27 device the instant UIKit created the window — splash, then gone —
-while running fine on an iOS 17.5 simulator, where the check does not exist.
-Nothing in `node_modules` adopts scenes (Expo 57 / RN 0.86.3 still create the
-window the legacy way in `AppDelegate.swift`), so declaring the manifest is
-what satisfies the check. Remove it when Expo ships real scene support, not
-before.
+**The UIScene life cycle is Expo's job now — do not add it back by hand.**
+iOS 26 turned "app has not adopted the UIScene lifecycle" from a warning into a
+trap: built against the iOS 26+ SDK, the app crashed on a real iOS 27 device
+the instant UIKit created the window — splash, then gone — while running fine
+on an iOS 17.5 simulator, where the check does not exist. Under SDK 57 a local
+config plugin (`plugins/with-ios-scene-lifecycle.js`) wired up a
+`SceneDelegate`. SDK 58's prebuild template generates `SceneDelegate.swift`,
+the `UIApplicationSceneManifest` and the `ExpoReactNativeFactoryProvider`
+conformance itself, so the plugin was deleted. Bringing it back would
+overwrite Expo's `SceneDelegate.swift` and declare that conformance twice,
+which does not compile.
 
 **`npx expo prebuild` wipes `DEVELOPMENT_TEAM` from the Xcode project.**
 Signing set by hand in Xcode does not survive a regeneration. `expo run:ios`

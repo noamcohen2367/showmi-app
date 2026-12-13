@@ -20,7 +20,15 @@ import { ThemedView } from './themed-view';
 import { FollowButton } from './follow-button';
 
 import { BackChevron } from '@/constants/icons';
-import { BottomTabInset, Colors, MaxContentWidth, posterTint, Radius, Spacing } from '@/constants/theme';
+import {
+  BottomTabInset,
+  Colors,
+  Fonts,
+  MaxContentWidth,
+  posterTint,
+  Radius,
+  Spacing,
+} from '@/constants/theme';
 import { fetchPublicProfile, fetchPublicWatchlist, type PublicWatchlist } from '@/data/profile';
 import { useAuth } from '@/hooks/use-auth';
 import { useFollowCounts } from '@/hooks/use-follow-counts';
@@ -260,6 +268,12 @@ export function ProfileScreen(props: ProfileScreenProps) {
     };
   }
 
+  // Signed out, your own profile has nothing to show but a way in — so it
+  // gets its own plain screen rather than an empty spotlight header.
+  if (state.phase === 'signedOut') {
+    return <SignedOutProfile />;
+  }
+
   return (
     <ThemedView style={styles.container}>
       {/* Mounted per screen, and that is not the duplication it looks like.
@@ -367,12 +381,6 @@ export function ProfileScreen(props: ProfileScreenProps) {
         <View style={styles.body}>
           {state.phase === 'loading' ? (
             <ActivityIndicator color={Colors.primary} style={styles.spinner} />
-          ) : state.phase === 'signedOut' ? (
-            <Message
-              title="אין עדיין חשבון"
-              text="התחברו כדי לשמור הצגות שראיתם ולראות מה אחרים ראו."
-              action={{ label: 'התחברות', onPress: () => router.push('/sign-in') }}
-            />
           ) : state.phase === 'missing' ? (
             <Message title="הפרופיל לא נמצא" text="ייתכן ששם המשתמש שגוי, או שהפרופיל הזה סגור." />
           ) : state.phase === 'failed' ? (
@@ -519,6 +527,49 @@ function CustomPoster({ id }: { id: string }) {
   return (
     <View style={[styles.poster, styles.customPoster, { backgroundColor: from }]}>
       <FigureIcon size={32} color={Colors.onImage} />
+    </View>
+  );
+}
+
+/**
+ * Your own profile, with nobody signed in.
+ *
+ * Flat, from the same matte set as sign-in: a solid ground with no spotlight
+ * beams, and the way in centred where a thumb reaches it.
+ */
+function SignedOutProfile() {
+  const router = useRouter();
+
+  return (
+    <View style={styles.flatContainer}>
+      <SafeAreaView edges={['top']} style={styles.flatSafeArea}>
+        <View style={styles.bar}>
+          <Pressable
+            onPress={() => router.push('/settings')}
+            accessibilityRole="button"
+            accessibilityLabel="הגדרות"
+            hitSlop={Spacing.two}
+            style={({ pressed }) => [styles.flatIconButton, pressed && styles.pressed]}>
+            <Ionicons name="settings-outline" size={20} color={Colors.text} />
+          </Pressable>
+        </View>
+
+        <View style={styles.flatCenter}>
+          <View style={styles.flatAvatar}>
+            <Ionicons name="person-outline" size={38} color={Colors.text} />
+          </View>
+          <ThemedText style={styles.flatTitle}>אין עדיין חשבון</ThemedText>
+          <ThemedText style={styles.flatBody}>
+            התחברו כדי לשמור הצגות שראיתם ולראות מה אחרים ראו.
+          </ThemedText>
+          <Pressable
+            onPress={() => router.push('/sign-in')}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.flatCta, pressed && styles.flatCtaPressed]}>
+            <ThemedText style={styles.flatCtaLabel}>התחברות</ThemedText>
+          </Pressable>
+        </View>
+      </SafeAreaView>
     </View>
   );
 }
@@ -670,5 +721,79 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
+  },
+  flatContainer: {
+    flex: 1,
+    backgroundColor: Colors.flatBackground,
+  },
+  flatSafeArea: {
+    flex: 1,
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+  },
+  flatIconButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.flatSurface,
+    borderWidth: 1,
+    borderColor: Colors.flatHairline,
+  },
+  flatCenter: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.three,
+    paddingHorizontal: Spacing.four,
+    // Clears the tab bar, so "centre" means the centre of what is visible.
+    paddingBottom: BottomTabInset + Spacing.four,
+  },
+  flatAvatar: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.flatSurface,
+    borderWidth: 1,
+    borderColor: Colors.flatHairline,
+    marginBottom: Spacing.one,
+  },
+  flatTitle: {
+    fontSize: 26,
+    lineHeight: 32,
+    fontFamily: Fonts.display,
+    color: Colors.text,
+    textAlign: 'center',
+  },
+  flatBody: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontFamily: Fonts.body,
+    color: Colors.flatTextSecondary,
+    textAlign: 'center',
+    maxWidth: 300,
+  },
+  flatCta: {
+    width: '100%',
+    maxWidth: 320,
+    height: 52,
+    marginTop: Spacing.two,
+    borderRadius: Radius.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.cta,
+  },
+  flatCtaPressed: {
+    opacity: 0.85,
+  },
+  flatCtaLabel: {
+    fontSize: 16,
+    lineHeight: 20,
+    fontFamily: Fonts.bodyBold,
+    color: Colors.onCta,
   },
 });

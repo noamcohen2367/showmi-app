@@ -10,6 +10,8 @@ import { BAR_HEIGHT, HomeTopBar } from '@/components/home-top-bar';
 import { HorizontalShowSection } from '@/components/horizontal-show-section';
 import { PromoBanner } from '@/components/promo-banner';
 import Animated, {
+  FadeIn,
+  ReduceMotion,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
@@ -18,6 +20,7 @@ import Animated, {
 import { ShowCard } from '@/components/show-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Duration, Ease } from '@/constants/motion';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { usePersonalFeed } from '@/hooks/use-personal-feed';
@@ -49,6 +52,26 @@ type TabPressNavigation = {
  */
 const TOP_BAR_HEIGHT = Spacing.two + BAR_HEIGHT + Spacing.three;
 const TOP_BAR_COLLAPSE_DISTANCE = 64;
+
+/**
+ * The fade that bridges a hard cut.
+ *
+ * Built once, at module scope, and not inline in the JSX: an inline
+ * `FadeIn.duration(…)` chain constructs a new builder on every render, which
+ * is what the Reanimated docs tell you not to do.
+ *
+ * Opacity only — deliberately no `FadeInDown` or any other travel. This fades
+ * in content the user is *waiting for*, and moving it would mean the feed
+ * arrives at its final position later than it arrives on screen. Travel is
+ * right for something that appears beside what you are already reading; it is
+ * wrong for the thing you opened the app to see.
+ *
+ * `ReduceMotion.System` because an opacity fade is the mildest thing this
+ * could be, and the setting still gets to turn it off.
+ */
+const ENTRANCE = FadeIn.duration(Duration.entry)
+  .easing(Ease.out)
+  .reduceMotion(ReduceMotion.System);
 
 /**
  * Tab 1 — Home/Discover (`app/(tabs)/index.tsx`).
@@ -120,6 +143,24 @@ export default function DiscoverScreen() {
   // does narrow to a single city, the pill says so on its own.
   const isFiltering = dateFilter.kind !== 'none' || categoryFilter.length > 0;
 
+  /**
+   * Whether this render is the one where the filter flipped.
+   *
+   * The header below animates on the *swap*, not on arrival. Without this it
+   * animates on both — and on arrival it is already inside the screen's own
+   * entrance, where two nested opacity fades multiply: each is a strong
+   * ease-out on its own, but their product starts at zero velocity, which is
+   * the slow start an ease-out exists to avoid.
+   *
+   * Render-phase state sync rather than an effect, the same pattern
+   * `date-filter-sheet.tsx` and `show-poster.tsx` use to react to a changed
+   * prop. An effect would land a frame after the element it needs to describe
+   * has already mounted.
+   */
+  const [lastFiltering, setLastFiltering] = useState(isFiltering);
+  const filterJustChanged = lastFiltering !== isFiltering;
+  if (filterJustChanged) setLastFiltering(isFiltering);
+
   const listRef = useRef<FlatList<Show>>(null);
   // `useNavigation` is generic, so the shape below is what types the event
   // name. `NativeTabs` does emit `tabPress` — its own
@@ -188,90 +229,127 @@ export default function DiscoverScreen() {
           costs no layout and takes no touches. */}
       <AnimatedGradientBackground />
 
-      {/* Floats over the list rather than sitting above it in flow, which
-          is what lets the feed scroll *underneath* — up past the bar and on
-          under the dynamic island — instead of starting below a reserved
-          band and stopping at it.
+      {/* Everything except the background fades in together, once, when the
+          feed arrives.
 
-          It is also outside the list, so it is not rebuilt every time the
-          list header re-renders, and can fold away independently of the
-          content moving under it.
+          What this replaces is a hard cut: `status === 'loading'` renders a
+          centred spinner and nothing else, and the moment the fetch lands,
+          that is swapped for a populated screen — banner, four carousels, a
+          list. Nothing bridged the two, so the screen the user actually waits
+          for every cold start appeared by teleporting into place.
 
-          Driven by scroll position rather than a timer, the same way the
-          search screen's large title is: it tracks the finger and reverses
-          the moment you scroll back, instead of playing an animation at
-          you. */}
-      <Animated.View
-        style={[styles.topBar, { paddingTop: insets.top + Spacing.two }, topBarStyle]}>
-        <HomeTopBar
-          locationLabel={locationLabel}
-          dateFilter={dateFilter}
-          categoryFilter={categoryFilter}
-          onOpenDateFilter={() => setDateSheetOpen(true)}
-          onOpenCategoryFilter={() => setCategorySheetOpen(true)}
-          onClearAll={() => {
-            setDateFilter(NO_DATE_FILTER);
-            setCategoryFilter([]);
-          }}
+          The gradient is deliberately *outside* this. It is already on screen
+          during the loading state (`CenteredState` mounts its own), so fading
+          it in here would dip it towards transparent over nothing and flash
+          the window black at the exact moment this is meant to smooth. */}
+      <Animated.View style={styles.fill} entering={ENTRANCE}>
+        {/* Floats over the list rather than sitting above it in flow, which
+            is what lets the feed scroll *underneath* — up past the bar and on
+            under the dynamic island — instead of starting below a reserved
+            band and stopping at it.
+
+            It is also outside the list, so it is not rebuilt every time the
+            list header re-renders, and can fold away independently of the
+            content moving under it.
+
+            Driven by scroll position rather than a timer, the same way the
+            search screen's large title is: it tracks the finger and reverses
+            the moment you scroll back, instead of playing an animation at
+            you. */}
+        <Animated.View
+          style={[styles.topBar, { paddingTop: insets.top + Spacing.two }, topBarStyle]}>
+          <HomeTopBar
+            locationLabel={locationLabel}
+            dateFilter={dateFilter}
+            categoryFilter={categoryFilter}
+            onOpenDateFilter={() => setDateSheetOpen(true)}
+            onOpenCategoryFilter={() => setCategorySheetOpen(true)}
+            onClearAll={() => {
+              setDateFilter(NO_DATE_FILTER);
+              setCategoryFilter([]);
+            }}
+          />
+        </Animated.View>
+
+        <DateFilterSheet
+          visible={dateSheetOpen}
+          onClose={() => setDateSheetOpen(false)}
+          value={dateFilter}
+          onApply={setDateFilter}
+        />
+
+        <CategoryFilterSheet
+          visible={categorySheetOpen}
+          onClose={() => setCategorySheetOpen(false)}
+          categories={feed.categories}
+          value={categoryFilter}
+          onApply={setCategoryFilter}
+        />
+
+        <Animated.FlatList
+          ref={listRef}
+          style={styles.list}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          data={filteredShows}
+          keyExtractor={(show) => show.id}
+          // One per row, in the 16:9 a film gets in a library rather than the
+          // 2:3 a poster is printed at. The carousels above are a shelf to
+          // scan; this is a list to read down, and the wide crop is what
+          // makes the two read as different jobs rather than as the same grid
+          // twice.
+          renderItem={({ item }) => (
+            <View style={styles.listItemWrapper}>
+              <ShowCard show={item} width="100%" shape="wide" />
+            </View>
+          )}
+          // The content starts below the floating bar rather than the list
+          // starting below it. Same resting position, but the feed now owns
+          // the whole screen and scrolls up through it.
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingTop: insets.top + TOP_BAR_HEIGHT },
+          ]}
+          // Filtering swaps the whole screen from browsing to results. The
+          // carousels are curated subsets that ignore the filter entirely, so
+          // leaving them up made most of the screen sit unchanged while the
+          // user watched — which reads as the filter not working at all.
+          //
+          // Which is exactly why the swap needs a bridge. This header is the
+          // banner plus four carousels in one state and a single count line in
+          // the other: most of the screen's height appears or disappears on one
+          // tap, and it used to do it between two frames.
+          //
+          // The `key` is what makes the fade happen at all. Without it React
+          // reconciles the two branches as the same position and only swaps the
+          // children, so nothing mounts and `entering` never runs. With it, the
+          // old header unmounts and the new one arrives — which is what the
+          // user is being shown.
+          //
+          // `entering` is conditional; see `filterJustChanged` for why it has to
+          // be off on the first render.
+          ListHeaderComponent={
+            isFiltering ? (
+              <Animated.View
+                key="results"
+                entering={filterJustChanged ? ENTRANCE : undefined}>
+                <ResultsHeader count={filteredShows.length} />
+              </Animated.View>
+            ) : (
+              <Animated.View
+                key="feed"
+                entering={filterJustChanged ? ENTRANCE : undefined}>
+                <FeedHeader feed={feed} />
+              </Animated.View>
+            )
+          }
+          ListEmptyComponent={
+            <ThemedText themeColor="textSecondary" style={styles.emptyFilterText}>
+              {emptyMessage(dateFilter, categoryFilter)}
+            </ThemedText>
+          }
         />
       </Animated.View>
-
-      <DateFilterSheet
-        visible={dateSheetOpen}
-        onClose={() => setDateSheetOpen(false)}
-        value={dateFilter}
-        onApply={setDateFilter}
-      />
-
-      <CategoryFilterSheet
-        visible={categorySheetOpen}
-        onClose={() => setCategorySheetOpen(false)}
-        categories={feed.categories}
-        value={categoryFilter}
-        onApply={setCategoryFilter}
-      />
-
-      <Animated.FlatList
-        ref={listRef}
-        style={styles.list}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        data={filteredShows}
-        keyExtractor={(show) => show.id}
-        // One per row, in the 16:9 a film gets in a library rather than the
-        // 2:3 a poster is printed at. The carousels above are a shelf to
-        // scan; this is a list to read down, and the wide crop is what
-        // makes the two read as different jobs rather than as the same grid
-        // twice.
-        renderItem={({ item }) => (
-          <View style={styles.listItemWrapper}>
-            <ShowCard show={item} width="100%" shape="wide" />
-          </View>
-        )}
-        // The content starts below the floating bar rather than the list
-        // starting below it. Same resting position, but the feed now owns
-        // the whole screen and scrolls up through it.
-        contentContainerStyle={[
-          styles.listContent,
-          { paddingTop: insets.top + TOP_BAR_HEIGHT },
-        ]}
-        // Filtering swaps the whole screen from browsing to results. The
-        // carousels are curated subsets that ignore the filter entirely, so
-        // leaving them up made most of the screen sit unchanged while the
-        // user watched — which reads as the filter not working at all.
-        ListHeaderComponent={
-          isFiltering ? (
-            <ResultsHeader count={filteredShows.length} />
-          ) : (
-            <FeedHeader feed={feed} />
-          )
-        }
-        ListEmptyComponent={
-          <ThemedText themeColor="textSecondary" style={styles.emptyFilterText}>
-            {emptyMessage(dateFilter, categoryFilter)}
-          </ThemedText>
-        }
-      />
     </View>
   );
 }
@@ -370,6 +448,11 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
+  },
+  // The wrapper that fades in. It has to claim the height the list used to
+  // claim from the root directly, or everything inside it collapses.
+  fill: {
+    flex: 1,
   },
   list: {
     flex: 1,

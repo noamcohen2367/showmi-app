@@ -64,6 +64,11 @@ export function AnimatedSplashOverlay() {
           scheduleOnRN(setVisible, false);
         }
       })}
+      // It sits above everything at zIndex 1000 until the fade's callback
+      // unmounts it. If that callback never fires — an interrupted or
+      // skipped animation — the layer would stay, fully transparent, eating
+      // every tap in the app. While fading it has nothing to press anyway.
+      pointerEvents="none"
       style={styles.splashOverlay}>
       {image}
     </Animated.View>

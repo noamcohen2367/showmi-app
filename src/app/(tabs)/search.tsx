@@ -13,6 +13,7 @@ import {
   Pressable,
   StyleSheet,
   TextInput,
+  type TextInputInstance,
   View,
 } from 'react-native';
 import Animated, {
@@ -185,7 +186,7 @@ export default function SearchScreen() {
   // on. At rest the screen is for browsing; once the keyboard is up it is for
   // searching, and the category grid gives its space to results.
   const [focused, setFocused] = useState(false);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   // Scroll offset, kept on the UI thread so the title collapses in step with
   // the finger instead of a frame behind it.
@@ -447,7 +448,7 @@ function SearchField({
   onClear,
   placeholder,
 }: {
-  inputRef: RefObject<TextInput | null>;
+  inputRef: RefObject<TextInputInstance | null>;
   value: string;
   onChangeText: (value: string) => void;
   onFocus: () => void;

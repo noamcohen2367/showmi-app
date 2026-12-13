@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     // weight was the wrong way to say that, since bold is also how a
     // selected chip announces itself.
     //
-    // `Fonts.body` is the regular face by name, not a `fontWeight`: Assistant
+    // `Fonts.body` is the regular face by name, not a `fontWeight`: Rubik
     // is loaded as three separate families, and a weight on top of a custom
     // family is either ignored or faked. See `themed-text.tsx`.
     fontSize: 17,

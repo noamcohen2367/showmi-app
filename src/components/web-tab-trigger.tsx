@@ -1,4 +1,5 @@
 import { type TabTriggerSlotProps } from 'expo-router/ui';
+import type { ComponentRef, Ref } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from './themed-text';
@@ -28,7 +29,7 @@ type WebTabTriggerProps = TabTriggerSlotProps & {
  * both point the same `tab` config and the same focus state through the same
  * icon/label/color logic, just arranged differently via `variant`.
  */
-export function WebTabTrigger({ tab, variant, isFocused, ...pressableProps }: WebTabTriggerProps) {
+export function WebTabTrigger({ tab, variant, isFocused, ref, ...pressableProps }: WebTabTriggerProps) {
   const theme = useTheme();
   // `family` is Ionicons for most tabs, but a tab can opt into a different
   // vector-icon family when Ionicons has no matching glyph (see Profile in
@@ -36,8 +37,8 @@ export function WebTabTrigger({ tab, variant, isFocused, ...pressableProps }: We
   // with the one Android renders via `NativeTabs.Trigger.VectorIcon`.
   const Icon = tab.vectorIcon.family;
   const iconName = isFocused ? tab.vectorIcon.selected : tab.vectorIcon.default;
-  // Brand accent tint for the active tab, matching the native tab bars.
-  const tintColor = isFocused ? theme.primary : theme.textSecondary;
+  // The active tab's accent, matching the native tab bars.
+  const tintColor = isFocused ? theme.tabActive : theme.flatTextHint;
 
   return (
     // Spread first, then declare `style` explicitly below so our own
@@ -45,18 +46,21 @@ export function WebTabTrigger({ tab, variant, isFocused, ...pressableProps }: We
     // slot injected into `pressableProps.style`.
     <Pressable
       {...pressableProps}
+      // expo-router types the slot ref as a `View` ref; RN 0.87+ types
+      // Pressable's as `ReactNativeElement`. Same object at runtime.
+      ref={ref as unknown as Ref<ComponentRef<typeof Pressable>>}
       accessibilityRole="tab"
       accessibilityLabel={tab.label}
       accessibilityState={{ selected: isFocused }}
       style={({ pressed }) => [
         variant === 'bottom' ? styles.bottomItem : styles.sidebarItem,
-        isFocused && { backgroundColor: theme.primarySoft },
+        isFocused && { backgroundColor: theme.tabActiveSurface },
         pressed && styles.pressed,
       ]}>
       <Icon name={iconName} size={variant === 'bottom' ? 22 : 20} color={tintColor} />
       <ThemedText
         type={variant === 'bottom' ? 'small' : 'default'}
-        themeColor={isFocused ? 'primary' : 'textSecondary'}
+        themeColor={isFocused ? 'tabActive' : 'flatTextHint'}
         style={variant === 'bottom' ? styles.bottomLabel : styles.sidebarLabel}
         numberOfLines={1}>
         {tab.label}
