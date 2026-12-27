@@ -63,3 +63,7 @@ example
 
 # Supabase CLI scratch
 supabase/.temp/
+
+# Playwright audit screenshots: large and regenerable, kept local only.
+docs/mobile-audit/
+docs/web-audit/
