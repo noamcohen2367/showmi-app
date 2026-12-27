@@ -73,7 +73,11 @@ function verifyFailureMessage(error: AuthError): string {
   }
 }
 
-/** The length of the code in the mail — Supabase's "Email OTP Length". */
+/**
+ * The length of the code in the mail. Must equal the project's "Email OTP
+ * Length" (Auth > Sign In / Providers > Email), which is set to 6: a
+ * mismatch cuts the code short and every attempt fails as a wrong code.
+ */
 const CODE_LENGTH = 6;
 
 type Phase =
@@ -328,6 +332,10 @@ export default function SignInScreen() {
                     keyboardType="number-pad"
                     textContentType="oneTimeCode"
                     autoComplete="one-time-code"
+                    // Off, so nothing second-guesses a string of digits.
+                    autoCorrect={false}
+                    autoCapitalize="none"
+                    spellCheck={false}
                     maxLength={CODE_LENGTH + 2}
                     editable={!verifying}
                   />
@@ -562,7 +570,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     writingDirection: 'ltr',
     fontSize: 24,
-    letterSpacing: 8,
+    letterSpacing: 6,
     fontFamily: Fonts.bodyMedium,
     fontVariant: ['tabular-nums'],
   },
