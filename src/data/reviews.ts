@@ -271,3 +271,49 @@ export function summarise(reviews: Review[]): ReviewSummary {
       : null,
   };
 }
+
+/** One show's standing among everyone's reviews. */
+export type ShowStanding = { showId: string; average: number; count: number };
+
+let standings: { at: number; rows: Promise<ShowStanding[]> } | null = null;
+
+/**
+ * Every reviewed show with its average rating, best first — the Home
+ * screen's top-rated row.
+ *
+ * Two columns of every review, averaged here rather than in a view: the
+ * table is small, `anon` can already read it, and a view would be a
+ * migration for something the client can do in a loop. Revisit once the
+ * table is large enough that shipping every rating is wasteful.
+ *
+ * Ordered by average, then by how many people agree, so one five-star review
+ * does not quietly outrank twenty four-and-a-half ones of the same average.
+ * Cached like the catalogue, and a failure is not cached.
+ */
+export function fetchShowStandings(): Promise<ShowStanding[]> {
+  if (standings && Date.now() - standings.at < CACHE_TTL_MS) return standings.rows;
+
+  const rows = (async () => {
+    const { data, error } = await supabase.from('reviews').select('show_id, rating');
+    if (error) throw error;
+
+    const totals = new Map<string, { sum: number; count: number }>();
+    for (const row of (data ?? []) as { show_id: string; rating: number }[]) {
+      const total = totals.get(row.show_id) ?? { sum: 0, count: 0 };
+      total.sum += row.rating;
+      total.count += 1;
+      totals.set(row.show_id, total);
+    }
+
+    return [...totals]
+      .map(([showId, { sum, count }]) => ({ showId, average: sum / count, count }))
+      .sort((a, b) => b.average - a.average || b.count - a.count);
+  })();
+
+  const entry = { at: Date.now(), rows };
+  standings = entry;
+  rows.catch(() => {
+    if (standings === entry) standings = null;
+  });
+  return rows;
+}

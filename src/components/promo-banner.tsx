@@ -1,7 +1,10 @@
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
+  Pressable,
   StyleSheet,
   View,
   type NativeScrollEvent,
@@ -12,6 +15,9 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 
+import { ThemedText } from './themed-text';
+
+import { withAlpha } from '@/constants/gradient-palette';
 import { Spacing } from '@/constants/theme';
 import type { Promo } from '@/data/shows';
 import { useTheme } from '@/hooks/use-theme';
@@ -88,6 +94,12 @@ type PromoBannerProps = {
  * `ShowCard`/`ShowListItem`.
  */
 export function PromoBanner({ promos }: PromoBannerProps) {
+  const theme = useTheme();
+  const router = useRouter();
+  const captionText = {
+    color: theme.onImage,
+    textShadowColor: withAlpha(theme.scrim, 0.45),
+  };
   const [containerWidth, setContainerWidth] = useState(0);
   const activeIndex = useSharedValue(0);
   const listRef = useRef<FlatList<Promo>>(null);
@@ -179,7 +191,14 @@ export function PromoBanner({ promos }: PromoBannerProps) {
             })}
             ItemSeparatorComponent={() => <View style={styles.cardSeparator} />}
             renderItem={({ item }) => (
-              <View style={{ width: cardWidth, height: cardHeight }}>
+              <Pressable
+                onPress={() => router.push({ pathname: '/show/[id]', params: { id: item.showId } })}
+                accessibilityRole="button"
+                accessibilityLabel={[item.category, item.name].filter(Boolean).join(', ')}
+                style={({ pressed }) => [
+                  { width: cardWidth, height: cardHeight },
+                  pressed && styles.pressed,
+                ]}>
                 <Image
                   source={{ uri: item.imageUrl }}
                   style={styles.image}
@@ -191,7 +210,38 @@ export function PromoBanner({ promos }: PromoBannerProps) {
                   cachePolicy="memory-disk"
                   recyclingKey={item.id}
                 />
-              </View>
+                {/* Name and genre over the photo's foot, the way the
+                    "מוצעים עבורך" cards carry theirs — without the bookmark
+                    or the date, which the slide has no room to make legible.
+                    The scrim is what keeps white text readable over a photo
+                    nobody vetted. */}
+                <LinearGradient
+                  style={styles.scrim}
+                  pointerEvents="none"
+                  colors={[
+                    withAlpha(theme.scrim, 0),
+                    withAlpha(theme.scrim, 0.35),
+                    withAlpha(theme.scrim, 0.8),
+                  ]}
+                  locations={[0, 0.5, 1]}
+                />
+                <View style={styles.caption} pointerEvents="none">
+                  {item.category ? (
+                    <ThemedText
+                      type="small"
+                      style={[styles.captionLine, styles.captionGenre, captionText]}
+                      numberOfLines={1}>
+                      {item.category}
+                    </ThemedText>
+                  ) : null}
+                  <ThemedText
+                    type="smallBold"
+                    style={[styles.captionLine, styles.captionName, captionText]}
+                    numberOfLines={2}>
+                    {item.name}
+                  </ThemedText>
+                </View>
+              </Pressable>
             )}
           />
         )}
@@ -232,6 +282,32 @@ const styles = StyleSheet.create({
   image: {
     flex: 1,
     borderRadius: CARD_RADIUS,
+  },
+  pressed: {
+    opacity: 0.85,
+  },
+  scrim: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: CARD_RADIUS,
+  },
+  caption: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: Spacing.three,
+    gap: 2,
+  },
+  captionLine: {
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
+  },
+  captionGenre: {
+    opacity: 0.85,
+  },
+  captionName: {
+    fontSize: 20,
+    lineHeight: 26,
   },
   cardSeparator: {
     width: CARD_GAP,

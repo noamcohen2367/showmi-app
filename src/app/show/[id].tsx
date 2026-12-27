@@ -297,11 +297,21 @@ function ShowDetail({ show }: { show: Show }) {
           ) : null}
 
           <DetailRow icon="calendar-outline">
-            <ThemedText type="small">
-              {show.showtimes.length > 0
-                ? `${show.showtimes.length} מועדים קרובים`
-                : 'אין מועדים זמינים כרגע'}
-            </ThemedText>
+            {show.showtimes.length > 0 ? (
+              // Opens the same date picker as the booking bar: "N dates"
+              // is exactly where someone looks for the other dates.
+              <Pressable
+                onPress={() => setPickerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={`${show.showtimes.length} מועדים קרובים, פתיחת בחירת מועד`}
+                hitSlop={Spacing.two}>
+                <ThemedText type="small" themeColor="primary">
+                  {`${show.showtimes.length} מועדים קרובים`}
+                </ThemedText>
+              </Pressable>
+            ) : (
+              <ThemedText type="small">אין מועדים זמינים כרגע</ThemedText>
+            )}
           </DetailRow>
 
           {/* Last, below the facts. Somebody arriving at a show wants to know

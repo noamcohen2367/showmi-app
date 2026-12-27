@@ -24,6 +24,7 @@ import { Duration, Ease } from '@/constants/motion';
 import { BottomTabInset, Colors, MaxContentWidth, ScreenTitleSize, Spacing } from '@/constants/theme';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { usePersonalFeed } from '@/hooks/use-personal-feed';
+import { useTopRated } from '@/hooks/use-top-rated';
 import { NO_DATE_FILTER, showMatchesDateFilter, type DateFilter } from '@/utils/date-filter';
 import type { HomeFeed } from '@/data/shows';
 import type { Show } from '@/types/show';
@@ -274,7 +275,7 @@ export default function DiscoverScreen() {
             // the icon on the start (right) edge with the wordmark beside it.
             <View style={styles.brandRow}>
               <Image
-                source={require('@/assets/images/showmi-logo-small.png')}
+                source={require('@/assets/images/showmi-symbol-white-small.png')}
                 style={styles.brandLogo}
                 accessibilityIgnoresInvertColors
                 accessible={false}
@@ -430,6 +431,7 @@ function FeedHeader({ feed }: { feed: HomeFeed }) {
   // Per-user, and deliberately not part of `feed`: that one is cached and
   // shared by every screen, so personalised rows cannot live in it.
   const personal = usePersonalFeed();
+  const topRated = useTopRated(feed.all);
 
   return (
     <View style={styles.header}>
@@ -440,6 +442,9 @@ function FeedHeader({ feed }: { feed: HomeFeed }) {
           computed — it is what tells the row whether it managed to
           personalise at all — it just no longer shows. */}
       <HorizontalShowSection title="מוצעים עבורך" shows={personal.suggested} variant="featured" />
+
+      {/* From real reviews only; absent until there are some. */}
+      <HorizontalShowSection title="המדורגות ביותר" shows={topRated} />
 
       {/* Renders nothing when empty, which is most accounts most of the
           time — a heading over no shows would be an invitation to a row
@@ -526,14 +531,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
   },
   brandWord: {
-    color: Colors.primary,
+    color: Colors.text,
     // The row carries the inset now.
     paddingHorizontal: 0,
   },
   brandLogo: {
-    width: 36,
-    height: 36,
-    borderRadius: 9,
+    // The white symbol on its own, no tile behind it.
+    width: 32,
+    height: 32,
   },
   header: {
     gap: Spacing.five,

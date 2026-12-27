@@ -11,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from './themed-text';
 
-import { Spacing } from '@/constants/theme';
+import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type BottomSheetProps = ViewProps & {
@@ -70,10 +70,17 @@ export function BottomSheet({ visible, onClose, title, footer, children, style, 
           itself (`adjustResize` in the manifest), and adding padding on top
           of that pushes the sheet twice as far as the keyboard is tall. */}
       <KeyboardAvoidingView
-        style={styles.fill}
+        style={[styles.fill, Platform.OS === 'web' && styles.fillWeb]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         pointerEvents="box-none">
-        <View style={[styles.sheet, { backgroundColor: theme.background }, style]} {...rest}>
+        <View
+          style={[
+            styles.sheet,
+            { backgroundColor: theme.background },
+            Platform.OS === 'web' && styles.sheetWeb,
+            style,
+          ]}
+          {...rest}>
           <SafeAreaView edges={['bottom']} style={styles.shrinkable}>
             <View style={[styles.grabber, { backgroundColor: theme.backgroundSelected }]} />
 
@@ -145,6 +152,9 @@ const styles = StyleSheet.create({
     // to, but as a layout the keyboard can act on.
     justifyContent: 'flex-end',
   },
+  fillWeb: {
+    paddingHorizontal: Spacing.three,
+  },
   // Lets the body scroll inside the space the keyboard leaves rather than
   // demanding its full height and shoving the footer out of view.
   shrinkable: {
@@ -156,6 +166,25 @@ const styles = StyleSheet.create({
     borderTopRightRadius: Spacing.four,
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.two,
+  },
+  // Web only: floats clear of the screen's bottom edge and sides instead of
+  // sitting flush on them, rounded on every corner, and no wider than the
+  // content column on a desktop.
+  sheetWeb: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+    marginBottom: Spacing.three,
+    borderRadius: Spacing.four,
+    // With a bottom edge of its own now, content taller than the sheet
+    // would spill out past it instead of off the screen.
+    overflow: 'hidden',
+    // The safe-area inset that pads it on a phone is zero in a browser.
+    paddingBottom: Spacing.three,
+    // Floating over a page of the same colour, it needs an edge to read as
+    // a separate panel.
+    borderWidth: 1,
+    borderColor: Colors.glassBorder,
   },
   grabber: {
     width: 36,

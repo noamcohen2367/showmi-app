@@ -36,6 +36,10 @@ const ROW_SIZE = 8;
 export type Promo = {
   id: string;
   imageUrl: string;
+  /** The show the slide opens, and the name and genre printed on it. */
+  showId: string;
+  name: string;
+  category?: string;
 };
 
 export type HomeFeed = {
@@ -238,7 +242,8 @@ export function rankCategories(shows: Show[]): string[] {
  *   the productions whose run starts latest.
  * - trending: most performances in the coming week.
  * - promos: the second image (usually a production photo) of the shows
- *   playing soonest — real imagery, but nothing to tap yet, as before.
+ *   playing soonest, each labelled with its name and genre and opening the
+ *   show.
  *
  * Only shows with upcoming dates are eligible for the rows; "all" keeps
  * everything, dated shows first.
@@ -270,7 +275,13 @@ export function buildHomeFeed(entries: CatalogEntry[], now: Date): HomeFeed {
     .sort((a, b) => firstDate(a).localeCompare(firstDate(b)))
     .filter((show) => show.images.length > 1)
     .slice(0, 4)
-    .map((show) => ({ id: `promo-${show.id}`, imageUrl: show.images[1]! }));
+    .map((show) => ({
+      id: `promo-${show.id}`,
+      imageUrl: show.images[1]!,
+      showId: show.id,
+      name: show.name,
+      category: show.categories[0],
+    }));
 
   const all = [
     ...[...dated].sort((a, b) => a.name.localeCompare(b.name, 'he')),
