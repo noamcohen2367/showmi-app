@@ -271,17 +271,17 @@ export default function DiscoverScreen() {
           style={[styles.topBar, { paddingTop: insets.top + TOP_BAR_PADDING_TOP }, topBarStyle]}>
           {Platform.OS === 'web' ? (
             // The site's home leads with the brand instead of the tab's name:
-            // the wordmark on the start (right) edge, the icon on the other.
+            // the icon on the start (right) edge with the wordmark beside it.
             <View style={styles.brandRow}>
-              <ThemedText type="title" style={[styles.title, styles.brandWord]} numberOfLines={1}>
-                showmi
-              </ThemedText>
               <Image
                 source={require('@/assets/images/showmi-logo-small.png')}
                 style={styles.brandLogo}
                 accessibilityIgnoresInvertColors
                 accessible={false}
               />
+              <ThemedText type="title" style={[styles.title, styles.brandWord]} numberOfLines={1}>
+                showmi
+              </ThemedText>
             </View>
           ) : (
             <ThemedText type="title" style={styles.title} numberOfLines={1}>
@@ -521,15 +521,14 @@ const styles = StyleSheet.create({
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: Spacing.two,
     height: TITLE_HEIGHT,
-    // Physical, not `paddingEnd`: on web the logical side resolves as LTR
-    // (react-native-web's `I18nManager.isRTL` is false), which padded the
-    // wordmark's side and left the logo flush against the left edge.
-    paddingLeft: Spacing.four,
+    paddingHorizontal: Spacing.four,
   },
   brandWord: {
     color: Colors.primary,
+    // The row carries the inset now.
+    paddingHorizontal: 0,
   },
   brandLogo: {
     width: 36,

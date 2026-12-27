@@ -6,8 +6,30 @@ import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Colors } from '@/constants/theme';
+import { fetchHomeFeed } from '@/data/shows';
 
 const DURATION = 600;
+
+/**
+ * The splash stays until the home feed has arrived, so the app opens on
+ * content rather than on a spinner — but never longer than this. On a weak
+ * connection the home screen's own loading state takes over after it.
+ */
+const MAX_WAIT_MS = 8000;
+
+/**
+ * Resolves when the feed is in, has failed, or the cap is reached. The
+ * request is the same shared one `useHomeFeed` reads (`fetchHomeFeed`
+ * caches it), so waiting here costs no extra round trip.
+ */
+function appReady(): Promise<void> {
+  const feed = fetchHomeFeed().then(
+    () => undefined,
+    () => undefined,
+  );
+  const cap = new Promise<void>((resolve) => setTimeout(resolve, MAX_WAIT_MS));
+  return Promise.race([feed, cap]);
+}
 
 /**
  * Covers the handover from the native splash screen to the app.
@@ -51,7 +73,7 @@ export function AnimatedSplashOverlay() {
     <Image
       style={styles.image}
       // `imageWidth: 120` in `app.json`'s splash config. Keep the two in step.
-      source={require('@/assets/images/showmi-splash-icon.png')}
+      source={require('@/assets/images/showmi-splash-white.png')}
       contentFit="contain"
     />
   );
@@ -75,9 +97,11 @@ export function AnimatedSplashOverlay() {
   ) : (
     <View
       onLayout={() => {
-        SplashScreen.hideAsync().finally(() => {
-          setAnimate(true);
-        });
+        appReady()
+          .then(() => SplashScreen.hideAsync())
+          .finally(() => {
+            setAnimate(true);
+          });
       }}
       style={styles.splashOverlay}>
       {image}
