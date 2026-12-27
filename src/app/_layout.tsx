@@ -3,7 +3,6 @@ import {
   Rubik_500Medium,
   Rubik_700Bold,
 } from '@expo-google-fonts/rubik';
-import { SecularOne_400Regular } from '@expo-google-fonts/secular-one';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -58,10 +57,9 @@ const navigationTheme = {
  */
 export default function RootLayout() {
   // Loaded here rather than per-screen so a font is fetched once for the
-  // app's lifetime. The four faces are exactly what `Fonts` in `theme.ts`
+  // app's lifetime. The three faces are exactly what `Fonts` in `theme.ts`
   // names; adding a weight there means adding it here.
   const [fontsLoaded] = useFonts({
-    SecularOne_400Regular,
     Rubik_400Regular,
     Rubik_500Medium,
     Rubik_700Bold,

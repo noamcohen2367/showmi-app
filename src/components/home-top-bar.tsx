@@ -73,7 +73,7 @@ export function HomeTopBar({
           // view itself under RTL. See `horizontal-show-section.tsx` for
           // the source, and for what happened when this file flipped it a
           // second time.
-          style={[styles.strip, styles.stripPlain]}
+          style={styles.strip}
           contentContainerStyle={styles.stripContent}
         >
           <Item>
@@ -126,7 +126,6 @@ export function HomeTopBar({
             />
           </Item>
         </ScrollView>
-
       </View>
 
       {/* Deliberately carries no unread badge: this app has no notifications
@@ -203,14 +202,6 @@ const styles = StyleSheet.create({
   strip: {
     height: BAR_HEIGHT,
     borderRadius: BAR_HEIGHT / 2,
-  },
-  // A purple wash under the scrolling part, in place of the fades that used
-  // to mark its ends. It is `primarySoft` — the token that already exists
-  // for exactly this, a translucent wash of the brand purple — so the glass
-  // pills still have something to refract rather than sitting on a flat
-  // opaque slab.
-  stripPlain: {
-    backgroundColor: Colors.primarySoft,
   },
   stripContent: {
     alignItems: 'center',

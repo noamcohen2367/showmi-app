@@ -58,9 +58,6 @@ export function ThemedText({
  * setting it on top of a custom family either does nothing (iOS) or makes
  * the platform synthesise a fake bold (Android). So every style below names
  * the face it wants and none of them sets `fontWeight`.
- *
- * Secular One ships one weight only, which is the whole point of it — it is
- * a display face, used where something is looked at rather than read.
  * ───────────────────────────────────────────────────────────────────────── */
 const styles = StyleSheet.create({
   /* `auto`, and NOT `right`, which is what this said and what made every
@@ -108,12 +105,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 34,
     lineHeight: 44,
-    fontFamily: Fonts.display,
+    fontFamily: Fonts.bodyBold,
   },
   subtitle: {
     fontSize: 24,
     lineHeight: 34,
-    fontFamily: Fonts.display,
+    fontFamily: Fonts.bodyBold,
   },
   link: {
     fontSize: 14,

@@ -110,9 +110,7 @@ const styles = StyleSheet.create({
     gap: Spacing.half,
   },
   value: {
-    // The display face, which is what it is for: a number meant to be looked
-    // at rather than read.
-    fontFamily: Fonts.display,
+    fontFamily: Fonts.bodyBold,
     fontSize: 24,
     lineHeight: 30,
     textAlign: 'center',

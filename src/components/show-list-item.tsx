@@ -75,6 +75,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
+    padding: 15,
   },
   save: {
     // The bookmark sits at the row's end, which under RTL is the left edge,
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
   },
   image: {
     width: 72,
-    aspectRatio: 2 / 3,
+    aspectRatio: 3 / 4,
     borderRadius: Spacing.two,
   },
   text: {

@@ -92,7 +92,7 @@ export const Colors = {
   backgroundElement: '#251E3C',
   /** A pressed or selected element, one step further up. */
   backgroundSelected: '#332A57',
-
+  transperent: '#00000000',
   text: '#F4F0FA',
   textSecondary: '#B3A9C9',
   /** Labels that are present but not active — an unselected tab. */
@@ -327,17 +327,18 @@ export function posterTint(id: string): readonly [string, string] {
 /* ─────────────────────────────────────────────────────────────────────────
  * TYPOGRAPHY
  *
- * Two families, loaded in the root layout. `body` is Rubik and carries
- * everything the app actually says; `display` is Secular One and carries
- * headings, big numbers and anything meant to be looked at rather than
- * read. Both are Hebrew-first — the platform's own font is not, and the
- * difference shows the moment a heading sits beside a Hebrew word.
+ * One family, Rubik, loaded in the root layout in three weights. It carries
+ * everything, headings and big numbers included: titles are `bodyBold`.
+ * There used to be a second, display face (Secular One) for headings and
+ * stat numbers; Noam moved all of it to Rubik so the screens read as one
+ * typeface, and the token was removed so it cannot creep back. Rubik is
+ * Hebrew-first — the platform's own font is not, and the difference shows
+ * the moment a heading sits beside a Hebrew word.
  *
  * The string names are the ones `expo-font` registers; they only exist once
  * the fonts have loaded, which is why the splash is held until they do.
  * ───────────────────────────────────────────────────────────────────────── */
 export const Fonts = {
-  display: 'SecularOne_400Regular',
   body: 'Rubik_400Regular',
   bodyMedium: 'Rubik_500Medium',
   bodyBold: 'Rubik_700Bold',

@@ -42,6 +42,15 @@ type TabPressNavigation = {
 };
 
 /**
+ * The screen title, sized and placed as on search and the watchlist —
+ * `Spacing.five` below the safe area, 40 tall, `Spacing.three` above what
+ * follows — so the title does not jump when switching tabs.
+ */
+const TOP_BAR_PADDING_TOP = Spacing.five;
+const TITLE_HEIGHT = 40;
+const TITLE_GAP = Spacing.three;
+
+/**
  * The filter strip's resting height, and how far you scroll before it folds
  * away entirely.
  *
@@ -50,8 +59,10 @@ type TabPressNavigation = {
  * sized the view to, so getting this wrong does not merely clip the bar —
  * it eats the gap under it, and the banner rides up against the filters.
  */
-const TOP_BAR_HEIGHT = Spacing.two + BAR_HEIGHT + Spacing.three;
-const TOP_BAR_COLLAPSE_DISTANCE = 64;
+const TOP_BAR_HEIGHT =
+  TOP_BAR_PADDING_TOP + TITLE_HEIGHT + TITLE_GAP + BAR_HEIGHT + Spacing.three;
+/** As long as the bar is tall, so it folds at the speed the feed rises. */
+const TOP_BAR_COLLAPSE_DISTANCE = TOP_BAR_HEIGHT;
 
 /**
  * The fade that bridges a hard cut.
@@ -257,7 +268,10 @@ export default function DiscoverScreen() {
             the moment you scroll back, instead of playing an animation at
             you. */}
         <Animated.View
-          style={[styles.topBar, { paddingTop: insets.top + Spacing.two }, topBarStyle]}>
+          style={[styles.topBar, { paddingTop: insets.top + TOP_BAR_PADDING_TOP }, topBarStyle]}>
+          <ThemedText type="title" style={styles.title} numberOfLines={1}>
+            בית
+          </ThemedText>
           <HomeTopBar
             locationLabel={locationLabel}
             dateFilter={dateFilter}
@@ -478,6 +492,15 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
     paddingBottom: Spacing.three,
+    gap: TITLE_GAP,
+  },
+  // Same size as the search and watchlist titles. Padded by itself rather
+  // than through `topBar`, because the strip below it runs closer to the
+  // edges than the page's text does.
+  title: {
+    fontSize: 34,
+    lineHeight: TITLE_HEIGHT,
+    paddingHorizontal: Spacing.four,
   },
   header: {
     gap: Spacing.five,

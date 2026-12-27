@@ -140,8 +140,10 @@ ambient gradient's alpha ranges in `src/constants/gradient-palette.ts` are
 tuned to `primary`'s *luminance*, so re-derive the documented contrast ratios
 if the hue changes.
 
-**Fonts.** Secular One (display) and Rubik (body, three weights), loaded
-in `src/app/_layout.tsx`. Custom fonts do not respond to `fontWeight` — each
+**Fonts.** Rubik only, three weights, loaded in `src/app/_layout.tsx` — for
+everything, headings and numbers included (titles are `Fonts.bodyBold`).
+Noam moved the app off Secular One; there is no display face any more, and
+`Fonts.display` was deleted so it cannot come back by accident. Custom fonts do not respond to `fontWeight` — each
 weight is its own `fontFamily`, so name the face (`Fonts.bodyBold`) and never
 set a weight. `TextInput` does not inherit from `ThemedText`; every input
 spells out `fontFamily: Fonts.body`.

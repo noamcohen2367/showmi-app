@@ -294,15 +294,20 @@ export function ProfileScreen(props: ProfileScreenProps) {
         showsVerticalScrollIndicator={false}>
         <SpotlightHeader>
           <SafeAreaView edges={['top']}>
-            <View style={styles.bar}>
+            <View style={props.isOwnProfile ? styles.titleBar : styles.bar}>
               {props.isOwnProfile ? (
-                <NativeButton
-                  systemImage="gearshape"
-                  accessibilityLabel="הגדרות"
-                  width={40}
-                  height={40}
-                  onPress={() => router.push('/settings')}
-                />
+                <>
+                  <ThemedText type="title" style={styles.screenTitle} numberOfLines={1}>
+                    פרופיל
+                  </ThemedText>
+                  <NativeButton
+                    systemImage="gearshape"
+                    accessibilityLabel="הגדרות"
+                    width={40}
+                    height={40}
+                    onPress={() => router.push('/settings')}
+                  />
+                </>
               ) : (
                 <Pressable
                   onPress={() => router.back()}
@@ -543,7 +548,10 @@ function SignedOutProfile() {
   return (
     <View style={styles.flatContainer}>
       <SafeAreaView edges={['top']} style={styles.flatSafeArea}>
-        <View style={styles.bar}>
+        <View style={styles.titleBar}>
+          <ThemedText type="title" style={styles.screenTitle} numberOfLines={1}>
+            פרופיל
+          </ThemedText>
           <Pressable
             onPress={() => router.push('/settings')}
             accessibilityRole="button"
@@ -620,6 +628,21 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.two,
+  },
+  // The profile *tab*'s bar: the screen title where search and the
+  // watchlist put theirs, with the settings button at the far end of the
+  // same row. Another person's profile is a pushed page, not a tab, and
+  // keeps `bar` with its back button instead.
+  titleBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.five,
+  },
+  screenTitle: {
+    fontSize: 34,
+    lineHeight: 40,
   },
   identity: {
     alignItems: 'center',
@@ -765,7 +788,7 @@ const styles = StyleSheet.create({
   flatTitle: {
     fontSize: 26,
     lineHeight: 32,
-    fontFamily: Fonts.display,
+    fontFamily: Fonts.bodyBold,
     color: Colors.text,
     textAlign: 'center',
   },

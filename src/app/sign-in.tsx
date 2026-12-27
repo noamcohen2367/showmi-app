@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     lineHeight: 32,
-    fontFamily: Fonts.display,
+    fontFamily: Fonts.bodyBold,
     color: Colors.text,
   },
   body: {

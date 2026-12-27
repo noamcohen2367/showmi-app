@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     lineHeight: 34,
-    fontFamily: Fonts.display,
+    fontFamily: Fonts.bodyBold,
     color: Colors.text,
   },
   intro: {
