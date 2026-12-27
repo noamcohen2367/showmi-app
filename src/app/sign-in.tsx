@@ -57,6 +57,25 @@ function sendFailureMessage(error: AuthError): string {
   }
 }
 
+/**
+ * Hebrew for why a typed code was refused. Supabase answers a wrong code and
+ * an expired one with the same `otp_expired`, so the message covers both.
+ */
+function verifyFailureMessage(error: AuthError): string {
+  if (!error.status) return 'אין חיבור לאינטרנט. בדוק את החיבור ונסה שוב.';
+  switch (error.code) {
+    case 'otp_expired':
+      return 'הקוד שגוי או שפג תוקפו. בדוק אותו, או בקש קוד חדש.';
+    case 'over_request_rate_limit':
+      return 'יותר מדי ניסיונות. נסה שוב בעוד דקה.';
+    default:
+      return `לא הצלחנו לאמת את הקוד (${error.code ?? error.status}).`;
+  }
+}
+
+/** The length of the code in the mail — Supabase's "Email OTP Length". */
+const CODE_LENGTH = 6;
+
 type Phase =
   | { kind: 'idle' }
   | { kind: 'sending' }
@@ -116,6 +135,8 @@ export default function SignInScreen() {
   const [email, setEmail] = useState('');
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
   const [error, setError] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [verifying, setVerifying] = useState(false);
   // The clock the resend countdown is read against. Held in state and
   // ticked by an interval, rather than read from `Date.now()` in render,
   // so render stays pure.
@@ -174,6 +195,7 @@ export default function SignInScreen() {
       if (!sendError) {
         const sentAt = Date.now();
         setNow(sentAt);
+        setCode('');
         setPhase({ kind: 'sent', email: address, resendAt: sentAt + RESEND_COOLDOWN_MS });
         return;
       }
@@ -187,6 +209,47 @@ export default function SignInScreen() {
       setError('אין חיבור לאינטרנט. בדוק את החיבור ונסה שוב.');
     } finally {
       inFlight.current = false;
+    }
+  }
+
+  /**
+   * Signs in with the code from the mail instead of the link.
+   *
+   * The link only works in the browser that asked for it (the PKCE verifier
+   * lives there), and a mail app's built-in browser is not that browser. A
+   * typed code needs no verifier, so it works wherever the mail was read.
+   * No navigation here: a session appearing closes the screen through the
+   * effect above, the same as the link does.
+   */
+  async function verifyCode(address: string, token: string) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setVerifying(true);
+    setError(null);
+    clearCallbackError();
+
+    try {
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        email: address,
+        token,
+        type: 'email',
+      });
+      if (verifyError) setError(verifyFailureMessage(verifyError));
+    } catch {
+      setError('אין חיבור לאינטרנט. בדוק את החיבור ונסה שוב.');
+    } finally {
+      inFlight.current = false;
+      setVerifying(false);
+    }
+  }
+
+  function onCodeChange(value: string) {
+    // Digits only: a pasted "123 456" or a code copied with its label still works.
+    const digits = value.replace(/\D/g, '').slice(0, CODE_LENGTH);
+    setCode(digits);
+    if (digits.length === CODE_LENGTH && phase.kind === 'sent') {
+      Keyboard.dismiss();
+      void verifyCode(phase.email, digits);
     }
   }
 
@@ -239,27 +302,61 @@ export default function SignInScreen() {
                 <View style={styles.textGroup}>
                   <ThemedText style={[styles.title, styles.centered]}>בדוק את המייל</ThemedText>
                   <ThemedText style={[styles.body, styles.centered]}>
-                    שלחנו קישור התחברות אל{' '}
+                    שלחנו קישור וקוד התחברות אל{' '}
                     {/* Isolated left-to-right, so an address with digits or
                         punctuation keeps its own order inside the Hebrew
                         sentence instead of having its ends reordered. */}
                     <ThemedText style={styles.email}>{`\u2066${phase.email}\u2069`}</ThemedText>
-                    . פתח אותו מהמכשיר הזה כדי להיכנס.
+                    . הקלד את הקוד כאן, או פתח את הקישור מהמכשיר הזה.
                   </ThemedText>
                   {/* Not a footnote: opening the link on a desktop after
                       asking for it on the phone is the single most likely way
                       this fails, and the reason is invisible to the user. */}
                   <ThemedText style={[styles.note, styles.centered]}>
-                    הקישור תקף רק במכשיר שממנו ביקשת אותו.
+                    הקישור תקף רק במכשיר שממנו ביקשת אותו. הקוד עובד מכל מקום.
                   </ThemedText>
                 </View>
+
+                <View style={[styles.field, styles.codeField]}>
+                  <TextInput
+                    value={code}
+                    onChangeText={onCodeChange}
+                    placeholder={'0'.repeat(CODE_LENGTH)}
+                    placeholderTextColor={Colors.flatTextHint}
+                    style={[styles.input, styles.codeInput]}
+                    accessibilityLabel="קוד התחברות"
+                    keyboardType="number-pad"
+                    textContentType="oneTimeCode"
+                    autoComplete="one-time-code"
+                    maxLength={CODE_LENGTH + 2}
+                    editable={!verifying}
+                  />
+                </View>
+
+                <Pressable
+                  onPress={() => void verifyCode(phase.email, code)}
+                  disabled={code.length !== CODE_LENGTH || verifying}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: code.length !== CODE_LENGTH, busy: verifying }}
+                  style={({ pressed }) => [
+                    styles.cta,
+                    code.length !== CODE_LENGTH && !verifying && styles.ctaDisabled,
+                    pressed && styles.ctaPressed,
+                  ]}>
+                  {verifying ? (
+                    <ActivityIndicator color={Colors.onCta} />
+                  ) : (
+                    <ThemedText style={styles.ctaLabel}>כניסה</ThemedText>
+                  )}
+                </Pressable>
 
                 {Platform.OS !== 'web' ? (
                   <Pressable
                     onPress={() => void openMailApp()}
                     accessibilityRole="button"
-                    style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}>
-                    <ThemedText style={styles.ctaLabel}>פתח את אפליקציית המייל</ThemedText>
+                    hitSlop={Spacing.two}
+                    style={({ pressed }) => pressed && styles.pressed}>
+                    <ThemedText style={styles.secondary}>פתח את אפליקציית המייל</ThemedText>
                   </Pressable>
                 ) : null}
 
@@ -298,7 +395,7 @@ export default function SignInScreen() {
               <View style={styles.block}>
                 <View style={styles.textGroup}>
                   <ThemedText style={styles.title}>התחברות</ThemedText>
-                  <ThemedText style={styles.body}>נשלח לך קישור למייל. אין סיסמה לזכור.</ThemedText>
+                  <ThemedText style={styles.body}>נשלח לך קישור וקוד למייל. אין סיסמה לזכור.</ThemedText>
                 </View>
 
                 <View style={styles.field}>
@@ -338,7 +435,7 @@ export default function SignInScreen() {
                   {phase.kind === 'sending' ? (
                     <ActivityIndicator color={Colors.onCta} />
                   ) : (
-                    <ThemedText style={styles.ctaLabel}>שלח קישור התחברות</ThemedText>
+                    <ThemedText style={styles.ctaLabel}>שלח קישור וקוד</ThemedText>
                   )}
                 </Pressable>
 
@@ -455,6 +552,19 @@ const styles = StyleSheet.create({
     // which makes the row taller than the icon beside it.
     includeFontPadding: false,
     padding: 0,
+  },
+  codeField: {
+    alignSelf: 'stretch',
+  },
+  codeInput: {
+    // Digits read left to right on an RTL screen too; centred and spaced so
+    // the six are easy to compare against the mail.
+    textAlign: 'center',
+    writingDirection: 'ltr',
+    fontSize: 24,
+    letterSpacing: 8,
+    fontFamily: Fonts.bodyMedium,
+    fontVariant: ['tabular-nums'],
   },
   cta: {
     alignSelf: 'stretch',
