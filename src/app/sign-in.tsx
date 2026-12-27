@@ -156,8 +156,26 @@ export default function SignInScreen() {
    * user staring at a sign-in form they had just completed.
    */
   useEffect(() => {
-    if (session && isFocused && router.canGoBack()) router.back();
+    if (!session || !isFocused) return;
+    // On the web this screen is often the first entry in the history (a
+    // reload, or a link straight to /sign-in), so there is nothing to go back
+    // to. It used to stay open after a successful sign-in, the user pressed
+    // the button again, and the spent code came back as an error.
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
   }, [session, isFocused, router]);
+
+  /**
+   * Web only. Safari decides what a field is from its `name` as much as from
+   * `autocomplete`, and this screen prints an email address and the word
+   * "mail" right above the code field — so with no name it offered the
+   * user's email address instead of the code. react-native-web has no `name`
+   * prop, so it is set on the element, found by the `nativeID` it does pass.
+   */
+  useEffect(() => {
+    if (Platform.OS !== 'web' || phase.kind !== 'sent') return;
+    document.getElementById('one-time-code')?.setAttribute('name', 'one-time-code');
+  }, [phase.kind]);
 
   const resendAt = phase.kind === 'sent' ? phase.resendAt : null;
   const remaining = resendAt === null ? 0 : Math.max(0, resendAt - now);
@@ -226,7 +244,8 @@ export default function SignInScreen() {
    * effect above, the same as the link does.
    */
   async function verifyCode(address: string, token: string) {
-    if (inFlight.current) return;
+    // Already signed in: a code is single-use, so a second try can only fail.
+    if (inFlight.current || session) return;
     inFlight.current = true;
     setVerifying(true);
     setError(null);
@@ -323,6 +342,7 @@ export default function SignInScreen() {
 
                 <View style={[styles.field, styles.codeField]}>
                   <TextInput
+                    nativeID="one-time-code"
                     value={code}
                     onChangeText={onCodeChange}
                     placeholder={'0'.repeat(CODE_LENGTH)}
@@ -343,7 +363,7 @@ export default function SignInScreen() {
 
                 <Pressable
                   onPress={() => void verifyCode(phase.email, code)}
-                  disabled={code.length !== CODE_LENGTH || verifying}
+                  disabled={code.length !== CODE_LENGTH || verifying || !!session}
                   accessibilityRole="button"
                   accessibilityState={{ disabled: code.length !== CODE_LENGTH, busy: verifying }}
                   style={({ pressed }) => [
