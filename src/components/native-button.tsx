@@ -1,5 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+
+import { Pressable } from './pressable';
 
 import { ThemedText } from './themed-text';
 
@@ -54,6 +56,8 @@ export function NativeButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={accessibilityState}
+      // Web only: a 40px icon button falls short of 44; make up the rest.
+      hitSlop={Platform.OS === 'web' && width && width < 44 ? (44 - width) / 2 : undefined}
       style={({ pressed }) => [
         styles.base,
         variant === 'icon' ? styles.icon : styles.labelled,

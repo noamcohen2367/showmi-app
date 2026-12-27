@@ -1,0 +1,73 @@
+{
+ "home": {
+  "signedIn": false,
+  "url": "/",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "הכל 76x36",
+    "תאריך 109x36",
+    "רשימת צפייה 137x36",
+    "הוספת קברט לרשימת הצפייה 20x23",
+    "הוספת סוגרות ת'בסטה לרשימת הצפייה 20x23"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 0,
+   "barTop": 660,
+   "covered": false,
+   "lowestText": "",
+   "bars": [
+    " בית  חיפוש  רשימת צפייה  "
+   ]
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "tabbar-taps": {
+  "signedIn": false,
+  "result": {
+   "חיפוש": true,
+   "רשימת צפייה": true,
+   "פרופיל": true,
+   "בית": true
+  },
+  "url": "/",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "הכל 76x36",
+    "תאריך 109x36",
+    "רשימת צפייה 137x36",
+    "הוספת קברט לרשימת הצפייה 20x23",
+    "הוספת סוגרות ת'בסטה לרשימת הצפייה 20x23"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ }
+}

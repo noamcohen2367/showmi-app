@@ -1,0 +1,46 @@
+{
+  "showPath": null,
+  "routes": {
+    "search-phone": {
+      "route": "/search",
+      "docScrollW": 390,
+      "innerW": 390,
+      "docScrollH": 844,
+      "innerH": 844,
+      "scrollerCount": 0,
+      "offscreenEls": 0,
+      "dir": "rtl",
+      "title": "",
+      "brokenImgs": [],
+      "smallText": [
+        "11px \"בית\"",
+        "11px \"חיפוש\"",
+        "11px \"רשימת צפייה\"",
+        "11px \"פרופיל\""
+      ],
+      "bodyText": " בית  חיפוש  רשימת צפייה  פרופיל חיפוש  מחזמר קומדיה דרמה ילדים מותחן כל ההצגות",
+      "url": "/search",
+      "errors": [
+        "[pageerror] Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ]
+    },
+    "search-desktop": {
+      "route": "/search",
+      "docScrollW": 1440,
+      "innerW": 1440,
+      "docScrollH": 900,
+      "innerH": 900,
+      "scrollerCount": 1,
+      "offscreenEls": 0,
+      "dir": "rtl",
+      "title": "",
+      "brokenImgs": [],
+      "smallText": [],
+      "bodyText": "Showmi  בית  חיפוש  רשימת צפייה  פרופיל חיפוש  מחזמר קומדיה דרמה ילדים מותחן כל ההצגות",
+      "url": "/search",
+      "errors": [
+        "[pageerror] Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ]
+    }
+  }
+}

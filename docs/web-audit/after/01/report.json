@@ -1,0 +1,126 @@
+{
+  "showPath": null,
+  "routes": {
+    "home-phone": {
+      "route": "/",
+      "docScrollW": 390,
+      "innerW": 390,
+      "docScrollH": 844,
+      "innerH": 844,
+      "scrollerCount": 1,
+      "offscreenEls": 242,
+      "dir": "rtl",
+      "title": "",
+      "brokenImgs": [],
+      "smallText": [
+        "11px \"בית\"",
+        "11px \"חיפוש\"",
+        "11px \"רשימת צפייה\"",
+        "11px \"פרופיל\""
+      ],
+      "bodyText": " בית  חיפוש  רשימת צפייה  פרופיל בית  תל אביב הכל  תאריך רשימת צפייה  קטגוריות  מוצעים עבורך  מחזמר קברט ⁨יום א׳, 27 בדצמ׳⁩ · ⁨19:00⁩  קומדיה סוגרות ת'בסטה ⁨יום א׳, 27 בדצמ׳⁩ · ⁨21:00⁩  דרמה ללכת שבי אחריו ⁨יום ד׳, 30 בדצמ׳⁩ · ⁨20:30⁩  סיור מאחורי הקלעים ⁨יום ד׳, 30 בדצמ׳⁩ · ⁨16:00⁩  מח",
+      "url": "/",
+      "errors": []
+    },
+    "home-desktop": {
+      "route": "/",
+      "docScrollW": 1440,
+      "innerW": 1440,
+      "docScrollH": 900,
+      "innerH": 900,
+      "scrollerCount": 1,
+      "offscreenEls": 115,
+      "dir": "rtl",
+      "title": "",
+      "brokenImgs": [],
+      "smallText": [],
+      "bodyText": "Showmi  בית  חיפוש  רשימת צפייה  פרופיל בית  תל אביב הכל  תאריך רשימת צפייה  קטגוריות  מוצעים עבורך  מחזמר קברט ⁨יום א׳, 27 בדצמ׳⁩ · ⁨19:00⁩  קומדיה סוגרות ת'בסטה ⁨יום א׳, 27 בדצמ׳⁩ · ⁨21:00⁩  דרמה ללכת שבי אחריו ⁨יום ד׳, 30 בדצמ׳⁩ · ⁨20:30⁩  סיור מאחורי הקלעים ⁨יום ד׳, 30 בדצמ׳⁩ · ⁨16:0",
+      "url": "/",
+      "errors": [
+        "[pageerror] Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ]
+    },
+    "favorites-phone": {
+      "route": "/favorites",
+      "docScrollW": 390,
+      "innerW": 390,
+      "docScrollH": 844,
+      "innerH": 844,
+      "scrollerCount": 0,
+      "offscreenEls": 0,
+      "dir": "rtl",
+      "title": "",
+      "brokenImgs": [],
+      "smallText": [
+        "11px \"בית\"",
+        "11px \"חיפוש\"",
+        "11px \"רשימת צפייה\"",
+        "11px \"פרופיל\""
+      ],
+      "bodyText": " בית  חיפוש  רשימת צפייה  פרופיל רשימת צפייה רוצה לראות (0) ראיתי (0)  אין כאן עדיין הצגות שמרו הצגה מהבית או מהחיפוש והיא תופיע כאן.",
+      "url": "/favorites",
+      "errors": [
+        "[pageerror] Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ]
+    },
+    "favorites-desktop": {
+      "route": "/favorites",
+      "docScrollW": 1440,
+      "innerW": 1440,
+      "docScrollH": 900,
+      "innerH": 900,
+      "scrollerCount": 0,
+      "offscreenEls": 0,
+      "dir": "rtl",
+      "title": "",
+      "brokenImgs": [],
+      "smallText": [],
+      "bodyText": "Showmi  בית  חיפוש  רשימת צפייה  פרופיל רשימת צפייה רוצה לראות (0) ראיתי (0)  אין כאן עדיין הצגות שמרו הצגה מהבית או מהחיפוש והיא תופיע כאן.",
+      "url": "/favorites",
+      "errors": [
+        "[pageerror] Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ]
+    },
+    "profile-phone": {
+      "route": "/profile",
+      "docScrollW": 390,
+      "innerW": 390,
+      "docScrollH": 844,
+      "innerH": 844,
+      "scrollerCount": 0,
+      "offscreenEls": 0,
+      "dir": "rtl",
+      "title": "",
+      "brokenImgs": [],
+      "smallText": [
+        "11px \"בית\"",
+        "11px \"חיפוש\"",
+        "11px \"רשימת צפייה\"",
+        "11px \"פרופיל\""
+      ],
+      "bodyText": " בית  חיפוש  רשימת צפייה  פרופיל פרופיל   אין עדיין חשבון התחברו כדי לשמור הצגות שראיתם ולראות מה אחרים ראו. התחברות",
+      "url": "/profile",
+      "errors": [
+        "[pageerror] Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ]
+    },
+    "profile-desktop": {
+      "route": "/profile",
+      "docScrollW": 1440,
+      "innerW": 1440,
+      "docScrollH": 900,
+      "innerH": 900,
+      "scrollerCount": 0,
+      "offscreenEls": 0,
+      "dir": "rtl",
+      "title": "",
+      "brokenImgs": [],
+      "smallText": [],
+      "bodyText": "Showmi  בית  חיפוש  רשימת צפייה  פרופיל פרופיל   אין עדיין חשבון התחברו כדי לשמור הצגות שראיתם ולראות מה אחרים ראו. התחברות",
+      "url": "/profile",
+      "errors": [
+        "[pageerror] Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+      ]
+    }
+  }
+}

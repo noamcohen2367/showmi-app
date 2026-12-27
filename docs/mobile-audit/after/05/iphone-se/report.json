@@ -1,0 +1,110 @@
+{
+ "search-results": {
+  "signedIn": false,
+  "url": "/search",
+  "checks": {
+   "vw": 375,
+   "vh": 667,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "ניקוי החיפוש 17x19",
+    "ביטול 35x23",
+    "היום 61x41",
+    "מחר 63x41",
+    "סופ״ש 75x41",
+    "הוספת קברט לרשימת הצפייה 22x25"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [
+   "[http 404] https://s-cameri-pull-zone.b-cdn.net/wp-content/uploads/2026/11/Shvilist-Cameri-3840x2160-1.jpg"
+  ],
+  "hydration418": true
+ },
+ "search-category": {
+  "signedIn": false,
+  "url": "/search",
+  "checks": {
+   "vw": 375,
+   "vh": 667,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "קטגוריה: מחזמר  327x23",
+    "הוספת איטליה – החיים היפים לרשימת הצפייה 22x25",
+    "הוספת אל תתערבו לי לרשימת הצפייה 22x25",
+    "הוספת אני ונעמי סערות וגעגוע לרשימת הצפי 22x25"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 491,
+   "barTop": 587,
+   "covered": false,
+   "lowestText": "פינוקיו\nהבימה, תל אביב\n",
+   "bars": [
+    " בית  חיפוש  רשימת צפייה  "
+   ]
+  },
+  "errors": [
+   "[http 404] https://s-cameri-pull-zone.b-cdn.net/wp-content/uploads/2026/10/%D7%90%D7%AA%D7%A83-1.jpg"
+  ],
+  "hydration418": true
+ },
+ "in-favorites-want": {
+  "signedIn": true,
+  "url": "/favorites",
+  "checks": {
+   "vw": 375,
+   "vh": 667,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [
+    "\"היו זמנים\" – מסע אל הבמה והזמר העברי בארץ ישראל ש"
+   ],
+   "small": [
+    "הסרת \"היו זמנים\" – מסע אל הבמה והזמר העב 22x25",
+    "הסרת Shvilist מרשימת הצפייה 22x25",
+    "הסרת אבות ובנים מרשימת הצפייה 22x25"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 571,
+   "barTop": 587,
+   "covered": false,
+   "lowestText": "אגממנון\nהקאמרי, תל אביב\n⁨יום ה",
+   "bars": [
+    " בית  חיפוש  רשימת צפייה  "
+   ]
+  },
+  "errors": [
+   "[http 404] https://s-cameri-pull-zone.b-cdn.net/wp-content/uploads/2026/11/Shvilist-Cameri-1440x3040-1.jpg"
+  ],
+  "hydration418": true
+ }
+}

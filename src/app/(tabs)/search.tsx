@@ -6,16 +6,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SymbolView } from 'expo-symbols';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useRef, useState, type RefObject } from 'react';
-import {
-  ActivityIndicator,
-  I18nManager,
-  Keyboard,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  type TextInputInstance,
-  View,
-} from 'react-native';
+import { ActivityIndicator, I18nManager, Keyboard, Platform, StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
+
+import { Pressable } from '@/components/pressable';
 import Animated, {
   FadeIn,
   FadeInDown,
@@ -461,6 +454,9 @@ function SearchField({
   placeholder?: string;
 }) {
   const theme = useTheme();
+  // Web only: the capsule draws the focus ring itself, in place of the
+  // browser's rectangular outline on the input.
+  const [focused, setFocused] = useState(false);
 
   return (
     <View style={styles.searchRow}>
@@ -474,7 +470,13 @@ function SearchField({
           stop working, and its hosted first-responder handling carries a
           known UIKit bug that its own source documents a workaround for.
           That would be differently native, not more so. */}
-      <GlassView style={styles.searchField} glassEffectStyle="regular" isInteractive>
+      <GlassView
+        style={[
+          styles.searchField,
+          Platform.OS === 'web' && [styles.searchFieldWeb, focused && { borderColor: theme.primary }],
+        ]}
+        glassEffectStyle="regular"
+        isInteractive>
         <SymbolView
           name="magnifyingglass"
           size={17}
@@ -486,17 +488,23 @@ function SearchField({
           ref={inputRef}
           value={value}
           onChangeText={onChangeText}
-          onFocus={onFocus}
-          onBlur={onBlur}
+          onFocus={() => {
+            setFocused(true);
+            onFocus();
+          }}
+          onBlur={() => {
+            setFocused(false);
+            onBlur();
+          }}
           onSubmitEditing={onSubmit}
           returnKeyType="search"
           placeholder={placeholder ?? 'חיפוש הצגות, אולמות או ערים'}
           placeholderTextColor={theme.textSecondary}
-          style={[styles.searchInput, { color: theme.text }]}
+          style={[styles.searchInput, { color: theme.text }, Platform.OS === 'web' && styles.searchInputWeb]}
           accessibilityLabel="חיפוש"
         />
         {onClear ? (
-          <Pressable onPress={onClear} accessibilityRole="button" accessibilityLabel="ניקוי החיפוש" hitSlop={Spacing.two}>
+          <Pressable onPress={onClear} accessibilityRole="button" accessibilityLabel="ניקוי החיפוש" hitSlop={Platform.OS === 'web' ? 14 : Spacing.two}>
             <Ionicons name="close-circle" size={17} color={theme.textSecondary} />
           </Pressable>
         ) : null}
@@ -509,7 +517,10 @@ function SearchField({
           entering={(I18nManager.isRTL ? FadeInRight : FadeInLeft)
             .duration(ENTRY_MS)
             .reduceMotion(ReduceMotion.System)}>
-          <Pressable onPress={onCancel} accessibilityRole="button" hitSlop={Spacing.two}>
+          <Pressable
+            onPress={onCancel}
+            accessibilityRole="button"
+            hitSlop={Platform.OS === 'web' ? { top: 11, bottom: 11, left: 8, right: 8 } : Spacing.two}>
             <ThemedText type="small" themeColor="primary">
               ביטול
             </ThemedText>
@@ -895,6 +906,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     overflow: 'hidden',
   },
+  // `GlassView` is a plain View on web, so the capsule would have no surface
+  // at all: give it the raised fill, and a border that turns `primary` on
+  // focus.
+  searchFieldWeb: {
+    backgroundColor: Colors.backgroundElement,
+    borderWidth: 1,
+    borderColor: Colors.glassBorder,
+  },
+  searchInputWeb: {
+    // An empty input gets `dir="auto"` from react-native-web and resolves to
+    // LTR, which put the Hebrew placeholder on the left. And the browser's
+    // own focus rectangle is replaced by the capsule's border above.
+    textAlign: 'right',
+    outlineStyle: 'none',
+  } as object,
   quickChipWrapper: {
     // Each chip animates on its own wrapper, so the row's own layout is
     // untouched by the entrance.

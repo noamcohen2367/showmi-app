@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Pressable,
+  Platform,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
@@ -22,12 +22,13 @@ import {
 import { NativeButton } from '@/components/native-button';
 import { ReviewSection } from '@/components/review-section';
 import { SaveButton } from '@/components/save-button';
+import { Pressable } from '@/components/pressable';
 import { ShowPoster } from '@/components/show-poster';
 import { ShowtimePickerSheet } from '@/components/showtime-picker-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { withAlpha } from '@/constants/gradient-palette';
-import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { Colors, MaxContentWidth, Radius, Spacing, WebNavBreakpoint } from '@/constants/theme';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { useShowRating } from '@/hooks/use-show-rating';
 import { HorizontalShowSection } from '@/components/horizontal-show-section';
@@ -35,7 +36,7 @@ import { similarShows } from '@/utils/similar-shows';
 import { todayKey } from '@/utils/date-filter';
 import { useTheme } from '@/hooks/use-theme';
 import type { Show } from '@/types/show';
-import { formatShowtime, nextUpcomingShowtime } from '@/utils/date';
+import { formatShowtime, formatShowtimeCompact, nextUpcomingShowtime } from '@/utils/date';
 
 /** How hard the background poster is blurred, in points. Tune by eye. */
 const POSTER_BLUR_RADIUS = 60;
@@ -153,7 +154,20 @@ function ShowDetail({ show }: { show: Show }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { width: windowWidth } = useWindowDimensions();
   const next = nextUpcomingShowtime(show.showtimes);
+  // Web only: the bar's real height, so the content always clears it. The
+  // fixed `BAR_CLEARANCE` assumes a one-line date, and on a narrow phone the
+  // bar grew past it and sat on the last row of the page.
+  const [barHeight, setBarHeight] = useState(0);
+  const isWeb = Platform.OS === 'web';
+  // Under 400px the long date wrapped onto three lines beside the button.
+  // Under 380 the date and the button do not fit side by side even with the
+  // short date and a smaller button, so they stack: the date on its own line
+  // (with room for the long form again), the button full-width below it.
+  // Between 380 and 400 they stay side by side with the short date.
+  const stackedBar = isWeb && windowWidth < 380;
+  const compactDate = isWeb && windowWidth < 400 && !stackedBar;
   const [pickerOpen, setPickerOpen] = useState(false);
 
   return (
@@ -164,7 +178,11 @@ function ShowDetail({ show }: { show: Show }) {
         // review is permanently behind the button.
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingBottom: insets.bottom + BAR_CLEARANCE },
+          {
+            paddingBottom:
+              insets.bottom +
+              (isWeb ? Math.max(BAR_CLEARANCE, barHeight + Spacing.three + Spacing.five) : BAR_CLEARANCE),
+          },
         ]}
         showsVerticalScrollIndicator={false}
       >
@@ -316,6 +334,7 @@ function ShowDetail({ show }: { show: Show }) {
       <GlassView
         glassEffectStyle="regular"
         colorScheme="dark"
+        onLayout={isWeb ? (event) => setBarHeight(event.nativeEvent.layout.height) : undefined}
         style={[
           styles.bottomBar,
           {
@@ -324,17 +343,26 @@ function ShowDetail({ show }: { show: Show }) {
               ? undefined
               : theme.background + 'D9',
           },
+          Platform.OS === 'web' && [
+            styles.bottomBarWeb,
+            // As wide as the content column on a wide window, not the whole
+            // screen; the phone keeps its inset from both edges.
+            {
+              left: Math.max(Spacing.four, (windowWidth - MaxContentWidth) / 2),
+              right: Math.max(Spacing.four, (windowWidth - MaxContentWidth) / 2),
+            },
+          ],
         ]}
       >
-        <View style={styles.bottomBarInner}>
-          <View style={styles.bottomBarText}>
+        <View style={[styles.bottomBarInner, stackedBar && styles.bottomBarStacked]}>
+          <View style={[styles.bottomBarText, compactDate && styles.bottomBarTextCompact]}>
             {next ? (
               <>
                 <ThemedText type="small" themeColor="textSecondary">
                   המועד הקרוב
                 </ThemedText>
-                <ThemedText type="smallBold">
-                  {formatShowtime(next.startsAt)}
+                <ThemedText type="smallBold" numberOfLines={compactDate ? 1 : undefined}>
+                  {compactDate ? formatShowtimeCompact(next.startsAt) : formatShowtime(next.startsAt)}
                 </ThemedText>
               </>
             ) : (
@@ -354,7 +382,7 @@ function ShowDetail({ show }: { show: Show }) {
               pressable and did nothing, and there is genuinely nothing to
               book. The bar beside it already says the run has ended. */}
           {show.showtimes.length > 0 ? (
-            <View style={styles.cta}>
+            <View style={[styles.cta, (compactDate || stackedBar) && styles.ctaCompact]}>
               <NativeButton
                 label="הזמנת כרטיסים"
                 variant="prominent"
@@ -363,7 +391,9 @@ function ShowDetail({ show }: { show: Show }) {
                 // with it: this is the one action on the screen, and it was
                 // the same size as a list row's chevron.
                 fontSize={CTA_FONT_SIZE}
-                size="large"
+                // Narrow web: the regular padding, so the date beside it
+                // gets the room to stay on one line.
+                size={compactDate ? 'regular' : 'large'}
                 height={CTA_HEIGHT}
                 onPress={() => setPickerOpen(true)}
               />
@@ -392,18 +422,32 @@ function ShowDetail({ show }: { show: Show }) {
  */
 function Hero({ show, onBack }: { show: Show; onBack: () => void }) {
   const theme = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height: windowHeight } = useWindowDimensions();
   const [index, setIndex] = useState(0);
 
   const heroWidth = Math.min(width, MaxContentWidth);
-  const heroHeight = Math.round(heroWidth * 0.9);
+  // A wide browser window gets a landscape hero. At the phone's 0.9 ratio an
+  // 800-wide hero was 720 tall, filling a laptop screen and pushing the
+  // show's name, date and description below the fold.
+  const wideWeb = Platform.OS === 'web' && width >= WebNavBreakpoint;
+  // On web, never taller than 60% of the window: a phone on its side is 393
+  // tall, and an 0.6-ratio hero there was 480 — more than the whole screen.
+  const heroHeight = Math.round(
+    Platform.OS === 'web'
+      ? Math.min(heroWidth * (wideWeb ? 0.6 : 0.9), windowHeight * 0.6)
+      : heroWidth * 0.9,
+  );
 
   function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    setIndex(Math.round(event.nativeEvent.contentOffset.x / heroWidth));
+    // `abs`: on web the page is RTL, so the offset runs negative.
+    setIndex(Math.round(Math.abs(event.nativeEvent.contentOffset.x) / heroWidth));
   }
 
   return (
-    <View style={{ height: heroHeight }}>
+    // Width-bound and centred on web: unbounded, the list filled the window
+    // while each page stayed `heroWidth` wide, so a desktop showed one image
+    // and most of the next.
+    <View style={[{ height: heroHeight }, Platform.OS === 'web' && { width: heroWidth, alignSelf: 'center' }]}>
       <FlatList
         data={show.images}
         keyExtractor={(uri) => uri}
@@ -411,6 +455,11 @@ function Hero({ show, onBack }: { show: Show; onBack: () => void }) {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={handleScroll}
+        // react-native-web never fires `onMomentumScrollEnd`, so the counter
+        // stayed at 1 after a swipe. On web it follows the scroll instead,
+        // rounded to the nearest page.
+        onScroll={Platform.OS === 'web' ? handleScroll : undefined}
+        scrollEventThrottle={Platform.OS === 'web' ? 32 : undefined}
         getItemLayout={(_, i) => ({
           length: heroWidth,
           offset: heroWidth * i,
@@ -438,6 +487,8 @@ function Hero({ show, onBack }: { show: Show; onBack: () => void }) {
             onPress={onBack}
             accessibilityRole="button"
             accessibilityLabel="חזרה"
+            // Web only: the glass circle is 36, short of 44.
+            hitSlop={Platform.OS === 'web' ? 4 : undefined}
             style={({ pressed }) => [
               styles.controlHitArea,
               pressed && styles.pressed,
@@ -758,6 +809,14 @@ const styles = StyleSheet.create({
     // themselves off.
     overflow: 'hidden',
   },
+  // Web has no glass, and the 85% fill alone let the description read
+  // through the bar. Nearly opaque, blurred, and edged like a card.
+  bottomBarWeb: {
+    backgroundColor: Colors.background + 'F2',
+    backdropFilter: 'blur(20px)',
+    borderWidth: 1,
+    borderColor: Colors.glassBorder,
+  } as object,
   bottomBarInner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -771,6 +830,20 @@ const styles = StyleSheet.create({
   },
   bottomBarText: {
     flexShrink: 1,
+  },
+  bottomBarStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: Spacing.two,
+  },
+  // react-native-web sized the shrinking column to its min-content, so the
+  // date wrapped with room to spare beside the button. Let it take the rest.
+  bottomBarTextCompact: {
+    flexGrow: 1,
+    flexBasis: 0,
+  },
+  ctaCompact: {
+    minWidth: 0,
   },
   cta: {
     // Width comes from the content; the height is fixed so the bar it sits

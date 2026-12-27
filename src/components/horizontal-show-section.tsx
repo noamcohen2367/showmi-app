@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { FeaturedShowCard } from './featured-show-card';
+import { RowScrollArrows } from './row-scroll-arrows';
 import { ShowCard } from './show-card';
 import { ThemedText } from './themed-text';
 
@@ -72,24 +73,29 @@ export function HorizontalShowSection({
       <ThemedText type="subtitle" style={styles.title}>
         {title}
       </ThemedText>
-      <FlatList
-        ref={listRef}
-        horizontal
-        // Fires once the row knows how wide its content is, which is the
-        // first moment an offset can mean anything. `animated: false` so it
-        // is a starting position rather than a movement the user watches.
-        onContentSizeChange={() => {
-          if (pinToStart) listRef.current?.scrollToEnd({ animated: false });
-        }}
-        data={shows}
-        keyExtractor={(show) => show.id}
-        renderItem={({ item }) =>
-          variant === 'featured' ? <FeaturedShowCard show={item} /> : <ShowCard show={item} />
-        }
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-        contentContainerStyle={styles.listContent}
-        showsHorizontalScrollIndicator={false}
-      />
+      {/* The wrapper is what the web-only scroll arrows position against;
+          on native `RowScrollArrows` renders nothing. */}
+      <View>
+        <FlatList
+          ref={listRef}
+          horizontal
+          // Fires once the row knows how wide its content is, which is the
+          // first moment an offset can mean anything. `animated: false` so it
+          // is a starting position rather than a movement the user watches.
+          onContentSizeChange={() => {
+            if (pinToStart) listRef.current?.scrollToEnd({ animated: false });
+          }}
+          data={shows}
+          keyExtractor={(show) => show.id}
+          renderItem={({ item }) =>
+            variant === 'featured' ? <FeaturedShowCard show={item} /> : <ShowCard show={item} />
+          }
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          contentContainerStyle={styles.listContent}
+          showsHorizontalScrollIndicator={false}
+        />
+        <RowScrollArrows listRef={listRef} />
+      </View>
     </View>
   );
 }

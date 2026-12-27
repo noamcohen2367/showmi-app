@@ -1,0 +1,60 @@
+{
+ "show": {
+  "signedIn": false,
+  "url": "/show/cameri-%D7%A7%D7%91%D7%A8%D7%98",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "חזרה 36x36",
+    "הוספת קברט לרשימת הצפייה 20x23"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 550,
+   "barTop": 582,
+   "covered": false,
+   "lowestText": "איטליה – החיים היפים\nהקאמרי\n⁨י",
+   "bars": [
+    "המועד הקרוב ⁨יום א׳, 27 בדצמ׳⁩"
+   ]
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "in-show": {
+  "signedIn": true,
+  "url": "/show/cameri-%D7%A7%D7%91%D7%A8%D7%98",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "חזרה 36x36",
+    "הוספת קברט לרשימת הצפייה 20x23"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 550,
+   "barTop": 582,
+   "covered": false,
+   "lowestText": "איטליה – החיים היפים\nהקאמרי\n⁨י",
+   "bars": [
+    "המועד הקרוב ⁨יום א׳, 27 בדצמ׳⁩"
+   ]
+  },
+  "errors": [],
+  "hydration418": false
+ }
+}

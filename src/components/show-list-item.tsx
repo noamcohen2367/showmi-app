@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { PressableScale } from './pressable-scale';
 import { SaveButton } from './save-button';
@@ -8,7 +8,7 @@ import { ThemedText } from './themed-text';
 
 import { Spacing } from '@/constants/theme';
 import type { Show } from '@/types/show';
-import { formatShowtime, nextUpcomingShowtime } from '@/utils/date';
+import { formatShowtime, formatShowtimeCompact, nextUpcomingShowtime } from '@/utils/date';
 
 type ShowListItemProps = {
   show: Show;
@@ -32,6 +32,10 @@ type ShowListItemProps = {
 export function ShowListItem({ show, onOpen }: ShowListItemProps) {
   const router = useRouter();
   const next = nextUpcomingShowtime(show.showtimes);
+  // Web only: on a narrow phone (or a 130% zoom) the text column was left
+  // with ~90px and the date's time was cut off. Native is untouched.
+  const { width } = useWindowDimensions();
+  const narrow = Platform.OS === 'web' && width <= 360;
 
   return (
     <PressableScale
@@ -39,15 +43,15 @@ export function ShowListItem({ show, onOpen }: ShowListItemProps) {
         onOpen?.();
         router.push({ pathname: '/show/[id]', params: { id: show.id } });
       }}
-      style={styles.container}
+      style={[styles.container, narrow && styles.containerNarrow]}
       accessibilityRole="button"
       accessibilityLabel={show.name}
     >
       {/* The row prints the name immediately to its side, so the fallback
           doesn't repeat it — see `ShowPoster`. */}
-      <ShowPoster show={show} style={styles.image} showFallbackLabel={false} />
+      <ShowPoster show={show} style={[styles.image, narrow && styles.imageNarrow]} showFallbackLabel={false} />
       <View style={styles.text}>
-        <ThemedText type="smallBold" numberOfLines={1}>
+        <ThemedText type="smallBold" numberOfLines={narrow ? 2 : 1}>
           {show.name}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
@@ -55,7 +59,7 @@ export function ShowListItem({ show, onOpen }: ShowListItemProps) {
         </ThemedText>
         {next && (
           <ThemedText type="small" themeColor="primary" numberOfLines={1}>
-            {formatShowtime(next.startsAt)}
+            {narrow ? formatShowtimeCompact(next.startsAt) : formatShowtime(next.startsAt)}
           </ThemedText>
         )}
       </View>
@@ -77,6 +81,11 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     padding: 15,
   },
+  containerNarrow: {
+    gap: Spacing.two,
+    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.two,
+  },
   save: {
     // The bookmark sits at the row's end, which under RTL is the left edge,
     // and was flush against it. `paddingInlineEnd` rather than
@@ -88,6 +97,9 @@ const styles = StyleSheet.create({
     width: 72,
     aspectRatio: 3 / 4,
     borderRadius: Spacing.two,
+  },
+  imageNarrow: {
+    width: 56,
   },
   text: {
     flex: 1,

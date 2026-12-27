@@ -1,5 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { Pressable } from './pressable';
 
 import { MAX_RATING, MIN_RATING } from '@/constants/review-tags';
 import { Spacing } from '@/constants/theme';

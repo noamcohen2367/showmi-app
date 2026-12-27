@@ -1,0 +1,28 @@
+{
+ "show-gallery-swipe": {
+  "signedIn": false,
+  "result": {
+   "swiped": true,
+   "counterBefore": "1/2",
+   "counterAfter": "2/2",
+   "galleryScrollLeft": -412
+  },
+  "url": "/show/cameri-%D7%A7%D7%91%D7%A8%D7%98",
+  "checks": {
+   "vw": 412,
+   "vh": 915,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "חזרה 36x36",
+    "הוספת קברט לרשימת הצפייה 20x23"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ }
+}

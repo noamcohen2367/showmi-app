@@ -57,15 +57,20 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    // Logical, so the rail is on the side the text starts from — the right
-    // under Hebrew — rather than pinned to a physical edge.
-    insetInlineStart: 0,
+    // Physical `right`, not `insetInlineStart`. react-native-web resolves
+    // logical insets as if the page were LTR (its I18nManager is a stub), so
+    // the logical version put the rail on the left — underneath the tab
+    // screen, which paints its own gradient over it — while
+    // `app-tabs.web.tsx` reserved the empty space on the right.
+    right: 0,
     width: WebSidebarWidth,
+    // Above the tab screen, which comes later in the tree.
+    zIndex: 10,
   },
   rail: {
     flex: 1,
-    // The rail's edge faces the content, which is the end side.
-    borderEndWidth: StyleSheet.hairlineWidth,
+    // The rail's edge faces the content, which is to its left.
+    borderLeftWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: Spacing.three,
   },
   brand: {

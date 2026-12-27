@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
+import { Pressable } from './pressable';
 import { ThemedText } from './themed-text';
 
 import { Spacing } from '@/constants/theme';
@@ -32,6 +33,8 @@ export function CategoryChip({ label, selected, onPress, trailingIcon }: Categor
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      // Web only: the chip is 36 tall, short of 44.
+      hitSlop={Platform.OS === 'web' ? { top: 4, bottom: 4 } : undefined}
       style={({ pressed }) => [styles.chip, pressed && styles.pressed]}>
       <View style={styles.content}>
         <ThemedText

@@ -53,6 +53,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignItems: 'center',
     paddingHorizontal: FLOAT_INSET,
+    // Above the tab screen. The screen comes later in the tree and fills the
+    // whole window (its bottom padding is inside its own box), so without
+    // this it sat on top of the bar and swallowed every tap on it.
+    zIndex: 10,
   },
   bar: {
     // Fully rounded: half the bar's own height, so the ends are true

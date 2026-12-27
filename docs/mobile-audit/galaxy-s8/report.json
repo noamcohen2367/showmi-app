@@ -1,0 +1,1091 @@
+{
+ "home": {
+  "signedIn": false,
+  "url": "/",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "הכל 76x36",
+    "תאריך 109x36",
+    "רשימת צפייה 137x36",
+    "הוספת קברט לרשימת הצפייה 20x23",
+    "הוספת סוגרות ת'בסטה לרשימת הצפייה 20x23"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 0,
+   "barTop": 660,
+   "covered": false,
+   "lowestText": "",
+   "bars": [
+    " בית  חיפוש  רשימת צפייה  "
+   ]
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "home-error": {
+  "signedIn": false,
+  "url": "/",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "search": {
+  "signedIn": false,
+  "url": "/search",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": true
+ },
+ "search-keyboard": {
+  "signedIn": false,
+  "url": "/search",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "ביטול 35x23",
+    "היום 61x41",
+    "מחר 63x41",
+    "סופ״ש 75x41"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "keyboard": {
+   "focused": true,
+   "field": "חיפוש הצגות, אולמות או ערים",
+   "top": 89,
+   "bottom": 133,
+   "vh": 450,
+   "visible": true
+  },
+  "errors": [],
+  "hydration418": true
+ },
+ "search-results": {
+  "signedIn": false,
+  "url": "/search",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [
+    "⁨יום א׳, 27 בדצמ׳⁩ · ⁨19:00⁩"
+   ],
+   "small": [
+    "ניקוי החיפוש 17x19",
+    "ביטול 35x23",
+    "היום 61x41",
+    "מחר 63x41",
+    "סופ״ש 75x41",
+    "הוספת קברט לרשימת הצפייה 22x25"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": true
+ },
+ "search-no-results": {
+  "signedIn": false,
+  "url": "/search",
+  "checks": {
+   "vw": 361,
+   "vh": 743,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "ניקוי החיפוש 17x19",
+    "ביטול 35x23",
+    "היום 61x41",
+    "מחר 63x41",
+    "סופ״ש 75x41",
+    "ניקוי הסינון 76x23"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": true
+ },
+ "search-category": {
+  "signedIn": false,
+  "url": "/search",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [
+    "אני ונעמי סערות וגעגוע"
+   ],
+   "small": [
+    "קטגוריה: מחזמר  312x23",
+    "הוספת איטליה – החיים היפים לרשימת הצפייה 22x25",
+    "הוספת אל תתערבו לי לרשימת הצפייה 22x25",
+    "הוספת אני ונעמי סערות וגעגוע לרשימת הצפי 22x25",
+    "הוספת אפס ביחסי אנוש לרשימת הצפייה 22x25"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 564,
+   "barTop": 660,
+   "covered": false,
+   "lowestText": "פינוקיו\nהבימה, תל אביב\n",
+   "bars": [
+    " בית  חיפוש  רשימת צפייה  "
+   ]
+  },
+  "errors": [],
+  "hydration418": true
+ },
+ "favorites-empty": {
+  "signedIn": false,
+  "url": "/favorites",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": true
+ },
+ "profile-signed-out": {
+  "signedIn": false,
+  "url": "/profile",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "הגדרות 40x40"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": true
+ },
+ "sign-in": {
+  "signedIn": false,
+  "url": "/sign-in",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "סגירה 26x29"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "sign-in-keyboard": {
+  "signedIn": false,
+  "url": "/sign-in",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "סגירה 26x29"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "keyboard": {
+   "focused": true,
+   "field": "כתובת המייל שלך",
+   "top": 205,
+   "bottom": 253,
+   "vh": 450,
+   "visible": true
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "settings": {
+  "signedIn": false,
+  "url": "/settings",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "חזרה 26x29"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "search-history-empty": {
+  "signedIn": false,
+  "url": "/search-history",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "חזרה 26x29"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "add-seen": {
+  "signedIn": false,
+  "url": "/add-seen",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "סגירה 26x29",
+    "ההצגה קיימת אצלנו? בחרו מהקטלוג 312x39"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "add-seen-keyboard": {
+  "signedIn": false,
+  "url": "/add-seen",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "סגירה 26x29",
+    "ההצגה קיימת אצלנו? בחרו מהקטלוג 312x39"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "keyboard": {
+   "focused": true,
+   "field": "2019  או  14.3.2019",
+   "top": 397,
+   "bottom": 450,
+   "vh": 450,
+   "visible": true
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "complete-profile": {
+  "signedIn": false,
+  "url": "/complete-profile",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "תל אביב 80x36",
+    "השרון 67x36",
+    "הצפון 65x36",
+    "הדרום 70x36",
+    "ירושלים 77x36"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 608,
+   "barTop": 632,
+   "covered": false,
+   "lowestText": "למשל 14.3.1990",
+   "bars": []
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "complete-profile-keyboard": {
+  "signedIn": false,
+  "url": "/complete-profile",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "תל אביב 80x36",
+    "השרון 67x36",
+    "הצפון 65x36",
+    "הדרום 70x36",
+    "ירושלים 77x36"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "keyboard": {
+   "focused": true,
+   "field": "14.3.1990",
+   "top": 292,
+   "bottom": 342,
+   "vh": 450,
+   "visible": true
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "show": {
+  "signedIn": false,
+  "url": "/show/cameri-%D7%A7%D7%91%D7%A8%D7%98",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "חזרה 36x36",
+    "הוספת קברט לרשימת הצפייה 20x23"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 622,
+   "barTop": 598,
+   "covered": true,
+   "lowestText": "איטליה – החיים היפים\nהקאמרי\n⁨י",
+   "bars": [
+    "המועד הקרוב ⁨יום א׳, 27 בדצמ׳⁩"
+   ]
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "show-gallery-swipe": {
+  "signedIn": false,
+  "result": {
+   "swiped": true,
+   "counterBefore": "1/2",
+   "counterAfter": "1/2",
+   "galleryScrollLeft": -360
+  },
+  "url": "/show/cameri-%D7%A7%D7%91%D7%A8%D7%98",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "חזרה 36x36",
+    "הוספת קברט לרשימת הצפייה 20x23"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "showtime-picker": {
+  "signedIn": false,
+  "url": "/show/cameri-%D7%A7%D7%91%D7%A8%D7%98",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "חזרה 36x36",
+    "הוספת קברט לרשימת הצפייה 20x23"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "sheet-date": {
+  "signedIn": false,
+  "url": "/",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "הכל 76x36",
+    "תאריך 109x36",
+    "רשימת צפייה 137x36",
+    "הוספת קברט לרשימת הצפייה 20x23",
+    "הוספת סוגרות ת'בסטה לרשימת הצפייה 20x23",
+    "היום 99x41",
+    "מחר 99x41",
+    "סופ״ש 99x41"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "sheet-date-close-backdrop": {
+  "signedIn": false,
+  "result": {
+   "sheetStillOpen": false
+  },
+  "url": "/",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "הכל 76x36",
+    "תאריך 109x36",
+    "רשימת צפייה 137x36",
+    "הוספת קברט לרשימת הצפייה 20x23",
+    "הוספת סוגרות ת'בסטה לרשימת הצפייה 20x23"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "sheet-date-close-cancel": {
+  "signedIn": false,
+  "result": {
+   "sheetStillOpen": false
+  },
+  "url": "/",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "הכל 76x36",
+    "תאריך 109x36",
+    "רשימת צפייה 137x36",
+    "הוספת קברט לרשימת הצפייה 20x23",
+    "הוספת סוגרות ת'בסטה לרשימת הצפייה 20x23"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "sheet-category": {
+  "signedIn": false,
+  "url": "/",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "תאריך 109x36",
+    "רשימת צפייה 137x36",
+    "קטגוריות 127x36",
+    "הוספת קברט לרשימת הצפייה 20x23",
+    "הוספת סוגרות ת'בסטה לרשימת הצפייה 20x23"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "home-row-swipe": {
+  "signedIn": false,
+  "result": {
+   "swiped": true,
+   "before": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "after": [
+    0,
+    0,
+    -375,
+    0,
+    0
+   ]
+  },
+  "url": "/",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "הכל 76x36",
+    "תאריך 109x36",
+    "רשימת צפייה 137x36",
+    "הוספת ללכת שבי אחריו לרשימת הצפייה 20x23",
+    "הוספת סיור מאחורי הקלעים לרשימת הצפייה 20x23"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "tabbar-taps": {
+  "signedIn": false,
+  "result": {
+   "חיפוש": false,
+   "רשימת צפייה": false,
+   "פרופיל": false,
+   "בית": true
+  },
+  "url": "/",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "הכל 76x36",
+    "תאריך 109x36",
+    "רשימת צפייה 137x36",
+    "הוספת קברט לרשימת הצפייה 20x23",
+    "הוספת סוגרות ת'בסטה לרשימת הצפייה 20x23"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "save-signed-out": {
+  "signedIn": false,
+  "result": {
+   "url": "/"
+  },
+  "url": "/",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "הכל 76x36",
+    "תאריך 109x36",
+    "רשימת צפייה 137x36",
+    "הוספת קברט לרשימת הצפייה 20x23",
+    "הוספת סוגרות ת'בסטה לרשימת הצפייה 20x23"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "user-not-found": {
+  "signedIn": false,
+  "url": "/u/nonexistent-user",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "חזרה 26x29"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "not-found": {
+  "signedIn": false,
+  "url": "/no-such-page",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "http://localhost:8084/no-such-page 232x20",
+    "Go back 73x23",
+    "Sitemap 72x23"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [
+   "[http 404] http://localhost:8084/no-such-page"
+  ],
+  "hydration418": false
+ },
+ "auth-callback": {
+  "signedIn": false,
+  "url": "/auth/callback",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "in-home": {
+  "signedIn": true,
+  "url": "/",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "הכל 76x36",
+    "תאריך 109x36",
+    "רשימת צפייה 137x36",
+    "הוספת קברט לרשימת הצפייה 20x23",
+    "הוספת סוגרות ת'בסטה לרשימת הצפייה 20x23"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 0,
+   "barTop": 660,
+   "covered": false,
+   "lowestText": "",
+   "bars": [
+    " בית  חיפוש  רשימת צפייה  "
+   ]
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "in-favorites-want": {
+  "signedIn": true,
+  "url": "/favorites",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [
+    "\"היו זמנים\" – מסע אל הבמה והזמר העברי בארץ ישראל ש"
+   ],
+   "small": [
+    "הסרת \"היו זמנים\" – מסע אל הבמה והזמר העב 22x25",
+    "הסרת Shvilist מרשימת הצפייה 22x25",
+    "הסרת אבות ובנים מרשימת הצפייה 22x25",
+    "הסרת אגממנון מרשימת הצפייה 22x25"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 644,
+   "barTop": 660,
+   "covered": false,
+   "lowestText": "אגממנון\nהקאמרי, תל אביב\n⁨יום ה",
+   "bars": [
+    " בית  חיפוש  רשימת צפייה  "
+   ]
+  },
+  "errors": [],
+  "hydration418": true
+ },
+ "in-favorites-seen": {
+  "signedIn": true,
+  "url": "/favorites",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "החזרת אדיפוס לרוצה לראות 32x32",
+    "החזרת אהבה לרוצה לראות 32x32"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": null,
+  "errors": [],
+  "hydration418": true
+ },
+ "in-profile": {
+  "signedIn": true,
+  "url": "/profile",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "הגדרות 40x40"
+   ],
+   "tiny": [
+    "11px \"בית\"",
+    "11px \"חיפוש\"",
+    "11px \"רשימת צפייה\"",
+    "11px \"פרופיל\""
+   ],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 620,
+   "barTop": 660,
+   "covered": false,
+   "lowestText": "אגממנון",
+   "bars": [
+    " בית  חיפוש  רשימת צפייה  "
+   ]
+  },
+  "errors": [],
+  "hydration418": true
+ },
+ "in-edit-profile": {
+  "signedIn": true,
+  "url": "/edit-profile",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "סגירה 26x29",
+    "תל אביב 82x36",
+    "השרון 67x36",
+    "הצפון 65x36",
+    "הדרום 70x36",
+    "ירושלים 77x36"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 615,
+   "barTop": 656,
+   "covered": false,
+   "lowestText": "פרסום ההצגות שאתם מתכננים לראו",
+   "bars": []
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "in-edit-profile-keyboard": {
+  "signedIn": true,
+  "url": "/edit-profile",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "סגירה 26x29",
+    "פרופיל ציבורי 40x20",
+    "פרסום רשימת רוצה לראות 40x20"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "keyboard": {
+   "focused": true,
+   "field": "פרסום רשימת רוצה לראות",
+   "top": 346,
+   "bottom": 366,
+   "vh": 450,
+   "visible": true
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "in-settings": {
+  "signedIn": true,
+  "url": "/settings",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "חזרה 26x29",
+    "התנתקות 67x39"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "in-show": {
+  "signedIn": true,
+  "url": "/show/cameri-%D7%A7%D7%91%D7%A8%D7%98",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "חזרה 36x36",
+    "הוספת קברט לרשימת הצפייה 20x23"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 622,
+   "barTop": 598,
+   "covered": true,
+   "lowestText": "איטליה – החיים היפים\nהקאמרי\n⁨י",
+   "bars": [
+    "המועד הקרוב ⁨יום א׳, 27 בדצמ׳⁩"
+   ]
+  },
+  "errors": [],
+  "hydration418": false
+ },
+ "in-other-profile": {
+  "signedIn": true,
+  "url": "/u/other_user",
+  "checks": {
+   "vw": 360,
+   "vh": 740,
+   "hOverflow": false,
+   "offscreen": [],
+   "truncated": [],
+   "small": [
+    "חזרה 26x29",
+    "לעקוב 109x41"
+   ],
+   "tiny": [],
+   "htmlBg": "rgb(17, 15, 30)",
+   "bodyBg": "rgb(17, 15, 30)"
+  },
+  "bottom": {
+   "lowest": 684,
+   "barTop": 740,
+   "covered": false,
+   "lowestText": "אגממנון",
+   "bars": []
+  },
+  "errors": [],
+  "hydration418": false
+ }
+}

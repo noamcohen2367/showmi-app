@@ -47,6 +47,19 @@ export function formatShowtime(iso: string): string {
   return `${isolate(weekdayDayMonth.format(date))} · ${isolate(timeOnly.format(date))}`;
 }
 
+const compactDate = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric' });
+const narrowWeekday = new Intl.DateTimeFormat('he-IL', { weekday: 'narrow' });
+
+/**
+ * e.g. "א׳ 17.9 · 20:00" — for places with no room for the long form, where
+ * it would otherwise wrap across three lines.
+ */
+export function formatShowtimeCompact(iso: string): string {
+  const date = new Date(iso);
+  // `narrow` already carries the geresh: "א׳".
+  return `${isolate(`${narrowWeekday.format(date)} ${compactDate.format(date)}`)} · ${isolate(timeOnly.format(date))}`;
+}
+
 /** The next showtime that hasn't happened yet, or `undefined` if none. */
 export function nextUpcomingShowtime<T extends { startsAt: string }>(showtimes: readonly T[]): T | undefined {
   const now = Date.now();
