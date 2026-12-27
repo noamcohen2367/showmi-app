@@ -92,7 +92,9 @@ export const Colors = {
   backgroundElement: '#251E3C',
   /** A pressed or selected element, one step further up. */
   backgroundSelected: '#332A57',
-  transperent: '#00000000',
+  /** Nothing drawn: a root that lets the ambient gradient show through. */
+  transparent: 'transparent',
+
   text: '#F4F0FA',
   textSecondary: '#B3A9C9',
   /** Labels that are present but not active — an unselected tab. */

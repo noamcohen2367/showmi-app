@@ -1,0 +1,103 @@
+<!--
+  Supabase > Authentication > Emails > "Confirm signup"
+  Subject: ברוכים הבאים ל-showmi
+
+  Sent the first time an address asks for a sign-in link (signInWithOtp
+  creates the account and sends this instead of "Magic Link").
+
+  Colours are the app's FLAT set from src/constants/theme.ts — the palette
+  the sign-in screen is drawn in — so the mail continues the screen that
+  asked for it. White on #7859F7 is 4.59:1.
+
+  Email clients ignore most of CSS: layout is tables, every colour is set
+  inline on the element that shows it (Gmail drops <style> in places, and a
+  page-level background is not enough to stop dark-mode inversion), and the
+  button has square corners by design, not as a fallback.
+-->
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <title>ברוכים הבאים ל-showmi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0; padding:0; background-color:#181424;" bgcolor="#181424">
+  <!-- Preheader: the line inbox lists show after the subject. -->
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">
+    עוד לחיצה אחת ואתם בפנים.
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#181424" style="background-color:#181424;">
+    <tr>
+      <td align="center" style="padding:40px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="max-width:480px;">
+
+          <tr>
+            <td align="right" style="padding:0 0 32px 0; font-family:'Secular One', Arial, sans-serif; font-size:28px; line-height:32px; color:#A56CF2;">
+              showmi
+            </td>
+          </tr>
+
+          <tr>
+            <td bgcolor="#252036" style="background-color:#252036; border:1px solid #3B3354; padding:32px 28px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl">
+                <tr>
+                  <td align="right" style="font-family:Rubik, Arial, sans-serif; font-weight:700; font-size:26px; line-height:34px; color:#F4F0FA; padding:0 0 12px 0;">
+                    כמעט בפנים
+                  </td>
+                </tr>
+                <tr>
+                  <td align="right" style="font-family:Rubik, Arial, sans-serif; font-size:16px; line-height:26px; color:#B8B2CA; padding:0 0 28px 0;">
+                    נשאר רק לאשר שהכתובת
+                    <span style="color:#F4F0FA; direction:ltr; unicode-bidi:embed;">{{ .Email }}</span>
+                    שייכת לכם.
+                  </td>
+                </tr>
+                <tr>
+                  <td align="right" style="padding:0 0 28px 0;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td bgcolor="#7859F7" style="background-color:#7859F7;">
+                          <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block; padding:16px 32px; font-family:Rubik, Arial, sans-serif; font-size:16px; line-height:20px; font-weight:700; color:#FFFFFF; text-decoration:none;">
+                            כניסה ל-showmi
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="right" style="font-family:Rubik, Arial, sans-serif; font-size:15px; line-height:24px; color:#B8B2CA; padding:0 0 20px 0;">
+                    אחרי הכניסה נבקש שם ושם משתמש, וזהו. משם אפשר לשמור הצגות שרוצים לראות, לסמן מה כבר ראיתם ולעקוב אחרי חברים.
+                  </td>
+                </tr>
+                <tr>
+                  <td align="right" style="border-top:1px solid #3B3354; padding:20px 0 0 0; font-family:Rubik, Arial, sans-serif; font-size:14px; line-height:22px; color:#8E87A3;">
+                    פתחו את הקישור בטלפון שממנו ביקשתם אותו. הוא עובד פעם אחת בלבד, ולזמן מוגבל.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td align="right" style="padding:24px 4px 0 4px; font-family:Rubik, Arial, sans-serif; font-size:13px; line-height:20px; color:#8E87A3;">
+              הכפתור לא עובד? העתיקו את הכתובת הזו לדפדפן בטלפון:<br>
+              <a href="{{ .ConfirmationURL }}" target="_blank" style="color:#8FA7EE; word-break:break-all; direction:ltr; unicode-bidi:embed;">{{ .ConfirmationURL }}</a>
+            </td>
+          </tr>
+          <tr>
+            <td align="right" style="padding:24px 4px 0 4px; font-family:Rubik, Arial, sans-serif; font-size:13px; line-height:20px; color:#8E87A3;">
+              לא ביקשתם להירשם? אפשר פשוט להתעלם מהמייל הזה.
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
