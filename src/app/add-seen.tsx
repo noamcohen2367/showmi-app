@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AddSeenSheet } from '@/components/add-seen-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Fonts, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Fonts, MaxContentWidth, ScreenTitleSize, Spacing } from '@/constants/theme';
 import type { SeenOn } from '@/data/watchlist-backend';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { useTheme } from '@/hooks/use-theme';
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     gap: Spacing.four,
   },
   title: {
-    fontSize: 34,
+    fontSize: ScreenTitleSize,
     lineHeight: 40,
   },
   field: {

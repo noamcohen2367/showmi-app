@@ -1,6 +1,6 @@
 import { useNavigation } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnimatedGradientBackground } from '@/components/animated-gradient-background';
@@ -21,7 +21,7 @@ import { ShowCard } from '@/components/show-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Duration, Ease } from '@/constants/motion';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, Colors, MaxContentWidth, ScreenTitleSize, Spacing } from '@/constants/theme';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { usePersonalFeed } from '@/hooks/use-personal-feed';
 import { NO_DATE_FILTER, showMatchesDateFilter, type DateFilter } from '@/utils/date-filter';
@@ -269,9 +269,25 @@ export default function DiscoverScreen() {
             you. */}
         <Animated.View
           style={[styles.topBar, { paddingTop: insets.top + TOP_BAR_PADDING_TOP }, topBarStyle]}>
-          <ThemedText type="title" style={styles.title} numberOfLines={1}>
-            בית
-          </ThemedText>
+          {Platform.OS === 'web' ? (
+            // The site's home leads with the brand instead of the tab's name:
+            // the wordmark on the start (right) edge, the icon on the other.
+            <View style={styles.brandRow}>
+              <ThemedText type="title" style={[styles.title, styles.brandWord]} numberOfLines={1}>
+                showmi
+              </ThemedText>
+              <Image
+                source={require('@/assets/images/showmi-logo-small.png')}
+                style={styles.brandLogo}
+                accessibilityIgnoresInvertColors
+                accessible={false}
+              />
+            </View>
+          ) : (
+            <ThemedText type="title" style={styles.title} numberOfLines={1}>
+              בית
+            </ThemedText>
+          )}
           <HomeTopBar
             locationLabel={locationLabel}
             dateFilter={dateFilter}
@@ -498,9 +514,27 @@ const styles = StyleSheet.create({
   // than through `topBar`, because the strip below it runs closer to the
   // edges than the page's text does.
   title: {
-    fontSize: 34,
+    fontSize: ScreenTitleSize,
     lineHeight: TITLE_HEIGHT,
     paddingHorizontal: Spacing.four,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: TITLE_HEIGHT,
+    // Physical, not `paddingEnd`: on web the logical side resolves as LTR
+    // (react-native-web's `I18nManager.isRTL` is false), which padded the
+    // wordmark's side and left the logo flush against the left edge.
+    paddingLeft: Spacing.four,
+  },
+  brandWord: {
+    color: Colors.primary,
+  },
+  brandLogo: {
+    width: 36,
+    height: 36,
+    borderRadius: 9,
   },
   header: {
     gap: Spacing.five,

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { NativeButton } from './native-button';
 import { ThemedText } from './themed-text';
@@ -228,8 +228,8 @@ const styles = StyleSheet.create({
     // `Fonts.body` is the regular face by name, not a `fontWeight`: Rubik
     // is loaded as three separate families, and a weight on top of a custom
     // family is either ignored or faked. See `themed-text.tsx`.
-    fontSize: 17,
-    lineHeight: 22,
+    fontSize: Platform.OS === 'web' ? 15 : 17,
+    lineHeight: Platform.OS === 'web' ? 20 : 22,
     fontFamily: Fonts.body,
   },
   pressed: {

@@ -388,6 +388,13 @@ export const MaxContentWidth = 800;
 /** Below this, the web nav collapses from a sidebar to a bottom bar. */
 export const WebNavBreakpoint = 768;
 
-export const WebBottomTabBarHeight = 64;
+export const WebBottomTabBarHeight = Platform.OS === 'web' ? 58 : 64;
+
+/**
+ * The large screen title. Smaller on the web: in a phone browser the
+ * toolbar takes part of the height, and the app's sizes read as oversized
+ * there (Noam, December 2026). Native keeps 34.
+ */
+export const ScreenTitleSize = Platform.OS === 'web' ? 28 : 34;
 
 export const WebSidebarWidth = 240;

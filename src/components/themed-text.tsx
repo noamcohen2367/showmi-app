@@ -1,4 +1,4 @@
-import { StyleSheet, Text, type TextProps } from 'react-native';
+import { StyleSheet, Text, type TextProps, Platform } from 'react-native';
 
 import { Fonts, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -42,6 +42,9 @@ export function ThemedText({
         // passing its own `color` keeps overriding it.
         type === 'linkPrimary' && { color: theme.link },
         type === 'code' && styles.code,
+        // Web only, and before `style` so a caller's own size still wins.
+        // Same sizes as native felt oversized in a phone browser.
+        Platform.OS === 'web' && webSizes[type as keyof typeof webSizes],
         style,
       ]}
       {...rest}
@@ -121,4 +124,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.mono,
     fontSize: 12,
   },
+});
+
+const webSizes = StyleSheet.create({
+  small: { fontSize: 14, lineHeight: 20 },
+  smallBold: { fontSize: 14, lineHeight: 20 },
+  default: { fontSize: 15, lineHeight: 22 },
+  title: { fontSize: 28, lineHeight: 36 },
+  subtitle: { fontSize: 20, lineHeight: 28 },
 });

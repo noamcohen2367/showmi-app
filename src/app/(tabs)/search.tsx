@@ -30,17 +30,7 @@ import { SegmentedPill, type SegmentedOption } from '@/components/segmented-pill
 import { ShowListItem } from '@/components/show-list-item';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import {
-  AllShowsTint,
-  BottomTabInset,
-  categoryTint,
-  CategoryPhotoAlphas,
-  CategoryPhotoLocations,
-  Colors,
-  Fonts,
-  Radius,
-  Spacing,
-} from '@/constants/theme';
+import { AllShowsTint, BottomTabInset, CategoryPhotoAlphas, CategoryPhotoLocations, categoryTint, Colors, Fonts, Radius, ScreenTitleSize, Spacing } from '@/constants/theme';
 import { withAlpha } from '@/constants/gradient-palette';
 import { ANY_CATEGORY, pickCategoryImages } from '@/data/category-images';
 import { useHomeFeed } from '@/hooks/use-home-feed';
@@ -886,7 +876,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   title: {
-    fontSize: 34,
+    fontSize: ScreenTitleSize,
     lineHeight: 40,
   },
   searchRow: {

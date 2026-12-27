@@ -5,7 +5,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { ThemedText } from './themed-text';
 
 import { TabRouteConfig } from '@/constants/tabs';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type WebTabTriggerProps = TabTriggerSlotProps & {
@@ -57,7 +57,7 @@ export function WebTabTrigger({ tab, variant, isFocused, ref, ...pressableProps 
         isFocused && { backgroundColor: theme.tabActiveSurface },
         pressed && styles.pressed,
       ]}>
-      <Icon name={iconName} size={variant === 'bottom' ? 22 : 20} color={tintColor} />
+      <Icon name={iconName} size={20} color={tintColor} />
       <ThemedText
         type={variant === 'bottom' ? 'small' : 'default'}
         themeColor={isFocused ? 'tabActive' : 'flatTextHint'}
@@ -75,8 +75,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.half,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.three,
+    paddingVertical: Spacing.one + Spacing.half,
+    // Fully rounded, to sit concentric inside the bar's own semicircular
+    // ends; a 16px corner looked square-ish against them.
+    borderRadius: Radius.pill,
   },
   bottomLabel: {
     fontSize: 11,

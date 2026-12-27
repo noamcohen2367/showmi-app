@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProfileForm } from '@/components/profile-form';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, ScreenTitleSize, Spacing } from '@/constants/theme';
 import { saveOwnProfile } from '@/data/profile';
 import { useAuth } from '@/hooks/use-auth';
 import { useProfile } from '@/hooks/use-profile';
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.two,
   },
   title: {
-    fontSize: 34,
+    fontSize: ScreenTitleSize,
     lineHeight: 40,
   },
   centered: {

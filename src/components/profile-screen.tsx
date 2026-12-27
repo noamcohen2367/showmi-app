@@ -22,15 +22,7 @@ import { ThemedView } from './themed-view';
 import { FollowButton } from './follow-button';
 
 import { BackChevron } from '@/constants/icons';
-import {
-  BottomTabInset,
-  Colors,
-  Fonts,
-  MaxContentWidth,
-  posterTint,
-  Radius,
-  Spacing,
-} from '@/constants/theme';
+import { BottomTabInset, Colors, Fonts, MaxContentWidth, posterTint, Radius, ScreenTitleSize, Spacing } from '@/constants/theme';
 import { fetchPublicProfile, fetchPublicWatchlist, type PublicWatchlist } from '@/data/profile';
 import { useAuth } from '@/hooks/use-auth';
 import { useFollowCounts } from '@/hooks/use-follow-counts';
@@ -643,7 +635,7 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.five,
   },
   screenTitle: {
-    fontSize: 34,
+    fontSize: ScreenTitleSize,
     lineHeight: 40,
   },
   identity: {

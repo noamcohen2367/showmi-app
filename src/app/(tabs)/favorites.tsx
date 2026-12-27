@@ -21,7 +21,7 @@ import { ShowListItem } from '@/components/show-list-item';
 import { SwipeToSeen } from '@/components/swipe-to-seen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Spacing } from '@/constants/theme';
+import { BottomTabInset, ScreenTitleSize, Spacing } from '@/constants/theme';
 import { useHomeFeed } from '@/hooks/use-home-feed';
 import { useTheme } from '@/hooks/use-theme';
 import { useWatchlist, type CustomWatchlistItem } from '@/hooks/use-watchlist';
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   title: {
-    fontSize: 34,
+    fontSize: ScreenTitleSize,
     lineHeight: 40,
   },
   loadFailed: {
